@@ -12,7 +12,7 @@ Testing is an essential aspect of your app. Most Avo DSLs are Ruby classes, so r
 
 ## Allow the license check host in your test suite
 
-Avo 4 verifies your license by making an outbound request to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`). This request runs in every environment, including `test`.
+Avo 4 verifies your license by making an outbound request to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`). This request runs in every environment, including `test`. When both fail, Avo sends an error report to `reports.avohq.io`, with the license key redacted, so we can see the failed check.
 
 If your test suite blocks outbound network connections — for example with [WebMock](https://github.com/bblimke/webmock) or [VCR](https://github.com/vcr/vcr) `disable_net_connect!` — the license check is blocked and otherwise-unrelated tests fail with an error like:
 
@@ -27,16 +27,16 @@ Avo 3 validated licenses through the legacy HQ endpoint and didn't trip this. Av
 :::
 
 :::warning
-Since `avo-licensing` 4.4.0 a blocked license check no longer passes silently. With no valid answer held, every Avo admin page in your suite renders "Temporarily unavailable" (and non-HTML requests get a `503`), so request, system and feature specs fail until the two hosts below are allowed. This applies in every Rails environment, `test` included.
+Since `avo-licensing` 4.4.0 a blocked license check no longer passes silently. With no valid answer held, every Avo admin page in your suite renders "Temporarily unavailable" (and non-HTML requests get a `503`), so request, system and feature specs fail until the clerk hosts below are allowed. This applies in every Rails environment, `test` included.
 :::
 
-The fix is to add Avo's license check hosts to your allow list. Add them to your **existing** `disable_net_connect!` call so you keep whatever options you already have:
+The fix is to add Avo's license check and report hosts to your allow list. Add them to your **existing** `disable_net_connect!` call so you keep whatever options you already have:
 
 ```ruby
 # spec/rails_helper.rb, spec/spec_helper.rb, or test/test_helper.rb
 WebMock.disable_net_connect!(
   allow_localhost: true,
-  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io"] # [!code ++]
+  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"] # [!code ++]
 )
 ```
 
@@ -44,7 +44,7 @@ If you use **VCR**, ignore the same hosts:
 
 ```ruby
 VCR.configure do |config|
-  config.ignore_hosts "clerk-1.avohq.io", "clerk-2.avohq.io"
+  config.ignore_hosts "clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"
 end
 ```
 
