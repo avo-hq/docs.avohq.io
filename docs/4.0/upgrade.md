@@ -103,7 +103,35 @@ end
 
 </Option>
 
-## `avo-ai` 4.4.1 <span class="tl-date">Unreleased</span> {#avo-ai-4-4-1 data-gems="avo-ai" data-version="4.4.1"}
+## `avo-meta` 0.1.3 <span class="tl-date">Unreleased</span> {#avo-meta-0-1-3 data-gems="avo-meta" data-version="0.1.3"}
+
+<a id="upgrade-to-avo-meta-0-1-3"></a>
+
+<Option headingSize="3" name="Meta is configured inside `Avo.configure`">
+
+#### Deprecation
+
+The `fields_position` option moved under `config.meta` in `Avo.configure`. The standalone `Avo::Meta.configure` block still applies it, but logs a deprecation warning on boot. It will be removed in Avo 5.
+
+#### Action Required
+
+Only if an initializer calls `Avo::Meta.configure`. Move the option into `Avo.configure` and delete the old block.
+
+```ruby
+# config/initializers/avo.rb
+Avo.configure do |config|
+  # ...
+  config.meta.fields_position = :top # [!code ++]
+end
+
+Avo::Meta.configure do |config| # [!code --]
+  config.fields_position = :top # [!code --]
+end # [!code --]
+```
+
+</Option>
+
+## `avo-ai` 4.4.1 <span class="tl-date">Nov 17, 2026</span> {#avo-ai-4-4-1 data-gems="avo-ai" data-date="2026-11-17" data-version="4.4.1"}
 
 <Option headingSize="3" name="The chat bar yields to mobile navigation">
 
@@ -113,9 +141,9 @@ Opening the sidebar on smaller screens temporarily hides the floating chat bar s
 
 </Option>
 
-## `avo-audit_logging` 4.3.3 <span class="tl-date">Unreleased</span> {#avo-audit-logging-4-3-3 data-gems="avo-audit_logging" data-version="4.3.3"}
+## `avo-audit_logging` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-audit-logging-4-4-0 data-gems="avo-audit_logging" data-date="2026-11-09" data-version="4.4.0"}
 
-<a id="upgrade-to-avo-audit-logging-4-3-3"></a>
+<a id="upgrade-to-avo-audit-logging-4-4-0"></a>
 
 <Option headingSize="3" name="Audit logging is configured inside `Avo.configure`">
 
@@ -145,9 +173,9 @@ Code that reads `Avo::AuditLogging.configuration` keeps working and returns the 
 
 </Option>
 
-## `avo-notifications` 4.3.2 <span class="tl-date">Unreleased</span> {#avo-notifications-4-3-2 data-gems="avo-notifications" data-version="4.3.2"}
+## `avo-notifications` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-notifications-4-4-0 data-gems="avo-notifications" data-date="2026-11-09" data-version="4.4.0"}
 
-<a id="upgrade-to-avo-notifications-4-3-2"></a>
+<a id="upgrade-to-avo-notifications-4-4-0"></a>
 
 <Option headingSize="3" name="Notifications are configured inside `Avo.configure`">
 
@@ -178,37 +206,9 @@ Code that reads `Avo::Notifications.configuration` keeps working and returns the
 
 </Option>
 
-## `avo-meta` 0.1.3 <span class="tl-date">Unreleased</span> {#avo-meta-0-1-3 data-gems="avo-meta" data-version="0.1.3"}
+## `avo-dynamic_filters` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-dynamic-filters-4-4-0 data-gems="avo-dynamic_filters" data-date="2026-11-09" data-version="4.4.0"}
 
-<a id="upgrade-to-avo-meta-0-1-3"></a>
-
-<Option headingSize="3" name="Meta is configured inside `Avo.configure`">
-
-#### Deprecation
-
-The `fields_position` option moved under `config.meta` in `Avo.configure`. The standalone `Avo::Meta.configure` block still applies it, but logs a deprecation warning on boot. It will be removed in Avo 5.
-
-#### Action Required
-
-Only if an initializer calls `Avo::Meta.configure`. Move the option into `Avo.configure` and delete the old block.
-
-```ruby
-# config/initializers/avo.rb
-Avo.configure do |config|
-  # ...
-  config.meta.fields_position = :top # [!code ++]
-end
-
-Avo::Meta.configure do |config| # [!code --]
-  config.fields_position = :top # [!code --]
-end # [!code --]
-```
-
-</Option>
-
-## `avo-dynamic_filters` 4.3.3 <span class="tl-date">Unreleased</span> {#avo-dynamic-filters-4-3-3 data-gems="avo-dynamic_filters" data-version="4.3.3"}
-
-<a id="upgrade-to-avo-dynamic-filters-4-3-3"></a>
+<a id="upgrade-to-avo-dynamic-filters-4-4-0"></a>
 
 This release adds three things to the filter bar. None of them change your app until you turn them on.
 
@@ -295,9 +295,9 @@ Code that reads `Avo::DynamicFilters.configuration` keeps working and returns th
 
 </Option>
 
-## `avo-mcp_server` 4.3.0.beta.3 <span class="tl-date">Unreleased</span> {#avo-mcp-server-4-3-0-beta-3 data-gems="avo-mcp_server" data-version="4.3.0.beta.3"}
+## `avo-mcp_server` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-mcp-server-4-4-0 data-gems="avo-mcp_server" data-date="2026-11-09" data-version="4.4.0"}
 
-<a id="upgrade-to-avo-mcp-server-4-3-0-beta-3"></a>
+<a id="upgrade-to-avo-mcp-server-4-4-0"></a>
 
 <Option headingSize="3" name="`ConnectionPolicy#use?` turns the server on or off per admin">
 
@@ -351,9 +351,9 @@ def self.resources = %w[Ticket Project] # [!code ++]
 
 </Option>
 
-## `avo-advanced_search` 4.3.3 <span class="tl-date">Unreleased</span> {#avo-advanced-search-4-3-3 data-gems="avo-advanced_search" data-version="4.3.3"}
+## `avo-advanced_search` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-advanced-search-4-4-0 data-gems="avo-advanced_search" data-date="2026-11-09" data-version="4.4.0"}
 
-<a id="upgrade-to-avo-advanced-search-4-3-3"></a>
+<a id="upgrade-to-avo-advanced-search-4-4-0"></a>
 
 <Option headingSize="3" name="Global search shortcuts target the navbar and results-page inputs separately">
 
@@ -367,7 +367,7 @@ On the dedicated results page, `Mod+k` now focuses the navbar search, just as it
 
 </Option>
 
-## `avo-api` 4.4.0 <span class="tl-date">Unreleased</span> {#avo-api-4-4-0 data-gems="avo-api" data-version="4.4.0"}
+## `avo-api` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-api-4-4-0 data-gems="avo-api" data-date="2026-11-09" data-version="4.4.0"}
 
 <a id="upgrade-to-avo-api-4-4-0"></a>
 
