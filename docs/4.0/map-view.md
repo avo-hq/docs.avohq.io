@@ -148,6 +148,10 @@ self.map_view = {
 
 </Option>
 
+## When there are no records
+
+An index with no records still renders the map, with no record markers. If the table is visible, the empty state shows in its place. <VersionReq package="avo" version="4.4.10" />
+
 ## Make it the default view
 
 To make the map view the default way of viewing a resource on <Index />, we have to use the `default_view_type` class attribute.

@@ -115,6 +115,19 @@ Inside an association panel both use the association field's id, and on a top-le
 
 Avo's own table and grid view types switched in `avo` 4.3.4, and the `avo-notifications` and `avo-calendar_view` view types in their own 4.3.1 releases.
 
+### Render without records
+
+When an index has no records, Avo renders its shared empty state in place of the view type. A view that is still useful when empty, such as a map or a calendar, can render anyway by returning `true` from `renders_without_records?`. It then receives an empty `resources` and handles the empty case itself.
+
+```ruby
+# app/components/my_plugin/view_types/timeline_view_type_component.rb
+class MyPlugin::ViewTypes::TimelineViewTypeComponent < Avo::ViewTypes::BaseViewTypeComponent
+  def self.renders_without_records? = true
+end
+```
+
+<VersionReq package="avo" version="4.4.10" />
+
 ## 2. Register the view type
 
 In your engine's initializer, register the view type with `Avo.plugin_manager.register_view_type`. This must happen inside the `ActiveSupport.on_load(:avo_boot)` hook so Avo core is loaded first.
