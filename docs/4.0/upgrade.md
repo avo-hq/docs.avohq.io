@@ -143,6 +143,8 @@ Opening the sidebar on smaller screens temporarily hides the floating chat bar s
 
 ## `avo-audit_logging` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-audit-logging-4-4-0 data-gems="avo-audit_logging" data-date="2026-11-09" data-version="4.4.0"}
 
+<a id="avo-audit-logging-4-3-3"></a>
+<a id="upgrade-to-avo-audit-logging-4-3-3"></a>
 <a id="upgrade-to-avo-audit-logging-4-4-0"></a>
 
 <Option headingSize="3" name="Audit logging is configured inside `Avo.configure`">
@@ -175,6 +177,8 @@ Code that reads `Avo::AuditLogging.configuration` keeps working and returns the 
 
 ## `avo-notifications` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-notifications-4-4-0 data-gems="avo-notifications" data-date="2026-11-09" data-version="4.4.0"}
 
+<a id="avo-notifications-4-3-2"></a>
+<a id="upgrade-to-avo-notifications-4-3-2"></a>
 <a id="upgrade-to-avo-notifications-4-4-0"></a>
 
 <Option headingSize="3" name="Notifications are configured inside `Avo.configure`">
@@ -208,6 +212,8 @@ Code that reads `Avo::Notifications.configuration` keeps working and returns the
 
 ## `avo-dynamic_filters` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-dynamic-filters-4-4-0 data-gems="avo-dynamic_filters" data-date="2026-11-09" data-version="4.4.0"}
 
+<a id="avo-dynamic-filters-4-3-3"></a>
+<a id="upgrade-to-avo-dynamic-filters-4-3-3"></a>
 <a id="upgrade-to-avo-dynamic-filters-4-4-0"></a>
 
 This release adds three things to the filter bar. None of them change your app until you turn them on.
@@ -297,6 +303,8 @@ Code that reads `Avo::DynamicFilters.configuration` keeps working and returns th
 
 ## `avo-mcp_server` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-mcp-server-4-4-0 data-gems="avo-mcp_server" data-date="2026-11-09" data-version="4.4.0"}
 
+<a id="avo-mcp-server-4-3-0-beta-3"></a>
+<a id="upgrade-to-avo-mcp-server-4-3-0-beta-3"></a>
 <a id="upgrade-to-avo-mcp-server-4-4-0"></a>
 
 <Option headingSize="3" name="`ConnectionPolicy#use?` turns the server on or off per admin">
@@ -353,6 +361,8 @@ def self.resources = %w[Ticket Project] # [!code ++]
 
 ## `avo-advanced_search` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-advanced-search-4-4-0 data-gems="avo-advanced_search" data-date="2026-11-09" data-version="4.4.0"}
 
+<a id="avo-advanced-search-4-3-3"></a>
+<a id="upgrade-to-avo-advanced-search-4-3-3"></a>
 <a id="upgrade-to-avo-advanced-search-4-4-0"></a>
 
 <Option headingSize="3" name="Global search shortcuts target the navbar and results-page inputs separately">
