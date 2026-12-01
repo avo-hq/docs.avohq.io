@@ -204,6 +204,7 @@ If you'd rather skip the popover, set `on_click: :show` or `on_click: :edit` to 
 ## Navigation and filtering
 
 - The header's arrows navigate by month or week; the anchor date is carried in the `calendar_date` query param. The **Today** button jumps back to the current date, keeping the period you pressed it in.
+- An index with no records still renders the calendar as an empty grid, so you can navigate to other dates. <VersionReq package="avo-calendar_view" version="4.4.3" />
 - Filters and scopes applied on the index also apply to the calendar. Pagination does not — the calendar always shows the whole visible range (capped at 500 records).
 
 ### Pressing Today on today's own range
