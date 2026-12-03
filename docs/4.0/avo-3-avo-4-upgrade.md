@@ -776,7 +776,7 @@ Check the <a href="./resources-api.html#self.pagination">slots documentation</a>
 ## Breadcrumbs
 
 The Breadcrumbs API has been improved.
-This is mostly an internal change but you might have a few `add_breadcrumb` calls in your code. Sarch for those and update them to the new API using positional arguments.
+This is mostly an internal change but you might have a few `add_breadcrumb` calls in your code. Search for those and update them to the new API using positional arguments.
 
 `add_breadcrumb` now takes keyword arguments instead of positional arguments.
 
@@ -811,7 +811,7 @@ self.avatar = {
 }
 ```
 
-The new avatar field will be used throughtout the app to display the record in a visual way.
+The new avatar field will be used throughout the app to display the record in a visual way.
 
 ## Renamed `cover_photo` to `cover`
 

@@ -103,7 +103,7 @@ Pass the type as a Symbol, not as the field class. Before `avo` <Version version
 
 ## Component options
 
-The field taks a new `component_options` argument that will be passed to the view component for that field. Please check out the [field wrapper documentation](./field-wrappers) for more details on that.
+The field takes a new `component_options` argument that will be passed to the view component for that field. Please check out the [field wrapper documentation](./field-wrappers) for more details on that.
 
 ## `avo_field` helper
 

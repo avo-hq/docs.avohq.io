@@ -3,7 +3,7 @@
 A popular way to implement the tags pattern is to use the [`acts-as-taggable-on`](https://github.com/mbleigh/acts-as-taggable-on) gem.
 Avo already supports it in the [`tags`](./../fields/tags) field, but you might also want to browse the tags as resources.
 
-[This template](https://railsbytes.com/templates/VRZskb) will add the necessarry resource and controller files to your app.
+[This template](https://railsbytes.com/templates/VRZskb) will add the necessary resource and controller files to your app.
 
 Run `rails app:template LOCATION='https://railsbytes.com/script/VRZskb'`
 
