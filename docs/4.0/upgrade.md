@@ -53,7 +53,7 @@ The new heading keys take `%{month}`, `%{day}` and `%{year}` in place of `strfti
 
 </Option>
 
-## `avo-audit_logging` 4.4.2 <span class="tl-date">Unreleased</span> {#avo-audit-logging-4-4-2 data-gems="avo-audit_logging" data-version="4.4.2"}
+## `avo-audit_logging` 4.5.0 <span class="tl-date">Dec 3, 2026</span> {#avo-audit-logging-4-5-0 data-gems="avo-audit_logging" data-date="2026-12-03" data-version="4.5.0"}
 
 <Option headingSize="3" name="Changes made outside Avo are logged by default">
 

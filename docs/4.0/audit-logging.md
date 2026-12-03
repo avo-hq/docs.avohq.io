@@ -604,7 +604,7 @@ class Product < ApplicationRecord
 end
 ```
 
-<VersionReq package="avo-audit_logging" version="4.4.2" /> It's on by default. Before `4.4.2` it was off, and a resource turned it on with `outside_avo: true` (see the [upgrade guide](./upgrade.html#avo-audit-logging-4-4-2)). To log only what happens in Avo, turn it off on the resource:
+<VersionReq package="avo-audit_logging" version="4.5.0" /> It's on by default. Before `4.5.0` it was off, and a resource turned it on with `outside_avo: true` (see the [upgrade guide](./upgrade.html#avo-audit-logging-4-5-0)). To log only what happens in Avo, turn it off on the resource:
 
 ```ruby
 # app/avo/resources/product.rb

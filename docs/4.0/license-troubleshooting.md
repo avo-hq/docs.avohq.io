@@ -17,7 +17,7 @@ This should tell you if the license authenticated correctly and what was the res
 Besides the license name and the server's response, the status page tells you how the app is holding up. <VersionReq package="avo-licensing" version="4.4.0" />
 
 - **Amber, with "Action needed before" and a date.** The last license check failed and the app is running on the last valid answer. Fix the cause before that date, or access is paused. The page says what went wrong, for example that the license server has been unreachable since a given time.
-- **Paused.** The admin shows "Temporarily unavailable" to everyone, with one sentence: access has been paused and the team that maintains the app can restore it. Admin and developer users also see the reference code, when the server sent one, and a link to the status page. When neither license server answered, they see that Avo could not reach it, so a network problem doesn't read as a bad key. <VersionReq package="avo-licensing" version="4.4.3" /> The status page says why: unreachable since when, or the message the server sent. It also shows when the last successful check was, and that the app retries every minute.
+- **Paused.** The admin shows "Temporarily unavailable" to everyone, with one sentence: access has been paused and the team that maintains the app can restore it. Admin and developer users also see the reference code, when the server sent one, and a link to the status page. When neither license server answered, they see that Avo could not reach it, so a network problem doesn't read as a bad key. <VersionReq package="avo-licensing" version="4.5.0" /> The status page says why: unreachable since when, or the message the server sent. It also shows when the last successful check was, and that the app retries every minute.
 - **Orange, "Running without a valid license".** [`run_community_admin_without_valid_license`](./customization-api.html#run_community_admin_without_valid_license) is on and the license can't be validated. Paid add-ons are off and authorization policies are not applied.
 - **"Off" next to a plugin.** In the Plugins card, a paid add-on your license doesn't include carries an amber "Off" marker next to its name. Hover or focus it for the reason: the license doesn't include the add-on, or the license can't be validated yet. Free plugins never show it.
 
@@ -77,7 +77,7 @@ See [Testing → Allow the license check host in your test suite](./testing.html
 
 When neither `clerk-1.avohq.io` nor `clerk-2.avohq.io` answers, the key is never judged. The check fails closed, so the admin shows the "Temporarily unavailable" page even though the key is fine.
 
-Avo names the cause instead of blaming the key. Every request to an admin page logs it, in `log/avo.log` unless you pointed [`config.logger`](./customization-api.html#logger) elsewhere: <VersionReq package="avo-licensing" version="4.4.3" />
+Avo names the cause instead of blaming the key. Every request to an admin page logs it, in `log/avo.log` unless you pointed [`config.logger`](./customization-api.html#logger) elsewhere: <VersionReq package="avo-licensing" version="4.5.0" />
 
 ```
 [Avo->] Avo could not reach the license server (clerk-1.avohq.io and clerk-2.avohq.io): Connection error. The license key was not rejected. Access stays paused until a check gets through, so check this server's outbound network, DNS and firewall.
