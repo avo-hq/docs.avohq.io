@@ -1073,7 +1073,7 @@ Full guide: [Localization](./i18n.html).
 
 <Option name="`locale_selector`" headingSize="3">
 
-Controls the language picker in the top navbar, which lets each user pick their own language. The choice is stored per user in a cookie.
+Controls the language picker in the top navbar, which lets each viewer pick their own language. The choice is stored in a per-browser cookie, so it never changes the language for anyone else and does not follow the user to another browser.
 
 ```ruby
 config.locale_selector = true               # every available locale Avo has translations for
