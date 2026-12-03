@@ -55,7 +55,7 @@ Rails.configuration.to_prepare do
 end
 ```
 
-Or you can go wild and include all helpers programatically.
+Or you can go wild and include all helpers programmatically.
 
 ```ruby
 # config/initializers/avo.rb
