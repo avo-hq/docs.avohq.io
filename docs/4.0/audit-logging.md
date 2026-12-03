@@ -106,7 +106,7 @@ end
 ```
 
 :::warning
-The separate `Avo::AuditLogging.configure do |config| ... end` block still works but is deprecated and will be removed in Avo 5. Move its options into `Avo.configure` under `config.audit_logging`. See the [upgrade guide](./upgrade.html#upgrade-to-avo-audit-logging-4-3-3).
+The separate `Avo::AuditLogging.configure do |config| ... end` block still works but is deprecated and will be removed in Avo 5. Move its options into `Avo.configure` under `config.audit_logging`. See the [upgrade guide](./upgrade.html#upgrade-to-avo-audit-logging-4-4-0).
 :::
 
 :::info

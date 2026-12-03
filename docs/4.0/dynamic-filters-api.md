@@ -36,7 +36,7 @@ end
 
 ## The filter dropdown
 
-<VersionReq package="avo-dynamic_filters" version="4.3.3" />
+<VersionReq package="avo-dynamic_filters" version="4.4.0" />
 
 With [`simple_filters`](#simple_filters) on, every filter's dropdown puts its conditions in a menu next to the filter's name, and below it a value control that fits the condition picked. Without it, filters keep the older dropdown, with the condition and value as two fields.
 
@@ -412,7 +412,7 @@ dynamic_filter :category,
 
 <Option name="`pinned`" headingSize="3">
 
-<VersionReq package="avo-dynamic_filters" version="4.3.3" />
+<VersionReq package="avo-dynamic_filters" version="4.4.0" />
 
 Keeps the filter's pill in the filter bar next to "Add filter", so users can filter by it without picking it from the dropdown first. The pill does nothing until someone picks a value and applies it. Removing an applied pinned filter puts the empty pill back.
 
@@ -440,7 +440,7 @@ A pinned filter is not listed in the "Add filter" dropdown. When a resource has 
 
 <Option name="`inline`" headingSize="3">
 
-<VersionReq package="avo-dynamic_filters" version="4.3.3" />
+<VersionReq package="avo-dynamic_filters" version="4.4.0" />
 
 Lays a pinned filter's control out in the filter bar, so using it takes no click to open the pill.
 
@@ -466,7 +466,7 @@ Ticks and buttons filter straight away. Boxes apply on Enter or when they lose f
 
 <Option name="`presets`" headingSize="3">
 
-<VersionReq package="avo-dynamic_filters" version="4.3.3" />
+<VersionReq package="avo-dynamic_filters" version="4.4.0" />
 
 The date range buttons a date or date time filter shows.
 
@@ -553,7 +553,7 @@ Inside the block you have access to `condition`, the `filter` object, `parent_re
 
 ## Global configuration
 
-Set these under `config.dynamic_filters` inside `Avo.configure` in `config/initializers/avo.rb`. The older `Avo::DynamicFilters.configure` block is deprecated; see the [upgrade guide](./upgrade.html#upgrade-to-avo-dynamic-filters-4-3-3).
+Set these under `config.dynamic_filters` inside `Avo.configure` in `config/initializers/avo.rb`. The older `Avo::DynamicFilters.configure` block is deprecated; see the [upgrade guide](./upgrade.html#upgrade-to-avo-dynamic-filters-4-4-0).
 
 <Option name="`button_label`" headingSize="3">
 
@@ -609,7 +609,7 @@ With the default key, a filtered URL looks like `/avo/resources/users?filters[fi
 
 <Option name="`simple_filters`" headingSize="3">
 
-<VersionReq package="avo-dynamic_filters" version="4.3.3" />
+<VersionReq package="avo-dynamic_filters" version="4.4.0" />
 
 Turns on the [new filter dropdown](#the-filter-dropdown) for every filter.
 
@@ -624,7 +624,7 @@ config.dynamic_filters.simple_filters = true
 
 <Option name="`inline_filters`" headingSize="3">
 
-<VersionReq package="avo-dynamic_filters" version="4.3.3" />
+<VersionReq package="avo-dynamic_filters" version="4.4.0" />
 
 Lays every [pinned](#pinned) filter out in the bar, as if each had [`inline: true`](#inline). Filters of a type `inline` doesn't cover keep their pill, and a filter's own `inline: false` keeps its pill too. It needs [`simple_filters`](#simple_filters) on.
 
