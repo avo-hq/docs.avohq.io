@@ -72,3 +72,38 @@ WebMock.disable_net_connect!(
 See [Testing → Allow the license check host in your test suite](./testing.html#allow-the-license-check-host-in-your-test-suite) for the full details.
 
 </Option>
+
+<Option name="Avo can't reach the license server">
+
+When neither `clerk-1.avohq.io` nor `clerk-2.avohq.io` answers, the key is never judged. The check fails closed, so the admin shows the "Temporarily unavailable" page even though the key is fine.
+
+Avo names the cause instead of blaming the key. Every request to an admin page logs it, in `log/avo.log` unless you pointed [`config.logger`](./customization-api.html#logger) elsewhere: <VersionReq package="avo-licensing" version="4.4.3" />
+
+```
+[Avo->] Avo could not reach the license server (clerk-1.avohq.io and clerk-2.avohq.io): Connection error. The license key was not rejected. Access stays paused until a check gets through, so check this server's outbound network, DNS and firewall.
+```
+
+Admin and developer users see the same note on the paused page, above the reference code.
+
+On the status page, and on the paused page itself in development and test, the error names the network failure rather than carrying an `ERR-` code:
+
+| Error                            | Usual cause                                                        |
+| -------------------------------- | ------------------------------------------------------------------ |
+| `Connection error.`              | DNS cannot resolve the host                                        |
+| `HTTP host not reachable error.` | no route out of the network                                        |
+| `HTTP connection refused error.` | something answers on the port and refuses, usually a proxy         |
+| `HTTP connection reset error.`   | a firewall or proxy cuts the connection                            |
+| `Request timeout.`               | egress is dropped silently; each host gets 5 seconds               |
+| `OpenSSL error.`                 | TLS interception, or no CA bundle the Ruby process can read        |
+
+What to check on the server running the app:
+
+- The egress firewall or security group allows outbound HTTPS to `clerk-1.avohq.io` and `clerk-2.avohq.io`. Avo tries the second host only after the first one fails, so both have to be open.
+- DNS resolves both hosts from inside the app's container or VM, not only from your shell.
+- If outbound traffic has to go through an HTTP proxy, the proxy variables are set for the Rails process itself. The check uses `Net::HTTP` with the environment's proxy settings.
+
+Nothing needs a restart or a new key. The app retries every minute and the first answer that gets through unblocks the admin; **Refresh license** on the status page retries at once.
+
+If the request is blocked in your test suite rather than on a server, see [License check blocked in the test suite](#license-check-blocked-in-the-test-suite) above.
+
+</Option>
