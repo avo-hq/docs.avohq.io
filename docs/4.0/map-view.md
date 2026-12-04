@@ -150,7 +150,7 @@ self.map_view = {
 
 ## When there are no records
 
-An index with no records still renders the map, with no record markers. If the table is visible, the empty state shows in its place. <VersionReq package="avo" version="4.4.10" />
+An index with no records still renders the map, with no record markers. If the table is visible, the empty state shows in its place. <VersionReq package="avo" version="4.5.0" />
 
 ## Make it the default view
 

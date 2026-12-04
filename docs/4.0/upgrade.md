@@ -53,7 +53,7 @@ The new heading keys take `%{month}`, `%{day}` and `%{year}` in place of `strfti
 
 </Option>
 
-## `avo-audit_logging` 4.4.2 <span class="tl-date">Unreleased</span> {#avo-audit-logging-4-4-2 data-gems="avo-audit_logging" data-version="4.4.2"}
+## `avo-audit_logging` 4.5.0 <span class="tl-date">Dec 3, 2026</span> {#avo-audit-logging-4-5-0 data-gems="avo-audit_logging" data-date="2026-12-03" data-version="4.5.0"}
 
 <Option headingSize="3" name="Changes made outside Avo are logged by default">
 
@@ -138,6 +138,25 @@ end # [!code --]
 Opening the sidebar on smaller screens temporarily hides the floating chat bar so it cannot cover the profile menu. Closing the sidebar restores the bar, including the current conversation and draft. Desktop navigation is unchanged. See [Open the chat](./ai.html#open-the-chat).
 
 **Action required:** None.
+
+</Option>
+
+## `avo-audit_logging` 4.4.1 <span class="tl-date">Nov 11, 2026</span> {#avo-audit-logging-4-4-1 data-gems="avo-audit_logging" data-date="2026-11-11" data-version="4.4.1"}
+
+<Option headingSize="3" name="`avo-diff_field` is no longer installed with audit logging">
+
+#### Breaking Change
+
+The audit log draws its changesets itself, so `avo-audit_logging` no longer depends on `avo-diff_field` or loads it. If your own resources declare fields with `as: :diff`, each of them shows an "Invalid field configuration" alert in its place after the upgrade.
+
+#### Action Required
+
+None, unless your own resources use `as: :diff`. Add the gem to your Gemfile and run `bundle install`:
+
+```ruby
+# Gemfile
+gem "avo-diff_field" # [!code ++]
+```
 
 </Option>
 
