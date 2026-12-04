@@ -141,6 +141,25 @@ Opening the sidebar on smaller screens temporarily hides the floating chat bar s
 
 </Option>
 
+## `avo-audit_logging` 4.4.1 <span class="tl-date">Nov 11, 2026</span> {#avo-audit-logging-4-4-1 data-gems="avo-audit_logging" data-date="2026-11-11" data-version="4.4.1"}
+
+<Option headingSize="3" name="`avo-diff_field` is no longer installed with audit logging">
+
+#### Breaking Change
+
+The audit log draws its changesets itself, so `avo-audit_logging` no longer depends on `avo-diff_field` or loads it. If your own resources declare fields with `as: :diff`, each of them shows an "Invalid field configuration" alert in its place after the upgrade.
+
+#### Action Required
+
+None, unless your own resources use `as: :diff`. Add the gem to your Gemfile and run `bundle install`:
+
+```ruby
+# Gemfile
+gem "avo-diff_field" # [!code ++]
+```
+
+</Option>
+
 ## `avo-audit_logging` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-audit-logging-4-4-0 data-gems="avo-audit_logging" data-date="2026-11-09" data-version="4.4.0"}
 
 <a id="avo-audit-logging-4-3-3"></a>
