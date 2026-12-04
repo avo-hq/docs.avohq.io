@@ -1061,13 +1061,14 @@ Full guide: [Authorization](./authorization.html).
 Forces a locale for Avo's interface.
 
 ```ruby
-config.locale = "en-US"
+config.locale = :ro
 ```
 
 - **Type:** String or Symbol
 - **Default:** `nil` — falls back to `I18n.default_locale`
+- **Validation:** none. The value goes to `I18n.with_locale` on every Avo request, so one missing from `I18n.available_locales` raises `I18n::InvalidLocale` on each of them. Unlike `force_locale` and `set_locale`, an unknown value here is not ignored.
 
-Full guide: [Localization](./i18n.html).
+Full guide: [Localization](./i18n.html#setting-the-locale).
 
 </Option>
 
