@@ -108,7 +108,7 @@ class Avo::McpServer::ConnectionPolicy < ApplicationPolicy
 end
 ```
 
-That turns the server on and nothing else. Under Pundit's generated `ApplicationPolicy`, **MCP connections** and **Connect a client** stay refused until the policy also has `index?`, `show?`, `act_on?` and a `Scope`. The [Full example](#full-example) has a set you can copy as it is, and [Decide who sees and revokes what](#decide-who-sees-and-revokes-what) shows the other shapes. See [Turn MCP on or off per admin](#turn-mcp-on-or-off-per-admin) for `use?` itself. With `avo-permissions` as the client, no policy is asked: a role needs a `use?` permission instead, added from a console as the [upgrade guide](./upgrade.html#avo-mcp-server-4-3-0-beta-3) shows.
+That turns the server on and nothing else. Under Pundit's generated `ApplicationPolicy`, **MCP connections** and **Connect a client** stay refused until the policy also has `index?`, `show?`, `act_on?` and a `Scope`. The [Full example](#full-example) has a set you can copy as it is, and [Decide who sees and revokes what](#decide-who-sees-and-revokes-what) shows the other shapes. See [Turn MCP on or off per admin](#turn-mcp-on-or-off-per-admin) for `use?` itself. With `avo-permissions` as the client, no policy is asked: a role needs a `use?` permission instead, added from a console as the [upgrade guide](./upgrade.html#avo-mcp-server-4-4-0) shows.
 
 ## Connect a client
 
@@ -537,7 +537,7 @@ Its record is always the `Avo::McpServer::Connection` class, so key it off `user
 `use?` only decides whether they can use the server. It doesn't hide anything else: the **MCP connections** menu entry and pages keep following `index?` and `show?`, so the admin can still see their connections and revoke them, and a client can still revoke its own token. To take the entry away too, refuse `index?` for the same admins.
 
 :::warning Every `ConnectionPolicy` needs `use?`
-The server asks `use?` the way Avo asks any policy method, so a `ConnectionPolicy` without it **turns MCP off for every admin**. That is on purpose: a typo in a switch that guards access should refuse, not allow. If you already have a `ConnectionPolicy`, add `def use? = true` when you upgrade to keep MCP on for everyone. With no `ConnectionPolicy` at all, Avo's defaults apply: on under `explicit_authorization = false`, and off under `explicit_authorization = true`, which is Avo's default. So an app that never wrote one adds it with `use?` to keep MCP on. `use?` needs an authorization client: with `config.authorization_client = nil` no policy runs, so the server stays on and nobody is blocked. With `avo-permissions` as the client, no policy is asked: a role needs a `use?` permission on `Avo::Resources::McpConnection`. The permissions screen doesn't offer it yet, so add it from a console as the [upgrade guide](./upgrade.html#avo-mcp-server-4-3-0-beta-3) shows. Under that client the server then answers, but a call that names a resource is refused and `list_resources` answers empty, because its policy checks don't pass the client the resource its rows match on.
+The server asks `use?` the way Avo asks any policy method, so a `ConnectionPolicy` without it **turns MCP off for every admin**. That is on purpose: a typo in a switch that guards access should refuse, not allow. If you already have a `ConnectionPolicy`, add `def use? = true` when you upgrade to keep MCP on for everyone. With no `ConnectionPolicy` at all, Avo's defaults apply: on under `explicit_authorization = false`, and off under `explicit_authorization = true`, which is Avo's default. So an app that never wrote one adds it with `use?` to keep MCP on. `use?` needs an authorization client: with `config.authorization_client = nil` no policy runs, so the server stays on and nobody is blocked. With `avo-permissions` as the client, no policy is asked: a role needs a `use?` permission on `Avo::Resources::McpConnection`. The permissions screen doesn't offer it yet, so add it from a console as the [upgrade guide](./upgrade.html#avo-mcp-server-4-4-0) shows. Under that client the server then answers, but a call that names a resource is refused and `list_resources` answers empty, because its policy checks don't pass the client the resource its rows match on.
 :::
 
 ## Run it in production
@@ -557,6 +557,19 @@ end
 Its path must match the path you mount at, or boot raises. Once pinned, a request arriving at any other origin is answered `421`.
 
 Every issued token is bound to the address it was minted under, so **changing the address is a migration**: every live connection's next call is refused with `421`, and admins reconnect through the authorize page. Announce it.
+
+### Share the domain with your own OAuth server
+
+<VersionReq package="avo-mcp_server" version="4.4.1" />
+
+If your app already runs an OAuth server, such as Doorkeeper, it owns `/.well-known/oauth-authorization-server` on your origin, and AI clients connecting to Avo's MCP server read its metadata instead of Avo's. Turn on [`issuer_path`](./mcp-api.html#issuer_path) to move Avo's authorization server to the MCP endpoint's path:
+
+```ruby
+# config/initializers/avo.rb
+config.mcp_server.issuer_path = true
+```
+
+Avo then serves its metadata at `/.well-known/oauth-authorization-server/admin/mcp` (your mount path) and no longer draws the bare path, so your OAuth server keeps it whatever order the routes are drawn in. Clients registered through Dynamic Client Registration before the switch register again on their next connection.
 
 ### Behind a proxy or load balancer
 
@@ -681,6 +694,7 @@ This is the Pundit setup: every admin can use the server, and sees and revokes t
 | --------------------------------------------------------------- | --------- | ------- |
 | [`enabled`](./mcp-api.html#enabled)                             | `Boolean` | `false` |
 | [`resource_identifier`](./mcp-api.html#resource_identifier)     | `String`  | `nil`   |
+| [`issuer_path`](./mcp-api.html#issuer_path)                     | `Boolean` | `false` |
 | [`tool_calls_per_minute`](./mcp-api.html#tool_calls_per_minute) | `Integer` | `300`   |
 | [`connection_log`](./mcp-api.html#connection_log)               | `Boolean` | `true`  |
 | [`connection_log_size`](./mcp-api.html#connection_log_size)     | `Integer` | `500`   |

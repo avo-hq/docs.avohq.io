@@ -34,16 +34,14 @@ Larger teams that need features like [Audit Logging](./audit-logging.html), cust
 
 Each license can be used to run one application in one `production` environment on one URL. So when an app is in the `production` environment (`Rails.env.production?` is `true`), we only need to check that the license key and URL match the purchased license you're using for that app.
 
-:::info
-More info [here](https://avohq.io/faq/one-production-environment.html).
-:::
-
 ### More installations/environments per site
 
-You might have the same site running in multiple environments (`development`, `staging`, `test`, `QA`, etc.) for non-production purposes. You don't need extra licenses for those environments as long as they are not production environments (`Rails.env.production?` returns `false`).
+You might have the same site running in multiple environments (`development`, `staging`, `test`, `QA`, etc.) for non-production purposes. You don't need extra licenses for those environments as long as they serve no real customers. That holds even when one of them runs with `Rails.env` set to `production`.
+
+Add the URLs of the deployed ones, like staging or QA, in the **URLs** section of your license on the [dashboard](https://avohq.io/licenses).
 
 :::info
-More info [here](https://avohq.io/faq/one-license-per-url.html).
+See [How many licenses do I need across environments and URLs?](https://avohq.io/faq/licensing-environments-and-urls.html) for examples.
 :::
 
 ### Sites
@@ -95,6 +93,8 @@ A valid license that doesn't include an add-on doesn't pause anything. That add-
 ### Keep the last answer across deploys
 
 Avo keeps the license answer in your Rails cache. Use a persistent cache store shared by all your processes, like Solid Cache, Redis or Memcached. With a per-process memory store, a deploy or a worker restart loses the answer, and an app that can't reach the license server at that moment is blocked. The status page shows which cache store the app uses.
+
+Changing `secret_key_base` makes Avo check the license again on the next request, and so does upgrading to avo-licensing 4.5.0. Deploy either change while the license server is reachable. <VersionReq package="avo-licensing" version="4.5.0" />
 
 ### Run the admin without a valid license
 

@@ -1,6 +1,7 @@
 name: Check for typos
 
 on:
+  pull_request:
   push:
     branches:
       - main
@@ -9,5 +10,6 @@ jobs:
   typo_check:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: typos-action
-        uses: crate-ci/typos@v1.0.4
+        uses: crate-ci/typos@v1.53.0

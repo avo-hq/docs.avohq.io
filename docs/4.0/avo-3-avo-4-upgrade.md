@@ -22,7 +22,7 @@ You can follow it yourself or let your LLM do the heavy lifting:
 Upgrade this Avo 3 app to Avo 4 using https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html as the source of truth. You may run shell commands (grep, bundle, the test suite, git) without asking each time — but ask before anything destructive or ambiguous.
 
 Setup
-- Confirm all incremental Avo 3 upgrades are applied up to the current version (https://docs.avohq.io/3.0/avo-2-avo-3-upgrade.html). If not, stop and tell me.
+- Confirm all incremental Avo 3 upgrades are applied up to the current version (https://docs.avohq.io/3.0/upgrade.html). If not, stop and tell me.
 - Create a new branch. Run the test suite to capture a baseline; if it's already red, stop and tell me.
 - Commit after each chapter, with the chapter name in the message.
 
@@ -157,12 +157,12 @@ In addition you can use the `avatar` field to display the avatar in the <Index /
 
 Avo 4 verifies your license through an outbound request to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`), and this request runs in the `test` environment too. Avo 3 validated licenses differently and didn't make this request, so a suite that passed on Avo 3 can start failing right after the upgrade if it blocks outbound connections.
 
-If you disable network connections in tests (for example with WebMock or VCR `disable_net_connect!`), you'll see failures like `WebMock::NetConnectNotAllowedError: ... POST https://clerk-1.avohq.io/api/v4/licenses/check`. Add Avo's license check hosts to your allow list:
+If you disable network connections in tests (for example with WebMock or VCR `disable_net_connect!`), you'll see failures like `WebMock::NetConnectNotAllowedError: ... POST https://clerk-1.avohq.io/api/v4/licenses/check`. Add Avo's license check hosts, and `reports.avohq.io` where Avo sends failed-check reports, to your allow list:
 
 ```ruby
 WebMock.disable_net_connect!(
   allow_localhost: true,
-  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io"] # [!code ++]
+  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"] # [!code ++]
 )
 ```
 
@@ -293,7 +293,7 @@ end
 
 ##### Use `search_type` instead of `params[:global]` / `params[:via_association]`
 
-Avo 4 injects a `search_type` local into every `self.search[:query]` proc, with one of four values depending on which surface triggered the search:
+The [global search add-on](./search.html#global-search) and the [kanban board](./kanban-boards.html) inject a `search_type` local into the `self.search[:query]` proc, with one of four values depending on which surface triggered the search:
 
 | `search_type`  | Surface                          | v3 detection                                    |
 | -------------- | -------------------------------- | ----------------------------------------------- |
@@ -308,17 +308,21 @@ Avo 4 injects a `search_type` local into every `self.search[:query]` proc, with 
 
 `params[:global]` still works but is superseded. It can't distinguish `:resource` from `:association`, so `search_type` is the preferred option going forward.
 
+:::warning
+Avo's own search without the global search add-on, the [AI assistant](./ai.html), and the [MCP server](./mcp.html) run the proc without `search_type`, and referencing it there raises an error. Guard it with `defined?(search_type)`, as below.
+:::
+
 ```ruby
 self.search = {
   query: -> {
-    if params[:global]                            # [!code --]
-    if search_type == :global                     # [!code ++]
+    if params[:global]                                         # [!code --]
+    if defined?(search_type) && search_type == :global         # [!code ++]
       query.ransack(id_eq: q, m: "or").result(distinct: false)
-    elsif params[:via_association] == 'has_many' # [!code --]
-    elsif search_type == :association             # [!code ++]
+    elsif params[:via_association] == 'has_many'               # [!code --]
+    elsif defined?(search_type) && search_type == :association # [!code ++]
       query.ransack(name_cont: q).result.order(name: :asc)
-    elsif params[:for_kanban_board] == '1'        # [!code --]
-    elsif search_type == :kanban                  # [!code ++]
+    elsif params[:for_kanban_board] == '1'                     # [!code --]
+    elsif defined?(search_type) && search_type == :kanban      # [!code ++]
       query.where(active: true).ransack(name_cont: q).result
     else # :resource
       query.ransack(id_eq: q, details_cont: q, m: "or").result(distinct: false)
@@ -371,7 +375,7 @@ self.confirmation = -> { arguments.key?(:confirmation) ? arguments[:confirmation
 
 The `main_panel` DSL has been removed in Avo 4. Previously, `main_panel` was responsible for holding the header component (title, description, controls, etc.) along with your fields.
 
-Te migration depends on your current setup:
+The migration depends on your current setup:
 
 #### `main_panel` is the first panel and has no sidebar
 
@@ -402,7 +406,7 @@ class Avo::Resources::User < Avo::BaseResource
     panel do # [!code ++]
       card do # [!code ++]
         field :id, as: :id
-        field :id, as: :id
+        field :name, as: :text
       end # [!code ++]
 
       sidebar do
@@ -410,6 +414,7 @@ class Avo::Resources::User < Avo::BaseResource
       end
     end
   end
+end
 ```
 
 #### Content above `main_panel`
@@ -771,7 +776,7 @@ Check the <a href="./resources-api.html#self.pagination">slots documentation</a>
 ## Breadcrumbs
 
 The Breadcrumbs API has been improved.
-This is mostly an internal change but you might have a few `add_breadcrumb` calls in your code. Sarch for those and update them to the new API using positional arguments.
+This is mostly an internal change but you might have a few `add_breadcrumb` calls in your code. Search for those and update them to the new API using positional arguments.
 
 `add_breadcrumb` now takes keyword arguments instead of positional arguments.
 
@@ -806,7 +811,7 @@ self.avatar = {
 }
 ```
 
-The new avatar field will be used throughtout the app to display the record in a visual way.
+The new avatar field will be used throughout the app to display the record in a visual way.
 
 ## Renamed `cover_photo` to `cover`
 

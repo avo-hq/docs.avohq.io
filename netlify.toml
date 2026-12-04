@@ -1,3 +1,10 @@
+# back-button.html was an empty [WIP] stub; the back button is documented as a control
+[[redirects]]
+from = "/4.0/back-button.html"
+to = "/4.0/custom-controls-api.html#back_button"
+status = 301
+force = false
+
 # Windsurf became Devin Desktop; keep existing Avo 4 setup links working.
 [[redirects]]
 from = "/4.0/llm-support/windsurf.html"

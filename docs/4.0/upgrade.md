@@ -19,7 +19,91 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
-## `avo-ai` 4.4.1 <span class="tl-date">Unreleased</span> {#avo-ai-4-4-1 data-gems="avo-ai" data-version="4.4.1"}
+## `avo-audit_logging` 4.5.0 <span class="tl-date">Dec 3, 2026</span> {#avo-audit-logging-4-5-0 data-gems="avo-audit_logging" data-date="2026-12-03" data-version="4.5.0"}
+
+<Option headingSize="3" name="Changes made outside Avo are logged by default">
+
+#### Breaking Change
+
+`outside_avo` now defaults to `true`. A resource that opts in with `self.audit_logging` logs every create, update and delete on its model wherever it happens, such as in a job, an importer, the console or your app's own pages. It needs PaperTrail on the model, so a model without `has_paper_trail` logs what it did before. In the panel, a create's entry now links its version, so its page shows what the record was created with. See [Log changes made outside Avo](./audit-logging.html#log-changes-made-outside-avo).
+
+#### Action Required
+
+Check each resource that opts in and whose model has PaperTrail.
+
+If your code calls `Avo::AuditLogging.record` after its own saves, each of those changes is now logged twice. Wrap the save and the call in `Avo::AuditLogging::Recorder.claiming`, so the call's entry takes the save's version, or set `outside_avo: false` on the resource as shown below.
+
+```ruby
+# app/services/price_updater.rb
+Avo::AuditLogging::Recorder.claiming do # [!code ++]
+  product.update!(price: price)
+  Avo::AuditLogging.record(action: :update, record: product, author: user, payload: {price: price})
+end # [!code ++]
+```
+
+An `activity` block now also runs for changes made outside Avo, where `current_user` is `nil`. A block that calls a method on it, such as `current_user.audit_avo_activity?`, raises there. The change is still saved, but nothing is logged and the error goes to your log. Make the block handle `nil`. With `&.` it skips those changes, and `current_user.nil? || current_user.audit_avo_activity?` logs them.
+
+```ruby
+# app/avo/resources/product.rb
+self.audit_logging = {
+  activity: -> { current_user.audit_avo_activity? } # [!code --]
+  activity: -> { current_user&.audit_avo_activity? } # [!code ++]
+}
+```
+
+Expect more entries in the audit log, one for each change your jobs and imports make. Your test suite logs the records its setup creates too, so a spec that counts entries may count more. Wrap work you don't want logged, such as an import or a factory call, in `Avo::AuditLogging.disabled { ... }`.
+
+#### Maintaining Previous Behavior
+
+Set `outside_avo: false` on each resource that should log only what happens in Avo.
+
+```ruby
+# app/avo/resources/product.rb
+class Avo::Resources::Product < Avo::BaseResource
+  self.audit_logging = {
+    activity: true,
+    outside_avo: false # [!code ++]
+  }
+end
+```
+
+</Option>
+
+## `avo-calendar_view` 4.4.1 <span class="tl-date">Nov 27, 2026</span> {#avo-calendar-view-4-4-1 data-gems="avo-calendar_view" data-date="2026-11-27" data-version="4.4.1"}
+
+<Option headingSize="3" name="Calendar dates moved from `date.formats` and `time.formats` to `avo.calendar.*`">
+
+#### Breaking Change
+
+The calendar now ships in every language Avo does. In any language but English it used to render "Translation missing", because it read month and day names from Rails' `date` translations, which Avo doesn't ship. Its month and day names, heading formats and time format now live under `avo.calendar.*`, and the `date.formats.avo_calendar_month`, `date.formats.avo_calendar_week_start`, `date.formats.avo_calendar_week_end` and `time.formats.avo_calendar` keys are no longer read. See [Translate the calendar](./calendar-view.html#translate-the-calendar).
+
+#### Action Required
+
+None, unless your app overrides one of the old keys. Move each override to its new key:
+
+```yaml
+# config/locales/en.yml
+en:
+  date:
+    formats:
+      avo_calendar_month: "%B %Y" # [!code --]
+  avo:
+    calendar:
+      month_heading: "%{month} %{year}" # [!code ++]
+```
+
+| Old key | New key |
+| --- | --- |
+| `date.formats.avo_calendar_month` | `avo.calendar.month_heading` |
+| `date.formats.avo_calendar_week_start` | `avo.calendar.week_start_date` |
+| `date.formats.avo_calendar_week_end` | `avo.calendar.week_end_date` |
+| `time.formats.avo_calendar` | `avo.calendar.time_format` |
+
+The new heading keys take `%{month}`, `%{day}` and `%{year}` in place of `strftime` directives.
+
+</Option>
+
+## `avo-ai` 4.4.1 <span class="tl-date">Nov 17, 2026</span> {#avo-ai-4-4-1 data-gems="avo-ai" data-date="2026-11-17" data-version="4.4.1"}
 
 <Option headingSize="3" name="The chat bar yields to mobile navigation">
 
@@ -29,9 +113,30 @@ Opening the sidebar on smaller screens temporarily hides the floating chat bar s
 
 </Option>
 
-## `avo-audit_logging` 4.3.3 <span class="tl-date">Unreleased</span> {#avo-audit-logging-4-3-3 data-gems="avo-audit_logging" data-version="4.3.3"}
+## `avo-audit_logging` 4.4.1 <span class="tl-date">Nov 11, 2026</span> {#avo-audit-logging-4-4-1 data-gems="avo-audit_logging" data-date="2026-11-11" data-version="4.4.1"}
 
+<Option headingSize="3" name="`avo-diff_field` is no longer installed with audit logging">
+
+#### Breaking Change
+
+The audit log draws its changesets itself, so `avo-audit_logging` no longer depends on `avo-diff_field` or loads it. If your own resources declare fields with `as: :diff`, each of them shows an "Invalid field configuration" alert in its place after the upgrade.
+
+#### Action Required
+
+None, unless your own resources use `as: :diff`. Add the gem to your Gemfile and run `bundle install`:
+
+```ruby
+# Gemfile
+gem "avo-diff_field" # [!code ++]
+```
+
+</Option>
+
+## `avo-audit_logging` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-audit-logging-4-4-0 data-gems="avo-audit_logging" data-date="2026-11-09" data-version="4.4.0"}
+
+<a id="avo-audit-logging-4-3-3"></a>
 <a id="upgrade-to-avo-audit-logging-4-3-3"></a>
+<a id="upgrade-to-avo-audit-logging-4-4-0"></a>
 
 <Option headingSize="3" name="Audit logging is configured inside `Avo.configure`">
 
@@ -61,9 +166,11 @@ Code that reads `Avo::AuditLogging.configuration` keeps working and returns the 
 
 </Option>
 
-## `avo-notifications` 4.3.2 <span class="tl-date">Unreleased</span> {#avo-notifications-4-3-2 data-gems="avo-notifications" data-version="4.3.2"}
+## `avo-notifications` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-notifications-4-4-0 data-gems="avo-notifications" data-date="2026-11-09" data-version="4.4.0"}
 
+<a id="avo-notifications-4-3-2"></a>
 <a id="upgrade-to-avo-notifications-4-3-2"></a>
+<a id="upgrade-to-avo-notifications-4-4-0"></a>
 
 <Option headingSize="3" name="Notifications are configured inside `Avo.configure`">
 
@@ -94,37 +201,11 @@ Code that reads `Avo::Notifications.configuration` keeps working and returns the
 
 </Option>
 
-## `avo-meta` 0.1.3 <span class="tl-date">Unreleased</span> {#avo-meta-0-1-3 data-gems="avo-meta" data-version="0.1.3"}
+## `avo-dynamic_filters` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-dynamic-filters-4-4-0 data-gems="avo-dynamic_filters" data-date="2026-11-09" data-version="4.4.0"}
 
-<a id="upgrade-to-avo-meta-0-1-3"></a>
-
-<Option headingSize="3" name="Meta is configured inside `Avo.configure`">
-
-#### Deprecation
-
-The `fields_position` option moved under `config.meta` in `Avo.configure`. The standalone `Avo::Meta.configure` block still applies it, but logs a deprecation warning on boot. It will be removed in Avo 5.
-
-#### Action Required
-
-Only if an initializer calls `Avo::Meta.configure`. Move the option into `Avo.configure` and delete the old block.
-
-```ruby
-# config/initializers/avo.rb
-Avo.configure do |config|
-  # ...
-  config.meta.fields_position = :top # [!code ++]
-end
-
-Avo::Meta.configure do |config| # [!code --]
-  config.fields_position = :top # [!code --]
-end # [!code --]
-```
-
-</Option>
-
-## `avo-dynamic_filters` 4.3.3 <span class="tl-date">Unreleased</span> {#avo-dynamic-filters-4-3-3 data-gems="avo-dynamic_filters" data-version="4.3.3"}
-
+<a id="avo-dynamic-filters-4-3-3"></a>
 <a id="upgrade-to-avo-dynamic-filters-4-3-3"></a>
+<a id="upgrade-to-avo-dynamic-filters-4-4-0"></a>
 
 This release adds three things to the filter bar. None of them change your app until you turn them on.
 
@@ -211,9 +292,11 @@ Code that reads `Avo::DynamicFilters.configuration` keeps working and returns th
 
 </Option>
 
-## `avo-mcp_server` 4.3.0.beta.3 <span class="tl-date">Unreleased</span> {#avo-mcp-server-4-3-0-beta-3 data-gems="avo-mcp_server" data-version="4.3.0.beta.3"}
+## `avo-mcp_server` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-mcp-server-4-4-0 data-gems="avo-mcp_server" data-date="2026-11-09" data-version="4.4.0"}
 
+<a id="avo-mcp-server-4-3-0-beta-3"></a>
 <a id="upgrade-to-avo-mcp-server-4-3-0-beta-3"></a>
+<a id="upgrade-to-avo-mcp-server-4-4-0"></a>
 
 <Option headingSize="3" name="`ConnectionPolicy#use?` turns the server on or off per admin">
 
@@ -267,9 +350,11 @@ def self.resources = %w[Ticket Project] # [!code ++]
 
 </Option>
 
-## `avo-advanced_search` 4.3.3 <span class="tl-date">Unreleased</span> {#avo-advanced-search-4-3-3 data-gems="avo-advanced_search" data-version="4.3.3"}
+## `avo-advanced_search` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-advanced-search-4-4-0 data-gems="avo-advanced_search" data-date="2026-11-09" data-version="4.4.0"}
 
+<a id="avo-advanced-search-4-3-3"></a>
 <a id="upgrade-to-avo-advanced-search-4-3-3"></a>
+<a id="upgrade-to-avo-advanced-search-4-4-0"></a>
 
 <Option headingSize="3" name="Global search shortcuts target the navbar and results-page inputs separately">
 
@@ -283,7 +368,7 @@ On the dedicated results page, `Mod+k` now focuses the navbar search, just as it
 
 </Option>
 
-## `avo-api` 4.4.0 <span class="tl-date">Unreleased</span> {#avo-api-4-4-0 data-gems="avo-api" data-version="4.4.0"}
+## `avo-api` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-api-4-4-0 data-gems="avo-api" data-date="2026-11-09" data-version="4.4.0"}
 
 <a id="upgrade-to-avo-api-4-4-0"></a>
 

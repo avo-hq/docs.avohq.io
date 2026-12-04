@@ -63,6 +63,7 @@ class Avo::Resources::Event < Avo::BaseResource
     week_start: :monday,         # or :sunday (default :monday)
     default_period: :month,        # or :week — which grid opens first
     hide_weekends: false,        # true renders Monday–Friday only
+    week_numbers: false,         # show ISO week numbers until the visitor changes it
     color: -> { record.status == "urgent" ? :red : :blue }, # optional chip color
     on_click: :preview           # or :show / :edit — what clicking an event opens
   }
@@ -123,6 +124,15 @@ Renders Monday–Friday only. Events falling on a weekend are not displayed.
 
 </Option>
 
+<Option name="`week_numbers`">
+
+Whether week numbers show before the visitor picks for themselves in the calendar's settings menu. Once they do, their choice wins for the rest of their session. See [Show week numbers](#show-week-numbers).
+
+- **Type:** Boolean
+- **Default:** `false`
+
+</Option>
+
 <Option name="`color`">
 
 A proc returning the chip's color token, evaluated with `record` in scope. Valid tokens: `:blue`, `:green`, `:red`, `:orange`, `:purple`, `:pink`, `:teal`, `:gray` — anything else renders the default chip. The color tints filled pills and sets the dot on single-day hour-based chips.
@@ -177,6 +187,14 @@ The header's Month/Week toggle switches between a month grid and a week time gri
 
 A month cell shows as many event lanes as fit its row and collapses the rest behind a **+N more** toggle. Activate it and the week row expands in place to reveal every event it holds — the other rows keep their height and the page scrolls — then **Show less** fits it back. Expansion is view state only: navigating or reloading resets it.
 
+### Show week numbers
+
+The sliders button left of the Month/Week toggle opens the calendar's settings. Its **Week numbers** toggle adds a **Wk** column down the left of the month view, the way Outlook and Google Calendar show them, and puts the number next to the week view's heading. Each number in the column opens that week. Hover **Wk** or a day name to read it in full.
+
+The choice is stored in the visitor's session, so it holds as they switch between month and week, page through dates and come back to the resource. `week_numbers:` only sets what they see before they first use the toggle.
+
+Numbers follow ISO 8601: weeks start on Monday and week 1 holds the year's first Thursday. With `week_start: :sunday`, each row shows the number of the ISO week its Monday belongs to.
+
 ## Event previews
 
 Clicking an event chip opens a popover with the record's preview — the fields marked `show_on: :preview` — and a link to the record. Cmd/Ctrl-click still opens the record directly.
@@ -186,6 +204,7 @@ If you'd rather skip the popover, set `on_click: :show` or `on_click: :edit` to 
 ## Navigation and filtering
 
 - The header's arrows navigate by month or week; the anchor date is carried in the `calendar_date` query param. The **Today** button jumps back to the current date, keeping the period you pressed it in.
+- An index with no records still renders the calendar as an empty grid, so you can navigate to other dates. <VersionReq package="avo-calendar_view" version="4.5.0" />
 - Filters and scopes applied on the index also apply to the calendar. Pagination does not — the calendar always shows the whole visible range (capped at 500 records).
 
 ### Pressing Today on today's own range
@@ -197,6 +216,42 @@ When the grid already shows today's own month or week, though, there is nothing 
 In the week view today's column is a pinned header that never leaves the screen, so what gets centred there is the current hour instead. Navigating is never accompanied by a pop — the arriving grid speaks for itself — and Cmd/Ctrl-click (or Shift/Alt) still opens today's range in a new tab or window, leaving the current page where it was.
 
 Two cases have nothing to reveal, and both are quiet rather than broken: `hide_weekends` can drop today from the grid entirely, and visitors who ask for reduced motion get the same jumps without the animation.
+
+### Inside a `has_many` panel
+
+A resource with the calendar view enabled also brings it to the association panels that list it, with no extra setup. A `has_many` field pointing at that resource shows the panel's own records on the calendar, with the same `calendar_view` options and the same `default_view_type` the index uses.
+
+Avo names each panel's Turbo Frame after its field, so the Month/Week toggle, the arrows and the week number links reload that panel alone — two calendar panels on one <Show /> page navigate independently, and the rest of the page stays where it is. Each link keeps the panel's own URL and changes only the query, so the panel's date and period belong to the panel rather than to the parent record's URL.
+
+Week numbers are the deliberate exception: the setting is stored per visitor, not per calendar, so turning it on inside a panel turns it on for every calendar that visitor opens.
+
+## Translate the calendar
+
+The calendar ships in every language Avo does, so switching Avo's locale translates its buttons, headings, month and day names and the week view's labels with no setup. It doesn't need `rails-i18n`: the month and day names come from the add-on's own locale files, not from Rails' `date` translations.
+
+To change any of its strings, override the `avo.calendar.*` key in your app's locale files. Each language also sets the order of its headings and its hour format, which you can override the same way:
+
+```yaml
+# config/locales/avo.de.yml
+de:
+  avo:
+    calendar:
+      more_events: "+%{count} Termine"
+      week_end_date: "%{day}. %{month} %{year}"
+```
+
+| Key | English | Used for |
+| --- | --- | --- |
+| `month_heading` | `%{month} %{year}` | The month view's heading |
+| `week_heading` | `%{start_date} – %{end_date}` | The week view's heading |
+| `week_start_date`, `week_end_date` | `%{month} %{day}`, `%{month} %{day}, %{year}` | The two dates in the week heading |
+| `month_names`, `abbr_month_names`, `abbr_day_names` | `January`…, `Jan`…, `Sun`… | Month and day names, with Sunday first |
+| `day_names` | `Sunday`… | The full day name shown when hovering a day header |
+| `week_number`, `week_abbr` | `W%{number}`, `Wk` | The week view's number badge and the month view's column header |
+| `time_format` | `%H:%M` | Event times and the week view's hours, as `strftime` directives |
+| `timezone` | `GMT%{offset}` | The week view's corner label |
+
+`time_format` is passed to `strftime`, which prints `%p`, `%B` and other word directives in English only, so keep it to numbers.
 
 ## Customize the calendar index
 

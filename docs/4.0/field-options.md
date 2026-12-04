@@ -30,7 +30,7 @@ Pass [`name`](./field-options-api.html#name) to display a different label than t
 field :is_available, as: :boolean, name: "Availability"
 ```
 
-<Image src="/assets/img/4_0/field-options/change-field-name.webp" dark-src="/assets/img/4_0/field-options/change-field-name-dark.webp" width="1776" height="570" alt="An Avo index table with three columns — ID, Name and a boolean column whose header reads “Availability”, the custom label set via the field's name option, highlighted." prompt="index with the column header Availability anotated" />
+<Image src="/assets/img/4_0/field-options/change-field-name.webp" dark-src="/assets/img/4_0/field-options/change-field-name-dark.webp" width="1776" height="570" alt="An Avo index table with three columns — ID, Name and a boolean column whose header reads “Availability”, the custom label set via the field's name option, highlighted." prompt="index with the column header Availability annotated" />
 
 If you localize your app, translate the label through the [i18n conventions](./i18n.html) instead of hardcoding it. Fields pick up the model's attribute translations (`activerecord.attributes.<model>.<attr>`) on their own, so a translated model usually needs no `name` at all.
 
@@ -219,7 +219,7 @@ end
 
 To indicate that a field is mandatory, use the [`required`](./field-options-api.html#required) option, which adds an asterisk to the field as a visual cue.
 
-Avo automatically adds the asterisk when the model has a presence validator on the attribute, so you often don't need this option at all. It's purely cosmetic either way — add the actual validation to your model (`validates :name, presence: true`).
+Avo automatically adds the asterisk when the model has a presence validator on the attribute, so you often don't need this option at all. On resource forms it's purely cosmetic either way — add the actual validation to your model (`validates :name, presence: true`). In an action's modal, an explicit `required` also keeps the action from running until the field has a value. See [Require a value](./actions.html#require-a-value).
 
 ```ruby
 field :name, as: :text, required: true
