@@ -106,7 +106,7 @@ end
 ```
 
 :::warning
-The separate `Avo::AuditLogging.configure do |config| ... end` block still works but is deprecated and will be removed in Avo 5. Move its options into `Avo.configure` under `config.audit_logging`. See the [upgrade guide](./upgrade.html#upgrade-to-avo-audit-logging-4-3-3).
+The separate `Avo::AuditLogging.configure do |config| ... end` block still works but is deprecated and will be removed in Avo 5. Move its options into `Avo.configure` under `config.audit_logging`. See the [upgrade guide](./upgrade.html#upgrade-to-avo-audit-logging-4-4-0).
 :::
 
 :::info
@@ -604,7 +604,7 @@ class Product < ApplicationRecord
 end
 ```
 
-<VersionReq package="avo-audit_logging" version="4.4.2" /> It's on by default. Before `4.4.2` it was off, and a resource turned it on with `outside_avo: true` (see the [upgrade guide](./upgrade.html#avo-audit-logging-4-4-2)). To log only what happens in Avo, turn it off on the resource:
+<VersionReq package="avo-audit_logging" version="4.5.0" /> It's on by default. Before `4.5.0` it was off, and a resource turned it on with `outside_avo: true` (see the [upgrade guide](./upgrade.html#avo-audit-logging-4-5-0)). To log only what happens in Avo, turn it off on the resource:
 
 ```ruby
 # app/avo/resources/product.rb

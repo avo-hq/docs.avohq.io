@@ -157,12 +157,12 @@ In addition you can use the `avatar` field to display the avatar in the <Index /
 
 Avo 4 verifies your license through an outbound request to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`), and this request runs in the `test` environment too. Avo 3 validated licenses differently and didn't make this request, so a suite that passed on Avo 3 can start failing right after the upgrade if it blocks outbound connections.
 
-If you disable network connections in tests (for example with WebMock or VCR `disable_net_connect!`), you'll see failures like `WebMock::NetConnectNotAllowedError: ... POST https://clerk-1.avohq.io/api/v4/licenses/check`. Add Avo's license check hosts to your allow list:
+If you disable network connections in tests (for example with WebMock or VCR `disable_net_connect!`), you'll see failures like `WebMock::NetConnectNotAllowedError: ... POST https://clerk-1.avohq.io/api/v4/licenses/check`. Add Avo's license check hosts, and `reports.avohq.io` where Avo sends failed-check reports, to your allow list:
 
 ```ruby
 WebMock.disable_net_connect!(
   allow_localhost: true,
-  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io"] # [!code ++]
+  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"] # [!code ++]
 )
 ```
 
@@ -776,7 +776,7 @@ Check the <a href="./resources-api.html#self.pagination">slots documentation</a>
 ## Breadcrumbs
 
 The Breadcrumbs API has been improved.
-This is mostly an internal change but you might have a few `add_breadcrumb` calls in your code. Sarch for those and update them to the new API using positional arguments.
+This is mostly an internal change but you might have a few `add_breadcrumb` calls in your code. Search for those and update them to the new API using positional arguments.
 
 `add_breadcrumb` now takes keyword arguments instead of positional arguments.
 
@@ -811,7 +811,7 @@ self.avatar = {
 }
 ```
 
-The new avatar field will be used throughtout the app to display the record in a visual way.
+The new avatar field will be used throughout the app to display the record in a visual way.
 
 ## Renamed `cover_photo` to `cover`
 

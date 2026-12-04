@@ -83,7 +83,7 @@ end
 ```
 
 :::warning `Avo::Notifications.configure` is deprecated
-<VersionReq package="avo-notifications" version="4.3.2" /> The standalone `Avo::Notifications.configure` block still works, but it logs a deprecation warning and will be removed in Avo 5. Move its options into `Avo.configure` as shown above. See the [upgrade guide](./upgrade.html#upgrade-to-avo-notifications-4-3-2).
+<VersionReq package="avo-notifications" version="4.4.0" /> The standalone `Avo::Notifications.configure` block still works, but it logs a deprecation warning and will be removed in Avo 5. Move its options into `Avo.configure` as shown above. See the [upgrade guide](./upgrade.html#upgrade-to-avo-notifications-4-4-0).
 :::
 
 See the [API reference](./notifications-api.html#configuration) for each option's type, default, and behavior.

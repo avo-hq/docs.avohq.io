@@ -209,7 +209,7 @@ field :is_capital,
 
 ## Keep a filter in the bar
 
-<VersionReq package="avo-dynamic_filters" version="4.3.3" />
+<VersionReq package="avo-dynamic_filters" version="4.4.0" />
 
 If people reach for a filter all the time, set [`pinned`](./dynamic-filters-api.html#pinned) on it. Its pill sits next to "Add filter" before anyone picks a value, and stays out of the URL until it is applied.
 
@@ -222,7 +222,7 @@ field :status, as: :select, filterable: {pinned: true}
 
 ## Try the new filter dropdown
 
-<VersionReq package="avo-dynamic_filters" version="4.3.3" />
+<VersionReq package="avo-dynamic_filters" version="4.4.0" />
 
 If you want dropdowns that fit each filter type and filter as you click, with no Apply button, turn on [`simple_filters`](./dynamic-filters-api.html#simple_filters). It is off by default and becomes the default in a future release.
 
@@ -260,7 +260,7 @@ end
 Pass `button_label` a proc rather than a string. The initializer runs once at boot, so a string is pinned for every request afterwards — see [`button_label`](./dynamic-filters-api#button_label). Also [`always_expanded`](./dynamic-filters-api#always_expanded) and [`param_key`](./dynamic-filters-api#param_key) in the API reference.
 
 :::warning `Avo::DynamicFilters.configure` is deprecated
-<VersionReq package="avo-dynamic_filters" version="4.3.3" /> The standalone `Avo::DynamicFilters.configure` block still works, but it logs a deprecation warning and will be removed in Avo 5. Move its options into `Avo.configure` as shown above. See the [upgrade guide](./upgrade.html#upgrade-to-avo-dynamic-filters-4-3-3).
+<VersionReq package="avo-dynamic_filters" version="4.4.0" /> The standalone `Avo::DynamicFilters.configure` block still works, but it logs a deprecation warning and will be removed in Avo 5. Move its options into `Avo.configure` as shown above. See the [upgrade guide](./upgrade.html#upgrade-to-avo-dynamic-filters-4-4-0).
 :::
 
 ## Localization

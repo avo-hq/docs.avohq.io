@@ -36,7 +36,7 @@ end
 
 Now, here comes the part which might seem unfamiliar but it's actually pretty standard.
 
-The scaffold adds the `Authentication` concern to your `ApplicationController` which is great. We will add it to Avo's `ApplicationController` and also add the `before_action`, but instead of just appending it wil will prepend it so we can ensure it will be fired as soon as possible in the request lifecycle.
+The scaffold adds the `Authentication` concern to your `ApplicationController` which is great. We will add it to Avo's `ApplicationController` and also add the `before_action`, but instead of just appending it we will prepend it so we can ensure it will be fired as soon as possible in the request lifecycle.
 
 Since `require_authentication` runs in the Avo context, it's necessary to delegate the `new_session_path` to the `main_app` to ensure proper routing.
 

@@ -26,3 +26,6 @@ AVO-1320-context.md
 screenshot-harness/
 tools/screenshots/
 .DS_Store
+
+# The site installs with Yarn (yarn.lock); an npm lockfile drifts out of sync with it.
+package-lock.json
