@@ -19,34 +19,6 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
-## `avo-meta` 0.1.3 <span class="tl-date">Unreleased</span> {#avo-meta-0-1-3 data-gems="avo-meta" data-version="0.1.3"}
-
-<a id="upgrade-to-avo-meta-0-1-3"></a>
-
-<Option headingSize="3" name="Meta is configured inside `Avo.configure`">
-
-#### Deprecation
-
-The `fields_position` option moved under `config.meta` in `Avo.configure`. The standalone `Avo::Meta.configure` block still applies it, but logs a deprecation warning on boot. It will be removed in Avo 5.
-
-#### Action Required
-
-Only if an initializer calls `Avo::Meta.configure`. Move the option into `Avo.configure` and delete the old block.
-
-```ruby
-# config/initializers/avo.rb
-Avo.configure do |config|
-  # ...
-  config.meta.fields_position = :top # [!code ++]
-end
-
-Avo::Meta.configure do |config| # [!code --]
-  config.fields_position = :top # [!code --]
-end # [!code --]
-```
-
-</Option>
-
 ## `avo-audit_logging` 4.5.0 <span class="tl-date">Dec 3, 2026</span> {#avo-audit-logging-4-5-0 data-gems="avo-audit_logging" data-date="2026-12-03" data-version="4.5.0"}
 
 <Option headingSize="3" name="Changes made outside Avo are logged by default">
