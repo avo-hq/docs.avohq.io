@@ -311,7 +311,7 @@ field :metadata,
 
 <Option name="`required`" headingSize="3">
 
-Adds an asterisk to the field's label, marking it as mandatory. Purely cosmetic — add the actual validation to your model (`validates :name, presence: true`). The block is executed in `Avo::ExecutionContext` with access to `view`, `record`, `resource`, `params`, `context`, `view_context`, and `current_user`.
+Adds an asterisk to the field's label, marking it as mandatory. On resource forms it's purely cosmetic — add the actual validation to your model (`validates :name, presence: true`). In an action's modal an explicit `required` also keeps the action from running until the field has a value ([Require a value](./actions.html#require-a-value)). The block is executed in `Avo::ExecutionContext` with access to `view`, `record`, `resource`, `params`, `context`, `view_context`, and `current_user`.
 
 ```ruby
 field :name, as: :text, required: -> { view == :new }

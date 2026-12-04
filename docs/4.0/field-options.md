@@ -219,7 +219,7 @@ end
 
 To indicate that a field is mandatory, use the [`required`](./field-options-api.html#required) option, which adds an asterisk to the field as a visual cue.
 
-Avo automatically adds the asterisk when the model has a presence validator on the attribute, so you often don't need this option at all. It's purely cosmetic either way — add the actual validation to your model (`validates :name, presence: true`).
+Avo automatically adds the asterisk when the model has a presence validator on the attribute, so you often don't need this option at all. On resource forms it's purely cosmetic either way — add the actual validation to your model (`validates :name, presence: true`). In an action's modal, an explicit `required` also keeps the action from running until the field has a value. See [Require a value](./actions.html#require-a-value).
 
 ```ruby
 field :name, as: :text, required: true

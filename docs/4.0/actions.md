@@ -143,6 +143,28 @@ end
 
 Check out the [Fields page](./fields.md) for everything fields can do.
 
+### Require a value
+
+Mark a field `required: true` and the modal won't run the action until the field has a value. <VersionReq package="avo" version="4.5.1" /> **Run**, <kbd>Mod</kbd>+<kbd>Enter</kbd>, or <kbd>Enter</kbd> in a single text field keep the modal open, show "Reason can't be blank" under each empty field, and focus the first one. Each message goes away as soon as its field is filled in.
+
+```ruby
+# app/avo/actions/archive_project.rb
+def fields
+  field :reason, as: :textarea, required: true
+  field :priority, as: :select, options: {Low: :low, High: :high}, include_blank: true, required: true
+  field :confirm, as: :boolean, required: true
+end
+```
+
+- A field is filled when it has text, a chosen option or file, or a checked choice. A required checkbox has to be checked.
+- Only an explicit `required` holds back the action. The asterisk Avo adds when the model validates the presence of an attribute with the field's name doesn't, because the action never saves the record.
+- Disabled and readonly fields are skipped. So is an action with [`confirmation`](./actions-api.html#confirmation) set to `false`, because nobody sees its form.
+- The message comes from the `avo.item_cant_be_blank` translation, which ships in every Avo locale.
+
+:::warning
+The check runs in the browser. When a missing value would do harm, check it in `handle` too and answer with `error` and [`keep_modal_open`](./actions-api.html#keep_modal_open).
+:::
+
 ### Choose an associated record
 
 A [`belongs_to` field](./associations/belongs_to.html) renders in the action's modal wherever the action was started from: a record's <Show /> view, one or several records selected on the <Index /> view, or a [standalone action](#run-an-action-without-records) with no record at all. <VersionReq package="avo" version="4.2.9" /> On a single record it opens with that record's association preselected; with several records or none it opens empty.
