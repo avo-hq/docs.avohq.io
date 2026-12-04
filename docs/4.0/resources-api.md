@@ -504,9 +504,9 @@ end
 
 <Option name="`self.index_refresh_every`" headingSize="3">
 
-<VersionReq package="avo" version="4.4.5" />
+<VersionReq package="avo" version="4.5.1" />
 
-How often the records on the `Index` view reload, without reloading the page. Only the list (the table, grid, or other view type and its pagination) is replaced, so the search, filters, scope, sorting, and page stay as the user left them. Association panels that list the resource reload the same way.
+How often the records on the `Index` view reload, without reloading the page. Only the list (the table or grid and its pagination) is replaced, so the search, filters, scope, sorting, page, and a wide table's sideways scroll stay as the user left them. Association panels that list the resource reload the same way. Other view types, such as the map, don't reload, because a reload would lose what the user did with them, like the map's zoom.
 
 ```ruby
 class Avo::Resources::Order < Avo::BaseResource
@@ -522,7 +522,7 @@ class Avo::Resources::Order < Avo::BaseResource
 end
 ```
 
-A reload is skipped, and tried again after the next interval, while the browser tab is in the background or the list sits in an inactive tab of the page, while records are selected (so the selection isn't lost) or a row's menu is open, and while the user is moving through the list with the keyboard or typing anywhere on the page, such as in the search, a filter, or an action's fields.
+A reload is skipped, and tried again after the next interval, while the browser tab is in the background or the list sits in an inactive tab of the page, while records are selected (so the selection isn't lost) or a menu in the list is open, and while the user is moving through the list with the keyboard. A reload that comes back after the user started one of these is dropped.
 
 - **Type:** Integer (seconds), `ActiveSupport::Duration`, or Proc returning one of them
 - **Default:** `nil`, which doesn't refresh. `false` and `0` don't refresh either.

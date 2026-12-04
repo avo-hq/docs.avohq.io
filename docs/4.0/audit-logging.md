@@ -840,6 +840,8 @@ An activity on several records shows up when the user may see one of them, and i
 
 By default, when audit logging is enabled for a resource or action, all actions, such as `index` visits, `show` visits, `edit`, `update`, etc. are logged.
 
+<VersionReq package="avo-audit_logging" version="4.5.1" /> The timed reloads of a resource that sets [`index_refresh_every`](./resources-api.html#self.index_refresh_every) aren't visits, so they aren't logged.
+
 If you prefer not to log all of these actions, configure the `actions` key within the `self.audit_logging` class attribute.
 
 Let's turn off `edit` and `show` logging for the `Avo::Resources::Product`:

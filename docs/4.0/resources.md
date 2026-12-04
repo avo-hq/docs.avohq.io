@@ -490,7 +490,7 @@ To add a summary or notice around the existing index UI, declare [`index_slot`](
 
 ## Keep the Index up to date
 
-<VersionReq package="avo" version="4.4.5" />
+<VersionReq package="avo" version="4.5.1" />
 
 If people keep an `Index` open while its records change, such as orders coming in or jobs changing status, reload the records on a timer with [`self.index_refresh_every`](./resources-api.html#self.index_refresh_every):
 
@@ -501,13 +501,13 @@ class Avo::Resources::Order < Avo::BaseResource
 end
 ```
 
-Only the records reload. The search, filters, scope, sorting, and page the user picked stay as they are, and association panels that list the resource refresh too. To refresh only the resource's own `Index`, return the interval from a block that checks `parent_record`:
+Only the records of the table and grid views reload. The search, filters, scope, sorting, and page the user picked stay as they are, and association panels that list the resource refresh too. To refresh only the resource's own `Index`, return the interval from a block that checks `parent_record`:
 
 ```ruby
 self.index_refresh_every = -> { 30.seconds if parent_record.nil? }
 ```
 
-A reload waits for the next turn while the list isn't visible, while rows are selected or a row menu is open, and while the user is typing or moving through the list with the keyboard.
+A reload waits for the next turn while the list isn't visible, while rows are selected or a menu in the list is open, and while the user is moving through the list with the keyboard.
 
 ## Record previews
 
