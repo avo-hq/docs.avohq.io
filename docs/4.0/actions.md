@@ -157,9 +157,9 @@ end
 ```
 
 - A field is filled when it has text, a chosen option or file, or a checked choice. A required checkbox has to be checked.
-- Without `required`, a field follows its model, as its asterisk does. When the action runs on a single record whose model validates the presence of an attribute with the field's name, the field is required. Pass `required: false` where that's wrong.
+- Only an explicit `required` holds back the action. The asterisk Avo adds when the model validates the presence of an attribute with the field's name doesn't, because the action never saves the record.
 - Disabled and readonly fields are skipped. So is an action with [`confirmation`](./actions-api.html#confirmation) set to `false`, because nobody sees its form.
-- The message uses the app's `errors.format` and `errors.messages.blank` translations, so it reads like a model validation error in the current locale.
+- The message comes from the `avo.item_cant_be_blank` translation, which ships in every Avo locale.
 
 :::warning
 The check runs in the browser. When a missing value would do harm, check it in `handle` too and answer with `error` and [`keep_modal_open`](./actions-api.html#keep_modal_open).
