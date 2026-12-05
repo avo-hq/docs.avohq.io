@@ -1243,7 +1243,7 @@ Full guide: [Breadcrumbs](./breadcrumbs.html).
 
 <Option name="`global_search`" headingSize="3">
 
-Enables the global search and its sidebar navigation section. Values can be Procs, evaluated with `ExecutionContext`.
+Enables the global search and its sidebar navigation section. Only the global search add-on (`avo-advanced_search`) reads it; without that add-on installed the hash does nothing. Values can be Procs, evaluated with `ExecutionContext`.
 
 ```ruby
 config.global_search = {
