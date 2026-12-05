@@ -19,6 +19,32 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.1 <span class="tl-date">Unreleased</span> {#avo-4-5-1 data-gems="avo" data-version="4.5.1"}
+
+<Option headingSize="3" name="An action's fields marked `required` hold back Run">
+
+#### Breaking Change
+
+A field an action marks `required: true` now keeps the action from running until it has a value. **Run** keeps the modal open, shows "Reason can't be blank" under each empty field, and focuses the first one. Before, the modal posted to `handle` with the field blank.
+
+Only an explicit `required` holds the action back. The asterisk Avo infers from a model's presence validator doesn't, because an action never saves the record, and readonly, disabled and hidden fields are skipped. See [Require a value](./actions.html#require-a-value).
+
+#### Action Required
+
+Check the actions whose fields pass `required`. One that was meant to run with such a field empty, because `handle` filled in a default or the asterisk was only a hint, no longer runs at all. Feature specs that open the modal and click **Run** without filling the field now fail with the modal still open.
+
+#### Maintaining Previous Behavior
+
+Drop `required` from the field and keep the hint in its `help` text:
+
+```ruby
+# app/avo/actions/archive_project.rb
+field :reason, as: :textarea, required: true # [!code --]
+field :reason, as: :textarea, help: "Shown in the project's activity feed." # [!code ++]
+```
+
+</Option>
+
 ## `avo-audit_logging` 4.5.0 <span class="tl-date">Dec 3, 2026</span> {#avo-audit-logging-4-5-0 data-gems="avo-audit_logging" data-date="2026-12-03" data-version="4.5.0"}
 
 <Option headingSize="3" name="Changes made outside Avo are logged by default">
