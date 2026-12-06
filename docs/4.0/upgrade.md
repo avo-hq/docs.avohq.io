@@ -1,6 +1,14 @@
 ---
 outline: 2
 pageClass: upgrade-timeline
+prompt: |
+  Upgrade the Avo gems in my Rails app using the Avo upgrade guide at https://docs.avohq.io/4.0/upgrade.md. Work step by step:
+  1. Before changing anything, read Gemfile.lock and write down the version of every installed gem named `avo` or starting with `avo-`. These are the versions we upgrade from.
+  2. Run `bin/rails avo:update` (or `rails avo:update` if there's no `bin/rails`) to update every Avo gem, then read Gemfile.lock again for the new versions.
+  3. Fetch the upgrade guide. Each `##` release heading names its gem and version in `data-gems` and `data-version` (or `data-releases`). Keep only the entries for gems I have installed, newer than my old version and up to my new version.
+  4. Work through those entries oldest first. For each change, search my code for what it mentions, apply the "Steps to Update", and keep previous behavior only where the entry explains how.
+  5. Run the test suite and boot the app after the changes.
+  6. Report back with a table: gem, version, change, and what you did (changed, not applicable, or needs my decision), with the files you touched. List anything you could not verify.
 ---
 
 # Upgrade guide
@@ -13,6 +21,8 @@ If you're looking for the Avo 3 to Avo 4 upgrade guide, please visit [the dedica
 Entries are in release order, newest first. Find the release you're on, then work up the page to the one you're installing, doing each entry for the gems you use.
 
 To see which versions you run, open your app's [status page](./license-troubleshooting.html#check-the-license-status-page) at `/avo/status` (or `/<your mount path>/status`). It lists every Avo gem you have installed and marks the ones with a newer release.
+
+Upgrading with an AI coding agent? Copy the prompt under the title and give it to your agent **before** you run [`bin/rails avo:update`](./installation.html#update-avo), so it can record the versions you're upgrading from.
 
 To open this page at your release, add `?since=` with a date or a gem version: `upgrade.html?since=2026-10-14` or `upgrade.html?since=avo@4.3.2`.
 :::
