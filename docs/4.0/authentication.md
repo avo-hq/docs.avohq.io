@@ -215,12 +215,20 @@ Developer users can also access the private **Avo Status** page and see the stat
 You may customize the methods that Avo uses to assign roles in the initializer.
 
 ```ruby
-# config/avo.rb
+# config/initializers/avo.rb
 Avo.configure do |config|
   config.is_admin_method = :is_admin?
   config.is_developer_method = :is_developer?
 end
 ```
+
+:::warning Name a method your user object responds to
+Avo calls [`is_admin_method`](./customization-api.html#is_admin_method) and
+[`is_developer_method`](./customization-api.html#is_developer_method) only when `current_user` responds to them, and
+treats a user that doesn't as neither admin nor developer. A typo, or a name missing the question mark
+(`:is_admin` where the model defines `is_admin?`), raises nothing: every user silently loses the role, and the
+**Avo Status** page stays hidden in production.
+:::
 
 ## Authorization
 

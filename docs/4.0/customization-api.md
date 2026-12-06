@@ -956,7 +956,7 @@ Full guide: [Authentication](./authentication.html).
 
 <Option name="`is_admin_method`" headingSize="3">
 
-The method called on the current user to decide whether they have the admin role.
+The method called on the current user to decide whether they have the admin role. Avo calls it only when the current user responds to it, so a name the user object doesn't define makes the check return `false` rather than raising `NoMethodError`.
 
 ```ruby
 config.is_admin_method = :admin?
@@ -971,7 +971,7 @@ Full guide: [User roles](./authentication.html#user-roles).
 
 <Option name="`is_developer_method`" headingSize="3">
 
-The method called on the current user to decide whether they have the developer role.
+The method called on the current user to decide whether they have the developer role. Avo calls it only when the current user responds to it, so a name the user object doesn't define makes the check return `false` rather than raising `NoMethodError`.
 
 ```ruby
 config.is_developer_method = :developer?
