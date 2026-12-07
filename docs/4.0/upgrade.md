@@ -207,6 +207,23 @@ Opening the sidebar on smaller screens temporarily hides the floating chat bar s
 
 ## `avo-audit_logging` 4.4.1 <span class="tl-date">Nov 11, 2026</span> {#avo-audit-logging-4-4-1 data-gems="avo-audit_logging" data-date="2026-11-11" data-version="4.4.1"}
 
+<Option headingSize="3" name="A new `targeted` column needs a migration">
+
+#### Action Required
+
+Run the upgrade generator, then migrate:
+
+```bash
+bin/rails generate avo:audit_logging upgrade
+bin/rails db:migrate
+```
+
+It writes one migration that adds the boolean `targeted` column to `avo_audit_logging_activity_pivots`. The column marks the record an activity was about, apart from the records its callbacks changed on the way. The generator writes only what your app is missing, so running it again is safe. See [Already installed? Upgrade instead](./audit-logging.html#_3-migrate).
+
+The gem runs without the column, but an activity logged before the column exists never gets the mark. When such an activity changed several records, its page can't tell which one it was about. Run the migration with the update.
+
+</Option>
+
 <Option headingSize="3" name="`avo-diff_field` is no longer installed with audit logging">
 
 #### Breaking Change
