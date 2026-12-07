@@ -504,7 +504,7 @@ end
 
 <Option name="`self.index_refresh_every`" headingSize="3">
 
-<VersionReq package="avo" version="4.5.5" />
+<VersionReq package="avo" version="4.5.6" />
 
 How often the records on the `Index` view reload, without reloading the page. Only the list (the table or grid and its pagination) is replaced, so the search, filters, scope, sorting, page, and a wide table's sideways scroll stay as the user left them. Association panels that list the resource reload the same way. Other view types, such as the map, don't reload, because a reload would lose what the user did with them, like the map's zoom.
 

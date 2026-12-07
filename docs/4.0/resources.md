@@ -490,7 +490,7 @@ To add a summary or notice around the existing index UI, declare [`index_slot`](
 
 ## Keep the Index up to date
 
-<VersionReq package="avo" version="4.5.5" />
+<VersionReq package="avo" version="4.5.6" />
 
 If people keep an `Index` open while its records change, such as orders coming in or jobs changing status, reload the records on a timer with [`self.index_refresh_every`](./resources-api.html#self.index_refresh_every):
 
