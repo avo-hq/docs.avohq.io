@@ -328,7 +328,7 @@ The first six are the add-on's own, in the `-32000` to `-32019` band the MCP spe
 }
 ```
 
-A record outside the admin's policy scope reports as `-32602`, identical to an id that never existed. A resource they may not list reports as `-32001`. A successful result carries `"resultType": "complete"`.
+A record outside the admin's policy scope reports as `-32602`, identical to an id that never existed. A resource they may not list reports as `-32001`. A successful result on the `2026-07-28` revision carries `"resultType": "complete"`. Results on the classic `initialize` lifecycle leave it out, because those revisions define no such field.
 
 ## Connection log
 
