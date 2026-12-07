@@ -138,6 +138,12 @@ end
 
 Block extras beyond the [`Avo::ExecutionContext`](./execution-context) defaults: `resource`, `record`, `view`, `arguments`, `query`, `index_query`. `record` is `nil` while the dropdown renders on an <Index /> view or an [association panel](./actions.html#run-actions-from-an-association-panel); it holds a record only when the action was hydrated with one, from <Show /> or a row control.
 
+The dropdown shows the name as text, so markup stored in a record can't run as script there. A safe string renders as HTML: `safe_join(["Release ", tag.strong(record.name)])`, or `.html_safe` on markup written in the action itself. <VersionReq package="avo" version="4.5.2" />
+
+:::warning
+Never call `.html_safe` on a string that interpolates record data. `"Release #{record.name}".html_safe` prints whatever is stored in `name` as HTML, scripts included.
+:::
+
 </Option>
 
 <Option name="`description`" headingSize="3">
