@@ -524,6 +524,8 @@ end
 
 A reload is skipped, and tried again after the next interval, while the browser tab is in the background or the list sits in an inactive tab of the page, while records are selected (so the selection isn't lost) or a menu in the list is open, while a row is picked with the arrow keys or being dragged, and while text in the list is selected. A reload that comes back after the user started one of these is dropped.
 
+Each reload is a request, so it keeps the user's session active while the list is on screen. With Devise's `timeoutable`, a visible `Index` that refreshes never times out.
+
 - **Type:** Integer (seconds), `ActiveSupport::Duration`, or Proc returning one of them
 - **Default:** `nil`, which doesn't refresh. `false` and `0` don't refresh either.
 
