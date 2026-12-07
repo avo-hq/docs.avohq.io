@@ -424,6 +424,8 @@ Attach and detach apply immediately rather than through the confirmation card th
 
 Both respect your policies: file reports only count blobs attached to resources you are allowed to list, and attaching or detaching goes through the same `upload_<name>?` and `delete_<name>?` policy methods the Avo UI checks. The file itself is judged by who owns it, not by what the Media Library shows: the library lists every blob, but a file already attached to a record you're not allowed to read can't be attached from the chat — otherwise anyone could lift another user's private upload onto a record of their own and read it there.
 
+A file on a single table inheritance record follows the resource of the record's own class, or the one of its base class. <VersionReq package="avo-ai" version="4.5.3" /> Before that, the assistant reached it only through a resource for the base class that you were allowed to list.
+
 ### Getting new files in
 
 Two paths bring a file that isn't in your Media Library yet onto a record:
