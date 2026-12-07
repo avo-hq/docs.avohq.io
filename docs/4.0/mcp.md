@@ -575,6 +575,14 @@ Avo then serves its metadata at `/.well-known/oauth-authorization-server/admin/m
 
 A TLS-terminating proxy that doesn't pass the original scheme and host through leaves the app seeing `http` and an internal hostname — and plain `http` is refused outside `localhost`, because tokens would travel in the clear. Forward `X-Forwarded-Proto` and `X-Forwarded-Host`, allow the public hostname in `config.hosts`, or pin the address.
 
+### With a Content Security Policy
+
+<VersionReq package="avo-mcp_server" version="4.5.1" />
+
+When the admin approves or declines, the authorize page redirects their browser to the client's callback. Browsers such as Chrome check that redirect against your policy's `form-action`, so `form-action 'self'` would leave the admin stuck on the page. If you set the policy with Rails' `content_security_policy`, the authorize page adds the origin of that client's callback to `form-action` on that page only, and you don't need to change anything.
+
+The add-on can't reach a policy that your proxy or a gem such as `secure_headers` sets. Leave `form-action` out of that policy on the authorize page, `<your-avo-path>/mcp_server/authorize`.
+
 ### Rate limits
 
 The JSON-RPC endpoint allows each connection 300 calls a minute, answering `429` with `Retry-After` over it. Raise [`tool_calls_per_minute`](./mcp-api.html#tool_calls_per_minute) for a heavy agent:
