@@ -53,7 +53,7 @@ field :title, as: :text, link_to_record: true
 
 <Option name="`as_html`">
 
-Renders the value as raw HTML on Index and Show views. It takes precedence over both link options and does not change form inputs.
+Renders the value as HTML on Index and Show views. A plain string is sanitized first, and a safe string renders as it is. It takes precedence over both link options and does not change form inputs.
 
 ```ruby
 field :title, as: :text, as_html: true
@@ -63,8 +63,8 @@ field :title, as: :text, as_html: true
 - **Default:** `false`
 - **Values:** `true` enables the option; `false` disables it. `nil` and non-Boolean values fall back to `false`.
 
-:::warning Unsafe HTML
-The value is rendered without escaping or sanitization. Untrusted content can execute scripts; only trusted or already sanitized HTML is safe to render this way.
+:::warning Safe strings are not sanitized
+<VersionReq package="avo" version="4.5.3" /> A plain string goes through Rails' `sanitize`, which removes scripts, event handlers and the `style`, `target` and `data-*` attributes. A safe string (from `link_to`, `tag`, `safe_join`, or `.html_safe` on markup you wrote) renders as it is, so never call `.html_safe` on a string that interpolates record data. See [Render HTML in a value](./text.html#as_html).
 :::
 
 </Option>
