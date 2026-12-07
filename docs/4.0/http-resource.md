@@ -117,11 +117,15 @@ self.http_adapter = {
   endpoint: "https://api.openalex.org/authors",
   model_class_eval: -> {
     define_method :to_param do
-      Base64.encode64(id)
+      Base64.encode64(id) if id
     end
   }
 }
 ```
+
+:::warning A new record has no `id` yet
+Keep the `if id`. The record behind the New form has a `nil` `id` until the API returns one, and Avo asks that record for its param too. The [global search](./search.html#global-search) does on every page, so an override that cannot take `nil` breaks the New form.
+:::
 
 ## Handle API errors
 
@@ -244,7 +248,7 @@ class Avo::Resources::Author < Avo::Core::Resources::Http
     parse_count: -> { response["meta"]["count"] },
     model_class_eval: -> {
       define_method :to_param do
-        Base64.encode64(id)
+        Base64.encode64(id) if id
       end
     },
     headers: {

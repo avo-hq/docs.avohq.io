@@ -249,6 +249,8 @@ Within the block the permitted elements are `link_to`, `action`, and [`divider`]
 
 The dropdown styles its own items, so [`style`](#style), [`color`](#color), and [`size`](#size) have no effect on a nested `link_to` or `action`. [`icon`](#icon), [`label`](#label), and a link's `target`, `data`, `class`, and forwarded HTML attributes all still apply.
 
+A `link_to` label inside the list is shown as text unless it is a safe string, such as `safe_join(["About ", tag.strong(record.name)])`. <VersionReq package="avo" version="4.5.2" />
+
 :::warning
 Button controls like `back_button` or `edit_button` are not allowed inside a `list` block — in development they raise an error.
 :::

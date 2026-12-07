@@ -4,6 +4,37 @@ We'll update this page when we release new Avo 3 versions.
 
 If you're looking for the Avo 2 to Avo 3 upgrade guide, please visit [the dedicated page](./avo-2-avo-3-upgrade).
 
+## Upgrade to 3.35.4
+
+<Option name="The Media Library follows your record policies">
+
+### Breaking Change
+
+With an [authorization](./authorization) client set, the Media Library now asks the policies of the records a file is attached to. It lists and opens a file only when one of those records is inside the user's policy scope and allows `show?` and `download_<field>?`. It renames a file only when `update?` allows all of them, and deletes it only when `delete_<field>?` does. Before, everyone the library was `visible` to could list, open, rename and delete every uploaded file. See [Which files a user sees](./media-library.html#which-files-a-user-sees).
+
+Files with no policy to ask are hidden: files on a model with no Avo resource, and files whose record was removed with `delete` or `delete_all`. Files attached to no record stay shared with everyone the library is `visible` to.
+
+Nothing changes in an app with no authorization client.
+
+### Action Required
+
+If you use the Media Library with an authorization client and [`explicit_authorization`](./authorization.html#explicit-authorization) is on, add a [`download_<field>?`](./authorization.html#attachments) method to the policy of every resource whose files should show there. A policy without it refuses, and those files leave the Media Library.
+
+```ruby
+# app/policies/post_policy.rb
+class PostPolicy < ApplicationPolicy
+  def download_cover_photo? # [!code ++]
+    show? # [!code ++]
+  end # [!code ++]
+end
+```
+
+Then sign in as a user with a narrow policy and check that the files they need are still listed. A file missing from the list is attached to a record that is outside that user's policy scope or refuses one of the two methods, or to a model with no resource.
+
+There is no switch that brings the old behavior back. To give a group of users every file again, widen their policy scope, `show?` and `download_<field>?` on the records those files are attached to.
+
+</Option>
+
 ## Upgrade to 3.34.0
 
 <Option name="Avo 3 works with pagy `43`">

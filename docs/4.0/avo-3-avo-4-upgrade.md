@@ -1004,6 +1004,21 @@ This option allows you to add a help text to the label of a field on <Show /> an
 <RelatedItem href="./field-options-api.html#label_help">Label help option</RelatedItem>
 </RelatedList>
 
+## Field `help` renders as text unless it is a safe string
+
+<VersionReq package="avo" version="4.5.1" />
+
+In Avo 3 a field's `help` accepted HTML, which Avo sanitized. In Avo 4 `help` and `label_help` render as text, and HTML renders only when the value is a safe string. Add `.html_safe` to help text that holds markup you wrote yourself, and never to a string that interpolates record data.
+
+```ruby
+field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.' # [!code --]
+field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'.html_safe # [!code ++]
+```
+
+<RelatedList>
+<RelatedItem href="./field-options.html#html-in-help-text">HTML in help text</RelatedItem>
+</RelatedList>
+
 ## Cards `description` option renamed to `discreet_description`
 
 The old `description` option was renamed to `discreet_description`

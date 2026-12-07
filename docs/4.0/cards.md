@@ -637,6 +637,10 @@ class Avo::Cards::NewestUsers < Avo::Cards::HtmlCard
 end
 ```
 
+:::warning Print record data with ERB tags
+The string is a template, so `<%= user.name %>` escapes the name like any view does. A Ruby interpolation (`#{user.name}`) runs first and puts the name into the template itself. Markup stored in the record then renders as HTML, and ERB tags stored in it run as code.
+:::
+
 For passing data in explicitly, call `render inline:` yourself with `locals:` — the result renders the same way:
 
 ```ruby

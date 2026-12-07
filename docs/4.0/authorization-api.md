@@ -304,6 +304,8 @@ Controls the detach button on each associated row.
 
 Controls the `Create new {model}` button on the association panel. It also controls adding new rows to a [nested form](./associations/has_many.html#nested-in-forms): the form hides its "Add" button, and a save with a new row is refused.
 
+A record saved from that button is attached to the parent only when this method allows it. When it denies, the record is saved from its own fields. <VersionReq package="avo" version="4.5.3" />
+
 - **Type:** `Boolean`
 - **`record`:** the parent record
 

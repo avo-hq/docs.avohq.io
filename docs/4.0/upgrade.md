@@ -1,6 +1,14 @@
 ---
 outline: 2
 pageClass: upgrade-timeline
+prompt: |
+  Upgrade the Avo gems in my Rails app using the Avo upgrade guide at https://docs.avohq.io/4.0/upgrade.md. Work step by step:
+  1. Before changing anything, read Gemfile.lock and write down the version of every installed gem named `avo` or starting with `avo-`. These are the versions we upgrade from.
+  2. Run `bin/rails avo:update` (or `rails avo:update` if there's no `bin/rails`) to update every Avo gem, then read Gemfile.lock again for the new versions.
+  3. Fetch the upgrade guide. Each `##` release heading names its gem and version in `data-gems` and `data-version` (or `data-releases`). Keep only the entries for gems I have installed, newer than my old version and up to my new version.
+  4. Work through those entries oldest first. For each change, search my code for what it mentions, apply the "Steps to Update", and keep previous behavior only where the entry explains how.
+  5. Run the test suite and boot the app after the changes.
+  6. Report back with a table: gem, version, change, and what you did (changed, not applicable, or needs my decision), with the files you touched. List anything you could not verify.
 ---
 
 # Upgrade guide
@@ -14,10 +22,185 @@ Entries are in release order, newest first. Find the release you're on, then wor
 
 To see which versions you run, open your app's [status page](./license-troubleshooting.html#check-the-license-status-page) at `/avo/status` (or `/<your mount path>/status`). It lists every Avo gem you have installed and marks the ones with a newer release.
 
+Upgrading with an AI coding agent? Copy the prompt under the title and give it to your agent **before** you run [`bin/rails avo:update`](./installation.html#update-avo), so it can record the versions you're upgrading from.
+
 To open this page at your release, add `?since=` with a date or a gem version: `upgrade.html?since=2026-10-14` or `upgrade.html?since=avo@4.3.2`.
 :::
 
 <UpgradeFilter />
+
+## `avo` 4.5.4 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-4 data-gems="avo" data-date="2026-12-07" data-version="4.5.4"}
+
+<Option headingSize="3" name="The Media Library follows your record policies">
+
+#### Breaking Change
+
+With an [authorization](./authorization) client set, the Media Library now asks the policies of the records a file is attached to. It lists and opens a file only when one of those records is inside the user's policy scope and allows `show?` and `download_<field>?`, and renames it only when `update?` allows all of them. Before, everyone the library was `visible` to could list, open and rename every uploaded file. See [Which files a user sees](./media-library.html#which-files-a-user-sees).
+
+Files with no policy to ask are hidden: files on a model with no Avo resource, and files whose record was removed with `delete` or `delete_all`. Files attached to no record stay shared with everyone the library is `visible` to.
+
+Nothing changes in an app with no authorization client.
+
+#### Action Required
+
+If you use the Media Library with an authorization client, add a [`download_<field>?`](./authorization.html#authorize-file-attachments) method to the policy of every resource whose files should show there. With `explicit_authorization` on, a policy without it refuses, and those files leave the Media Library.
+
+```ruby
+# app/policies/post_policy.rb
+class PostPolicy < ApplicationPolicy
+  def download_cover_photo? # [!code ++]
+    show? # [!code ++]
+  end # [!code ++]
+end
+```
+
+Then sign in as a user with a narrow policy and check that the files they need are still listed. A file missing from the list is attached to a record that is outside that user's policy scope or refuses one of the two methods, or to a model with no resource.
+
+#### Maintaining Previous Behavior
+
+There is no switch for it. To give a group of users every file again, widen their policy scope, `show?` and `download_<field>?` on the records those files are attached to.
+
+</Option>
+
+## `avo` 4.5.3 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-3 data-gems="avo" data-date="2026-12-07" data-version="4.5.3"}
+
+<Option headingSize="3" name="A text field with `as_html` sanitizes a plain string">
+
+#### Breaking Change
+
+A text field with [`as_html: true`](./fields/text.html#as_html) now passes a plain string through Rails' `sanitize` before it renders it. Before, it printed the string as it was, so a value read from a column an end user can write to ran as markup for whoever opened the record. Formatting tags, links and images still render. Scripts, event handlers and the `style`, `target` and `data-*` attributes are removed.
+
+A safe string still renders as it is, so a block that returns `link_to`, `tag` or `safe_join` output needs no change.
+
+#### Action Required
+
+Search your resources for `as: :text` fields with `as_html: true` whose value is a plain string with something `sanitize` removes. Build that markup with Rails helpers, which return a safe string and escape the record text:
+
+```ruby
+# app/avo/resources/company.rb
+field :website, as: :text, as_html: true do
+  "<a href='#{record.website}' target='_blank'>#{record.name}</a>" # [!code --]
+  link_to record.name, record.website, target: "_blank" # [!code ++]
+end
+```
+
+A block that joins several links returns a plain string too. Use `safe_join`:
+
+```ruby
+# app/avo/resources/account.rb
+field :licenses, as: :text, as_html: true do
+  record.licenses.map { |license| link_to license.name, license.url, target: "_blank" }.join(", ") # [!code --]
+  safe_join(record.licenses.map { |license| link_to license.name, license.url, target: "_blank" }, ", ") # [!code ++]
+end
+```
+
+For markup you wrote yourself, with no record data in it, call `.html_safe`. An embed is the usual case, because `sanitize` removes the `iframe`:
+
+```ruby
+# app/avo/resources/venue.rb
+field :map, as: :text, as_html: true do
+  '<iframe src="https://maps.example.com/embed" style="border: 0"></iframe>' # [!code --]
+  '<iframe src="https://maps.example.com/embed" style="border: 0"></iframe>'.html_safe # [!code ++]
+end
+```
+
+Never call `.html_safe` on a string that interpolates record data.
+
+</Option>
+
+<Option headingSize="3" name="The per page translation renders as text">
+
+#### Breaking Change
+
+The `avo.per_page` translation, shown in the pagination's per page menu, now renders as text. Before, HTML in it was printed as markup.
+
+#### Action Required
+
+If you overrode `avo.per_page` with HTML in it, remove the tags. A translation with no HTML needs no change.
+
+</Option>
+
+## `avo` 4.5.2 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-2 data-gems="avo" data-date="2026-12-07" data-version="4.5.2"}
+
+<Option headingSize="3" name="An action's name renders as text unless it is a safe string">
+
+#### Breaking Change
+
+The Actions dropdown now shows an action's [`name`](./actions-api.html#name) as text. Before, it printed the string as HTML, so a `name` block that built the text from record data let markup stored in a record run as script for whoever opened the page. The label of a `link_to` inside a custom controls [`list`](./custom-controls-api.html#list) follows the same rule. HTML still works when the value is a safe string.
+
+#### Action Required
+
+Search your actions for a `self.name` that contains HTML, and your control blocks for a `link_to` label inside a `list` that does. Each one now shows its tags in the dropdown. Mark the markup you wrote yourself with `.html_safe`:
+
+```ruby
+# app/avo/actions/release_fish.rb
+self.name = "Release <strong>now</strong>" # [!code --]
+self.name = "Release <strong>now</strong>".html_safe # [!code ++]
+```
+
+Never call `.html_safe` on a string that interpolates record data. Build that one with Rails helpers, which escape the record text:
+
+```ruby
+# app/avo/actions/release_fish.rb
+self.name = -> { "Release <strong>#{record.name}</strong>" } # [!code --]
+self.name = -> { safe_join(["Release ", tag.strong(record.name)]) } # [!code ++]
+```
+
+A name with no HTML in it needs no change. A name translated under `avo.action_translations` is always text.
+
+</Option>
+
+## `avo` 4.5.1 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-1 data-gems="avo" data-date="2026-12-07" data-version="4.5.1"}
+
+<Option headingSize="3" name="An action's fields marked `required` hold back Run">
+
+#### Breaking Change
+
+A field an action marks `required: true` now keeps the action from running until it has a value. **Run** keeps the modal open, shows "Reason can't be blank" under each empty field, and focuses the first one. Before, the modal posted to `handle` with the field blank.
+
+Only an explicit `required` holds the action back. The asterisk Avo infers from a model's presence validator doesn't, because an action never saves the record, and readonly, disabled and hidden fields are skipped. See [Require a value](./actions.html#require-a-value).
+
+#### Action Required
+
+Check the actions whose fields pass `required`. One that was meant to run with such a field empty, because `handle` filled in a default or the asterisk was only a hint, no longer runs at all. Feature specs that open the modal and click **Run** without filling the field now fail with the modal still open.
+
+#### Maintaining Previous Behavior
+
+Drop `required` from the field and keep the hint in its `help` text:
+
+```ruby
+# app/avo/actions/archive_project.rb
+field :reason, as: :textarea, required: true # [!code --]
+field :reason, as: :textarea, help: "Shown in the project's activity feed." # [!code ++]
+```
+
+</Option>
+
+<Option headingSize="3" name="Help text renders as text unless it is a safe string">
+
+#### Breaking Change
+
+A field's `help`, `label_help` and `polymorphic_help` now render as text. Before, Avo printed every string as HTML, so a block that built the text from record data let markup stored in a record run as script for whoever opened the page. HTML still works when the value is a safe string. See [HTML in help text](./field-options.html#html-in-help-text).
+
+#### Action Required
+
+Search your resources and actions for `help:`, `label_help:` and `polymorphic_help:` values that contain HTML, in a string, in a block or in a translation under `avo.field_translations`. Each one now shows its tags on the page. Mark the markup you wrote yourself with `.html_safe`:
+
+```ruby
+# app/avo/resources/user.rb
+field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.' # [!code --]
+field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'.html_safe # [!code ++]
+```
+
+Never call `.html_safe` on a string that interpolates record data. Build that one with Rails helpers, which escape the record text:
+
+```ruby
+# app/avo/resources/post.rb
+field :body, as: :textarea, help: -> { "<b>Last edited by</b> #{record.user.name}" } # [!code --]
+field :body, as: :textarea, help: -> { safe_join([tag.b("Last edited by"), " ", record.user.name]) } # [!code ++]
+```
+
+</Option>
 
 ## `avo-audit_logging` 4.5.0 <span class="tl-date">Dec 3, 2026</span> {#avo-audit-logging-4-5-0 data-gems="avo-audit_logging" data-date="2026-12-03" data-version="4.5.0"}
 
@@ -114,6 +297,23 @@ Opening the sidebar on smaller screens temporarily hides the floating chat bar s
 </Option>
 
 ## `avo-audit_logging` 4.4.1 <span class="tl-date">Nov 11, 2026</span> {#avo-audit-logging-4-4-1 data-gems="avo-audit_logging" data-date="2026-11-11" data-version="4.4.1"}
+
+<Option headingSize="3" name="A new `targeted` column needs a migration">
+
+#### Action Required
+
+Run the upgrade generator, then migrate:
+
+```bash
+bin/rails generate avo:audit_logging upgrade
+bin/rails db:migrate
+```
+
+It writes one migration that adds the boolean `targeted` column to `avo_audit_logging_activity_pivots`. The column marks the record an activity was about, apart from the records its callbacks changed on the way. The generator writes only what your app is missing, so running it again is safe. See [Already installed? Upgrade instead](./audit-logging.html#_3-migrate).
+
+The gem runs without the column, but an activity logged before the column exists never gets the mark. When such an activity changed several records, its page can't tell which one it was about. Run the migration with the update.
+
+</Option>
 
 <Option headingSize="3" name="`avo-diff_field` is no longer installed with audit logging">
 

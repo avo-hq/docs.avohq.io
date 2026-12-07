@@ -276,7 +276,7 @@ Use [`help`](./field-options-api.html#help) to display extra text — plain or H
 field :custom_css, as: :code, theme: 'dracula', language: 'css', help: "This enables you to edit the user's custom styles."
 
 # using HTML value
-field :password, as: :password, help: 'You may verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'
+field :password, as: :password, help: 'You may verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'.html_safe
 ```
 
 <Image src="/assets/img/4_0/field-options/help.webp" dark-src="/assets/img/4_0/field-options/help-dark.webp" width="1440" height="284" alt="An Avo Edit form 'Custom CSS' text field with a line of help text shown directly below the input explaining what the field does." prompt="Edit form field with help text shown below the input" />
@@ -288,6 +288,31 @@ field :custom_css, as: :code, theme: 'dracula', language: 'css', label_help: "Th
 ```
 
 <Image src="/assets/img/4_0/field-options/label-help.webp" dark-src="/assets/img/4_0/field-options/label-help-dark.webp" width="1440" height="248" alt="An Avo Edit form 'Custom css' code field with a line of help text shown directly below the field label explaining what the field does." prompt="Form field with label_help text shown below the field label" />
+
+### HTML in help text
+
+<VersionReq package="avo" version="4.5.1" />
+
+Both options accept a string or a block, and the block can read `record`, `resource` and `view`. Avo shows a plain string as text, so any markup in it appears on the page as typed. When a block builds the text from the record, a value someone stored there can't run as script in the browser of the person reading it.
+
+```ruby
+# Shown as text, whatever the name holds
+field :body, as: :textarea, help: -> { "Last edited by #{record.user.name}" }
+```
+
+To render HTML, give Avo a safe string. Rails helpers such as `link_to`, `tag` and `safe_join` return one, and they escape the record text you pass them. For markup you wrote yourself, call `.html_safe` on it.
+
+```ruby
+field :password, as: :password, help: -> { link_to "Check the password strength", "http://www.passwordmeter.com/", target: "_blank" }
+
+field :body, as: :textarea, help: -> { safe_join(["Last edited by ", tag.strong(record.user.name)]) }
+
+field :api_key, as: :text, help: "Stored in <code>config/credentials.yml.enc</code>.".html_safe
+```
+
+:::warning
+Never call `.html_safe` on a string that interpolates record data. `"Owner: #{record.user.name}".html_safe` prints whatever is stored in `name` as HTML, scripts included.
+:::
 
 ## Add a tooltip
 
@@ -302,7 +327,7 @@ field :status,
 
 <Image src="/assets/img/4_0/field-options/tooltip.webp" dark-src="/assets/img/4_0/field-options/tooltip-dark.webp" width="1440" height="146" alt="An Avo Show page 'Stage' badge field with the mouse over the green 'Done' badge and a tooltip bubble above it reading 'Apollo is done'." prompt="Show page badge field hovered, with a tooltip bubble above the badge" />
 
-Both options accept a string or a block. Inside the block you get the same context as `format_using` — `record`, `resource`, `view`, and `field` — and returning `nil` renders no tooltip. HTML is allowed, the same as `help`.
+Both options accept a string or a block. Inside the block you get the same context as `format_using` — `record`, `resource`, `view`, and `field` — and returning `nil` renders no tooltip. Like `help`, a tooltip renders as text unless the value is a safe string, such as `tag.strong(record.name)`.
 
 [`label_tooltip`](./field-options-api.html#label_tooltip) puts the bubble on the label instead, on every view and on the <Index /> table header. An info icon next to the label marks it as hoverable.
 
