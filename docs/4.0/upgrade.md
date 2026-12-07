@@ -29,6 +29,36 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.2 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-2 data-gems="avo" data-date="2026-12-07" data-version="4.5.2"}
+
+<Option headingSize="3" name="An action's name renders as text unless it is a safe string">
+
+#### Breaking Change
+
+The Actions dropdown now shows an action's [`name`](./actions-api.html#name) as text. Before, it printed the string as HTML, so a `name` block that built the text from record data let markup stored in a record run as script for whoever opened the page. The label of a `link_to` inside a custom controls [`list`](./custom-controls-api.html#list) follows the same rule. HTML still works when the value is a safe string.
+
+#### Action Required
+
+Search your actions for a `self.name` that contains HTML, and your control blocks for a `link_to` label inside a `list` that does. Each one now shows its tags in the dropdown. Mark the markup you wrote yourself with `.html_safe`:
+
+```ruby
+# app/avo/actions/release_fish.rb
+self.name = "Release <strong>now</strong>" # [!code --]
+self.name = "Release <strong>now</strong>".html_safe # [!code ++]
+```
+
+Never call `.html_safe` on a string that interpolates record data. Build that one with Rails helpers, which escape the record text:
+
+```ruby
+# app/avo/actions/release_fish.rb
+self.name = -> { "Release <strong>#{record.name}</strong>" } # [!code --]
+self.name = -> { safe_join(["Release ", tag.strong(record.name)]) } # [!code ++]
+```
+
+A name with no HTML in it needs no change. A name translated under `avo.action_translations` is always text.
+
+</Option>
+
 ## `avo` 4.5.1 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-1 data-gems="avo" data-date="2026-12-07" data-version="4.5.1"}
 
 <Option headingSize="3" name="An action's fields marked `required` hold back Run">
