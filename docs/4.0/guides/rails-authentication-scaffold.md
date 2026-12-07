@@ -54,3 +54,18 @@ end
 ```
 
 <!-- @include: ./../common/application_controller_eject_notice.md -->
+
+## 4. Don't send users to a background request after sign-in
+
+When a signed-out request reaches `require_authentication`, the scaffold remembers its URL and sends the user there after they sign in. Avo also makes background requests that fetch only the list of records: the live search, and the timed reloads of [`self.index_refresh_every`](../resources-api.html#self.index_refresh_every). If the session ends while a page that makes them is open, the scaffold remembers one of those requests. After signing in, the user can land on a bare list, such as an association panel's, instead of a page.
+
+These requests send the `X-Requested-With: XMLHttpRequest` header, so skip remembering the URL when `request.xhr?` is true:
+
+```ruby
+# app/controllers/concerns/authentication.rb
+def request_authentication
+  session[:return_to_after_authenticating] = request.url # [!code --]
+  session[:return_to_after_authenticating] = request.url unless request.xhr? # [!code ++]
+  redirect_to new_session_path
+end
+```
