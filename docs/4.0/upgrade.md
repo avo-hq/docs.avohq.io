@@ -113,6 +113,23 @@ field :body, as: :textarea, help: -> { safe_join([tag.b("Last edited by"), " ", 
 
 ## `avo-audit_logging` 4.5.0 <span class="tl-date">Dec 3, 2026</span> {#avo-audit-logging-4-5-0 data-gems="avo-audit_logging" data-date="2026-12-03" data-version="4.5.0"}
 
+<Option headingSize="3" name="A new `targeted` column needs a migration">
+
+#### Action Required
+
+Run the upgrade generator, then migrate:
+
+```bash
+bin/rails generate avo:audit_logging upgrade
+bin/rails db:migrate
+```
+
+It writes one migration that adds the boolean `targeted` column to `avo_audit_logging_activity_pivots`. The column marks the record an activity was about, apart from the records its callbacks changed on the way. The generator writes only what your app is missing, so running it again is safe. See [Already installed? Upgrade instead](./audit-logging.html#_3-migrate).
+
+The gem runs without the column, but an activity logged before the column exists never gets the mark. When such an activity changed several records, its page can't tell which one it was about. Run the migration with the update.
+
+</Option>
+
 <Option headingSize="3" name="Changes made outside Avo are logged by default">
 
 #### Breaking Change
