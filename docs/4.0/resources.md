@@ -490,7 +490,7 @@ To add a summary or notice around the existing index UI, declare [`index_slot`](
 
 ## Keep the Index up to date
 
-<VersionReq package="avo" version="4.5.1" />
+<VersionReq package="avo" version="4.5.5" />
 
 If people keep an `Index` open while its records change, such as orders coming in or jobs changing status, reload the records on a timer with [`self.index_refresh_every`](./resources-api.html#self.index_refresh_every):
 
@@ -507,7 +507,7 @@ Only the records of the table and grid views reload. The search, filters, scope,
 self.index_refresh_every = -> { 30.seconds if parent_record.nil? }
 ```
 
-A reload waits for the next turn while the list isn't visible, while rows are selected or a menu in the list is open, and while the user is moving through the list with the keyboard.
+A reload waits for the next turn while the list isn't visible, while rows are selected or a menu in the list is open, while a row is picked with the arrow keys or being dragged, and while text in the list is selected.
 
 ## Record previews
 

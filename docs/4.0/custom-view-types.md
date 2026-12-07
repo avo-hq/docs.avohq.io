@@ -138,7 +138,7 @@ class MyPlugin::ViewTypes::TimelineViewTypeComponent < Avo::ViewTypes::BaseViewT
 end
 ```
 
-<VersionReq package="avo" version="4.5.1" />
+<VersionReq package="avo" version="4.5.5" />
 
 ## 2. Register the view type
 
