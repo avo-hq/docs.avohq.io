@@ -102,7 +102,7 @@ The policy scope narrows the list in the database, and `show?` and `download_<fi
 Without an authorization client nothing is asked, here as everywhere else in Avo: everyone the library is `visible` to sees and manages every file.
 
 :::warning
-Before Avo 3.35.4, the Media Library asked no record policy. Everyone it was `visible` to could list, open, rename and delete every uploaded file.
+Before Avo 3.35.4, the Media Library asked no record policy. Everyone it was `visible` to could list, open, rename and delete every uploaded file. See [GHSA-vjc2-887v-jr32](https://github.com/avo-hq/avo/security/advisories/GHSA-vjc2-887v-jr32).
 :::
 
 ## Add it to the menu editor

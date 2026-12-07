@@ -286,6 +286,8 @@ end
 
 The same methods authorize file fields in [actions](./actions.html) that run on the resource. An action on `Avo::Resources::Post` with `field :cover_photo, as: :file` checks `PostPolicy#upload_cover_photo?`.
 
+The [Media Library](./media-library.html#which-files-a-user-sees) asks the record's policy too. It lists and opens a file only when the file is attached to a record inside the user's policy scope that allows `show?` and `download_{FIELD_ID}?`, and it asks `update?` to rename the file and `delete_{FIELD_ID}?` to delete it. <VersionReq package="avo" version="4.5.4" />
+
 ## Limit which records a user sees
 
 Add a [`Scope`](./authorization-api.html#Scope) to the policy to filter the records on the <Index />, <Show />, and <Edit /> views:
