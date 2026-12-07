@@ -61,7 +61,17 @@ field :licenses, as: :text, as_html: true do
 end
 ```
 
-For markup you wrote yourself, with no record data in it, call `.html_safe`. Never call it on a string that interpolates record data.
+For markup you wrote yourself, with no record data in it, call `.html_safe`. An embed is the usual case, because `sanitize` removes the `iframe`:
+
+```ruby
+# app/avo/resources/venue.rb
+field :map, as: :text, as_html: true do
+  '<iframe src="https://maps.example.com/embed" style="border: 0"></iframe>' # [!code --]
+  '<iframe src="https://maps.example.com/embed" style="border: 0"></iframe>'.html_safe # [!code ++]
+end
+```
+
+Never call `.html_safe` on a string that interpolates record data.
 
 </Option>
 
