@@ -128,6 +128,18 @@ end
 
 <VersionReq package="avo" version="4.5.0" />
 
+### Reload on a timer
+
+A resource with [`index_refresh_every`](./resources-api.html#self.index_refresh_every) reloads its records by replacing the list. Only view types that return `true` from `refreshable?` reload, because a reload would lose any state the view keeps in the page, such as a map's zoom. Avo's table and grid views return `true`, and the map doesn't.
+
+```ruby
+class MyPlugin::ViewTypes::TimelineViewTypeComponent < Avo::ViewTypes::BaseViewTypeComponent
+  def self.refreshable? = true
+end
+```
+
+<VersionReq package="avo" version="4.5.5" />
+
 ## 2. Register the view type
 
 In your engine's initializer, register the view type with `Avo.plugin_manager.register_view_type`. This must happen inside the `ActiveSupport.on_load(:avo_boot)` hook so Avo core is loaded first.

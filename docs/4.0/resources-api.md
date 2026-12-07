@@ -502,6 +502,35 @@ end
 
 </Option>
 
+<Option name="`self.index_refresh_every`" headingSize="3">
+
+<VersionReq package="avo" version="4.5.5" />
+
+How often the records on the `Index` view reload, without reloading the page. Only the list (the table or grid and its pagination) is replaced, so the search, filters, scope, sorting, page, and a wide table's sideways scroll stay as the user left them. Association panels that list the resource reload the same way. Other view types, such as the map, don't reload, because a reload would lose what the user did with them, like the map's zoom.
+
+```ruby
+class Avo::Resources::Order < Avo::BaseResource
+  self.index_refresh_every = 30.seconds
+end
+```
+
+The block form runs each time the list renders. It has access to `parent_record` and `parent_resource`, which are `nil` on the resource's own `Index`, so a resource can refresh in some places only:
+
+```ruby
+class Avo::Resources::Order < Avo::BaseResource
+  self.index_refresh_every = -> { 30.seconds if parent_record.nil? }
+end
+```
+
+A reload is skipped, and tried again after the next interval, while the browser tab is in the background or the list sits in an inactive tab of the page, while records are selected (so the selection isn't lost) or a menu in the list is open, while a row is picked with the arrow keys or being dragged, and while text in the list is selected. A reload that comes back after the user started one of these is dropped.
+
+Each reload is a request, so it keeps the user's session active while the list is on screen. With Devise's `timeoutable`, a visible `Index` that refreshes never times out.
+
+- **Type:** Integer (seconds), `ActiveSupport::Duration`, or Proc returning one of them
+- **Default:** `nil`, which doesn't refresh. `false` and `0` don't refresh either.
+
+</Option>
+
 ## Forms and saving
 
 <Option name="`self.confirm_on_save`" headingSize="3">
