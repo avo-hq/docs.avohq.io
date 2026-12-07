@@ -294,7 +294,7 @@ When [`config.notifications.realtime = true`](./notifications-api.html#realtime)
 
 ### How it works
 
-Each user subscribes to their own stream through `Avo::Notifications::NotificationChannel` (`stream_for current_user`), and a notification is broadcast only to its recipient — there is no shared global stream. The `notifications-cable` Stimulus controller subscribes on page load and renders incoming Turbo Stream messages.
+The bell subscribes each user to their own signed stream (`turbo_stream_from current_user, :avo_notifications`), and a notification is broadcast only to its recipient, so there is no shared global stream. Messages travel over Turbo's own `Turbo::StreamsChannel` on your app's ActionCable connection, and Turbo renders them as they arrive.
 
 ### ActionCable setup
 
