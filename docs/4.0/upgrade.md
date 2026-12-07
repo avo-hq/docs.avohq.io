@@ -29,7 +29,7 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
-## `avo` 4.5.1 <span class="tl-date">Unreleased</span> {#avo-4-5-1 data-gems="avo" data-version="4.5.1"}
+## `avo` 4.5.1 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-1 data-gems="avo" data-date="2026-12-07" data-version="4.5.1"}
 
 <Option headingSize="3" name="An action's fields marked `required` hold back Run">
 
@@ -51,6 +51,32 @@ Drop `required` from the field and keep the hint in its `help` text:
 # app/avo/actions/archive_project.rb
 field :reason, as: :textarea, required: true # [!code --]
 field :reason, as: :textarea, help: "Shown in the project's activity feed." # [!code ++]
+```
+
+</Option>
+
+<Option headingSize="3" name="Help text renders as text unless it is a safe string">
+
+#### Breaking Change
+
+A field's `help`, `label_help` and `polymorphic_help` now render as text. Before, Avo printed every string as HTML, so a block that built the text from record data let markup stored in a record run as script for whoever opened the page. HTML still works when the value is a safe string. See [HTML in help text](./field-options.html#html-in-help-text).
+
+#### Action Required
+
+Search your resources and actions for `help:`, `label_help:` and `polymorphic_help:` values that contain HTML, in a string, in a block or in a translation under `avo.field_translations`. Each one now shows its tags on the page. Mark the markup you wrote yourself with `.html_safe`:
+
+```ruby
+# app/avo/resources/user.rb
+field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.' # [!code --]
+field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'.html_safe # [!code ++]
+```
+
+Never call `.html_safe` on a string that interpolates record data. Build that one with Rails helpers, which escape the record text:
+
+```ruby
+# app/avo/resources/post.rb
+field :body, as: :textarea, help: -> { "<b>Last edited by</b> #{record.user.name}" } # [!code --]
+field :body, as: :textarea, help: -> { safe_join([tag.b("Last edited by"), " ", record.user.name]) } # [!code ++]
 ```
 
 </Option>
