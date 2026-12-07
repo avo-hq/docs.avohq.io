@@ -91,14 +91,15 @@ Before Avo 4.1.7, `visible` hid the menu item but left the routes reachable by U
 
 A file the user may not open answers with a 404, like one that doesn't exist.
 
-The Media Library hands out the file itself, so it asks the same [`download_<field>?`](./authorization.html#authorize-file-attachments) as the Download button on the record's file field. With [`explicit_authorization`](./authorization-api.html#explicit_authorization) on, a policy that has no such method refuses, and the files of that field stay out of the Media Library until you add it.
+The Media Library hands out the file itself, so it asks the same [`download_<field>?`](./authorization.html#authorize-file-attachments) as the Download button on the record's file field. A policy that has no such method answers as it does for the Download button. With Pundit that is a refusal, whether [`explicit_authorization`](./authorization-api.html#explicit_authorization) is on or off, and the files of that field stay out of the Media Library until you add the method.
 
 The policy scope narrows the list in the database, and `show?` and `download_<field>?` are then asked for each file on the page. A page can therefore show fewer files than its count says.
 
 - **A file attached to no record is shared.** A file uploaded straight to the Media Library belongs to nothing, so everyone the library is `visible` to can see it, rename it and delete it. That is what lets it be reused in the rich text editors.
 - **A file embedded in a rich text field** follows the record the field belongs to.
 - **A file attached to several records** opens when one of them allows it. **Attached to** names only the records the user can open and lists the others as "A record you can't open". Renaming and deleting need every record to agree.
-- **A file with no policy to ask is hidden.** That is a file on a model with no Avo resource, or one whose record was removed with `delete` or `delete_all`. Nobody can open, rename or delete it from the Media Library. Active Storage records the base class of a single table inheritance record, so a file on a subclass needs a resource for the base class, or an entry for it in [`model_resource_mapping`](./customization-api.html#model_resource_mapping).
+- **A file with no policy to ask is hidden.** That is a file on a model with no Avo resource, or one whose record was removed with `delete` or `delete_all`. Nobody can open, rename or delete it from the Media Library.
+- **A file on a single table inheritance record** follows the resource of the record's own class, or the one of its base class. <VersionReq package="avo" version="4.5.5" /> Before that, it needed a resource for the base class, or an entry for it in [`model_resource_mapping`](./customization-api.html#model_resource_mapping).
 
 Without an authorization client nothing is asked, here as everywhere else in Avo: everyone the library is `visible` to sees and manages every file.
 

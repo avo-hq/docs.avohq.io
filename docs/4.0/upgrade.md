@@ -43,7 +43,7 @@ Nothing changes in an app with no authorization client.
 
 #### Action Required
 
-If you use the Media Library with an authorization client, add a [`download_<field>?`](./authorization.html#authorize-file-attachments) method to the policy of every resource whose files should show there. With `explicit_authorization` on, a policy without it refuses, and those files leave the Media Library.
+If you use the Media Library with an authorization client, add a [`download_<field>?`](./authorization.html#authorize-file-attachments) method to the policy of every resource whose files should show there. A Pundit policy without it refuses, as it does for the field's Download button, whether `explicit_authorization` is on or off, and those files leave the Media Library.
 
 ```ruby
 # app/policies/post_policy.rb
