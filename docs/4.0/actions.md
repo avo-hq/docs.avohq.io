@@ -157,6 +157,7 @@ end
 ```
 
 - A field is filled when it has text, a chosen option or file, or a checked choice. A required checkbox has to be checked.
+- A rich text editor holding only whitespace counts as empty, and so does a key-value field without a row that has a key. <VersionReq package="avo" version="4.5.6" />
 - Only an explicit `required` holds back the action. The asterisk Avo adds when the model validates the presence of an attribute with the field's name doesn't, because the action never saves the record.
 - Disabled and readonly fields are skipped. So is an action with [`confirmation`](./actions-api.html#confirmation) set to `false`, because nobody sees its form.
 - The message comes from the `avo.item_cant_be_blank` translation, which ships in every Avo locale.
