@@ -29,6 +29,64 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.3 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-3 data-gems="avo" data-date="2026-12-07" data-version="4.5.3"}
+
+<Option headingSize="3" name="A text field with `as_html` sanitizes a plain string">
+
+#### Breaking Change
+
+A text field with [`as_html: true`](./fields/text.html#as_html) now passes a plain string through Rails' `sanitize` before it renders it. Before, it printed the string as it was, so a value read from a column an end user can write to ran as markup for whoever opened the record. Formatting tags, links and images still render. Scripts, event handlers and the `style`, `target` and `data-*` attributes are removed.
+
+A safe string still renders as it is, so a block that returns `link_to`, `tag` or `safe_join` output needs no change.
+
+#### Action Required
+
+Search your resources for `as: :text` fields with `as_html: true` whose value is a plain string with something `sanitize` removes. Build that markup with Rails helpers, which return a safe string and escape the record text:
+
+```ruby
+# app/avo/resources/company.rb
+field :website, as: :text, as_html: true do
+  "<a href='#{record.website}' target='_blank'>#{record.name}</a>" # [!code --]
+  link_to record.name, record.website, target: "_blank" # [!code ++]
+end
+```
+
+A block that joins several links returns a plain string too. Use `safe_join`:
+
+```ruby
+# app/avo/resources/account.rb
+field :licenses, as: :text, as_html: true do
+  record.licenses.map { |license| link_to license.name, license.url, target: "_blank" }.join(", ") # [!code --]
+  safe_join(record.licenses.map { |license| link_to license.name, license.url, target: "_blank" }, ", ") # [!code ++]
+end
+```
+
+For markup you wrote yourself, with no record data in it, call `.html_safe`. An embed is the usual case, because `sanitize` removes the `iframe`:
+
+```ruby
+# app/avo/resources/venue.rb
+field :map, as: :text, as_html: true do
+  '<iframe src="https://maps.example.com/embed" style="border: 0"></iframe>' # [!code --]
+  '<iframe src="https://maps.example.com/embed" style="border: 0"></iframe>'.html_safe # [!code ++]
+end
+```
+
+Never call `.html_safe` on a string that interpolates record data.
+
+</Option>
+
+<Option headingSize="3" name="The per page translation renders as text">
+
+#### Breaking Change
+
+The `avo.per_page` translation, shown in the pagination's per page menu, now renders as text. Before, HTML in it was printed as markup.
+
+#### Action Required
+
+If you overrode `avo.per_page` with HTML in it, remove the tags. A translation with no HTML needs no change.
+
+</Option>
+
 ## `avo` 4.5.2 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-2 data-gems="avo" data-date="2026-12-07" data-version="4.5.2"}
 
 <Option headingSize="3" name="An action's name renders as text unless it is a safe string">
