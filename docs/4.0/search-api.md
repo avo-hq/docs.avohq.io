@@ -18,7 +18,7 @@ Resource-level options live in the `self.search` hash on the resource class; glo
 ```ruby
 class Avo::Resources::User < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q, m: "or").result(distinct: false) },
+    query: -> { query.ransack(name_i_cont: q, m: "or").result(distinct: false) },
     item: -> { {title: record.name} },
     hide_on_global: false,
     display_count: true
@@ -39,7 +39,7 @@ The search query, executed with [`Avo::ExecutionContext`](./execution-context) w
 
 ```ruby
 self.search = {
-  query: -> { query.ransack(name_cont: q, m: "or").result(distinct: false) }
+  query: -> { query.ransack(name_i_cont: q, m: "or").result(distinct: false) }
 }
 ```
 
@@ -58,7 +58,7 @@ Configures how each result row renders in the global search palette, the direct-
 
 ```ruby
 self.search = {
-  query: -> { query.ransack(name_cont: q, m: "or").result(distinct: false) },
+  query: -> { query.ransack(name_i_cont: q, m: "or").result(distinct: false) },
   item: -> do
     {
       title: "[#{record.id}] #{record.name}",
@@ -98,7 +98,7 @@ Whether the global search shows result counts in each resource's header — "Use
 
 ```ruby
 self.search = {
-  query: -> { query.ransack(name_cont: q, m: "or").result(distinct: false) },
+  query: -> { query.ransack(name_i_cont: q, m: "or").result(distinct: false) },
   display_count: false
 }
 ```

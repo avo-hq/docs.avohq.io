@@ -47,7 +47,7 @@ class Avo::Resources::Review < Avo::BaseResource
   def fields
     field :user, as: :belongs_to,
       searchable: {
-        query: -> { query.ransack(name_cont: q).result(distinct: false) },
+        query: -> { query.ransack(name_i_cont: q).result(distinct: false) },
         item: -> do
           {
             title: "Reviewer: #{record.user.first_name}",
@@ -87,7 +87,7 @@ class Avo::Resources::Review < Avo::BaseResource
           if q.blank?
             query.where(active: true).order(created_at: :desc).limit(10)
           else
-            query.ransack(name_cont: q).result(distinct: false)
+            query.ransack(name_i_cont: q).result(distinct: false)
           end
         }
       }
@@ -119,14 +119,14 @@ Define `self.search[:query]` on each target resource:
 # app/avo/resources/post.rb
 class Avo::Resources::Post < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q).result(distinct: false) }
+    query: -> { query.ransack(name_i_cont: q).result(distinct: false) }
   }
 end
 
 # app/avo/resources/project.rb
 class Avo::Resources::Project < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q).result(distinct: false) }
+    query: -> { query.ransack(name_i_cont: q).result(distinct: false) }
   }
 end
 ```
@@ -143,8 +143,8 @@ field :reviewable,
   searchable: {
     query: -> {
       case query.klass.name
-      when "Post"    then query.ransack(body_cont: q).result(distinct: false)
-      when "Project" then query.ransack(name_cont: q).result(distinct: false)
+      when "Post"    then query.ransack(body_i_cont: q).result(distinct: false)
+      when "Project" then query.ransack(name_i_cont: q).result(distinct: false)
       end
     }
   }
