@@ -218,7 +218,7 @@ end
 class Avo::Resources::Car < Avo::BaseResource
   self.search = {
     query: -> {
-      query.ransack(id_eq: params[:q], make_cont: params[:q], model_cont: params[:q], m: "or").result(distinct: false)
+      query.ransack(id_eq: params[:q], make_i_cont: params[:q], model_i_cont: params[:q], m: "or").result(distinct: false)
     }
   }
 

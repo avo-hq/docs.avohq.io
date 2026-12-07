@@ -263,7 +263,7 @@ The `help` option in the search configuration is now obsolete and has been remov
 ```ruby
 class Avo::Resources::User < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q, email_cont: q, m: "or").result(distinct: false) },
+    query: -> { query.ransack(name_i_cont: q, email_i_cont: q, m: "or").result(distinct: false) },
     help: -> { "Search by name or email address" } # [!code --]
   }
 end
@@ -276,7 +276,7 @@ The `result_path` option has been moved to the `item` configuration and renamed 
 ```ruby
 class Avo::Resources::User < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q, email_cont: q, m: "or").result(distinct: false) },
+    query: -> { query.ransack(name_i_cont: q, email_i_cont: q, m: "or").result(distinct: false) },
     item: -> do
       {
         title: record.name,
@@ -320,12 +320,12 @@ self.search = {
       query.ransack(id_eq: q, m: "or").result(distinct: false)
     elsif params[:via_association] == 'has_many'               # [!code --]
     elsif defined?(search_type) && search_type == :association # [!code ++]
-      query.ransack(name_cont: q).result.order(name: :asc)
+      query.ransack(name_i_cont: q).result.order(name: :asc)
     elsif params[:for_kanban_board] == '1'                     # [!code --]
     elsif defined?(search_type) && search_type == :kanban      # [!code ++]
-      query.where(active: true).ransack(name_cont: q).result
+      query.where(active: true).ransack(name_i_cont: q).result
     else # :resource
-      query.ransack(id_eq: q, details_cont: q, m: "or").result(distinct: false)
+      query.ransack(id_eq: q, details_i_cont: q, m: "or").result(distinct: false)
     end
   }
 }

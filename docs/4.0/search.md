@@ -12,7 +12,7 @@ Search in Avo is configured once per resource, through the `self.search` class a
 # app/avo/resources/user.rb
 class Avo::Resources::User < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(first_name_cont: q, last_name_cont: q, m: "or").result(distinct: false) }
+    query: -> { query.ransack(first_name_i_cont: q, last_name_i_cont: q, m: "or").result(distinct: false) }
   }
 end
 ```
@@ -25,6 +25,12 @@ Avo recommends [ransack's](https://github.com/activerecord-hackery/ransack) quer
 # Gemfile
 gem "ransack"
 ```
+
+:::warning Use `_i_cont` on PostgreSQL
+Since ransack 6.0, `_cont` is a case-sensitive `LIKE` on PostgreSQL, so searching "open" does not find "OpenAI". Use `_i_cont` there.
+
+On SQLite, keep `_cont`. SQLite's `LIKE` already ignores case for ASCII letters, and `_i_cont` lowercases the column with SQLite's `LOWER()`, which leaves accented capitals alone, so values that contain one stop matching. On MySQL, both ignore case under the default collations.
+:::
 
 ## Enable search for a resource
 
@@ -60,11 +66,11 @@ class Avo::Resources::User < Avo::BaseResource
     query: -> {
       case (search_type if defined?(search_type))
       when :global      # navbar ⌘K — widest, includes email
-        query.ransack(first_name_cont: q, last_name_cont: q, email_cont: q, m: "or").result(distinct: false)
+        query.ransack(first_name_i_cont: q, last_name_i_cont: q, email_i_cont: q, m: "or").result(distinct: false)
       when :association # picker — tightest
-        query.ransack(first_name_cont: q).result(distinct: false)
+        query.ransack(first_name_i_cont: q).result(distinct: false)
       else              # index search bar
-        query.ransack(first_name_cont: q, last_name_cont: q, m: "or").result(distinct: false)
+        query.ransack(first_name_i_cont: q, last_name_i_cont: q, m: "or").result(distinct: false)
       end
     }
   }
@@ -90,11 +96,11 @@ class Avo::Resources::Application < Avo::BaseResource
         .joins(:client)
         .ransack(
           id_eq: q,
-          name_cont: q,
-          client_first_name_cont: q,
-          client_last_name_cont: q,
-          client_email_cont: q,
-          client_phone_number_cont: q,
+          name_i_cont: q,
+          client_first_name_i_cont: q,
+          client_last_name_i_cont: q,
+          client_email_i_cont: q,
+          client_phone_number_i_cont: q,
           m: 'or'
         ).result(distinct: false)
     }
@@ -144,7 +150,7 @@ end
 class Avo::Resources::User < Avo::BaseResource
   self.search = {
     query: -> {
-      query.ransack(name_cont: q).result(distinct: false).limit(current_user.admin? ? 30 : 10)
+      query.ransack(name_i_cont: q).result(distinct: false).limit(current_user.admin? ? 30 : 10)
     }
   }
 end
@@ -225,7 +231,7 @@ Each result row in the palette (and in [searchable association pickers](./associ
 # app/avo/resources/post.rb
 class Avo::Resources::Post < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q, body_cont: q, m: "or").result(distinct: false) },
+    query: -> { query.ransack(name_i_cont: q, body_i_cont: q, m: "or").result(distinct: false) },
     item: -> do
       {
         title: "[#{record.id}] #{record.name}",
