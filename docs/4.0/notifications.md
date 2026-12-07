@@ -294,7 +294,7 @@ When [`config.notifications.realtime = true`](./notifications-api.html#realtime)
 
 ### How it works
 
-The bell subscribes each user to their own signed stream (`turbo_stream_from current_user, :avo_notifications`), and a notification is broadcast only to its recipient, so there is no shared global stream. Messages travel over Turbo's own `Turbo::StreamsChannel` on your app's ActionCable connection, and Turbo renders them as they arrive.
+The bell subscribes each user to their own signed stream (`turbo_stream_from current_user, :avo_notifications`), and a notification is broadcast only to its recipient, so there is no shared global stream. Messages travel over Turbo's own `Turbo::StreamsChannel` on your app's ActionCable connection.
 
 ### ActionCable setup
 
