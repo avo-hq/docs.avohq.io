@@ -1847,6 +1847,7 @@ class Avo::Ai::MessagePolicy < ApplicationPolicy
   def create? = false
   def update? = owner?
   def destroy? = owner?
+  def download_attachments? = owner?
 
   private
 
@@ -1859,6 +1860,8 @@ end
 ```
 
 A chat or message outside the scope is a 404, admins included. `create?` is closed on messages because they are written by the chat; the admin form would let someone append to another person's conversation.
+
+`download_attachments?` is what lets the owner open a text file they dropped into a chat. Its chip links to the file's [Media Library](./media-library.html#which-files-a-user-sees) page, which asks the message's policy. The policy avo-ai ships has it. <VersionReq package="avo-ai" version="4.5.2" /> A `MessagePolicy` of your own needs it from `avo` `4.5.4` on, or that page answers with a 404.
 
 ## Who can delete a chat
 

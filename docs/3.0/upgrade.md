@@ -18,7 +18,7 @@ Nothing changes in an app with no authorization client.
 
 ### Action Required
 
-If you use the Media Library with an authorization client and [`explicit_authorization`](./authorization.html#explicit-authorization) is on, add a [`download_<field>?`](./authorization.html#attachments) method to the policy of every resource whose files should show there. A policy without it refuses, and those files leave the Media Library.
+If you use the Media Library with an authorization client, add a [`download_<field>?`](./authorization.html#attachments) method to the policy of every resource whose files should show there. A policy without it refuses, as it does for the field's Download button, whether [`explicit_authorization`](./authorization.html#explicit-authorization) is on or off, and those files leave the Media Library.
 
 ```ruby
 # app/policies/post_policy.rb
