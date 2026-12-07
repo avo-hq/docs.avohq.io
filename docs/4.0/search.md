@@ -26,8 +26,10 @@ Avo recommends [ransack's](https://github.com/activerecord-hackery/ransack) quer
 gem "ransack"
 ```
 
-:::warning Use `_i_cont` to match text
-Since ransack 6.0, `_cont` is a case-sensitive `LIKE` on PostgreSQL, so searching "open" does not find "OpenAI". Use `_i_cont`, as the examples on this page do. It ignores case on every database.
+:::warning Use `_i_cont` on PostgreSQL
+Since ransack 6.0, `_cont` is a case-sensitive `LIKE` on PostgreSQL, so searching "open" does not find "OpenAI". Use `_i_cont` there.
+
+On SQLite, keep `_cont`. SQLite's `LIKE` already ignores case for ASCII letters, and `_i_cont` lowercases the column with SQLite's `LOWER()`, which leaves accented capitals alone, so values that contain one stop matching. On MySQL, both ignore case under the default collations.
 :::
 
 ## Enable search for a resource

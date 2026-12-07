@@ -11,6 +11,12 @@ Finding what you're looking for fast is essential. That's why Avo leverages [ran
 While we show you examples using `ransack`, you can use other search engines, so `ransack` is not mandatory.
 :::
 
+:::warning Use `_i_cont` on PostgreSQL
+Since ransack 6.0, `_cont` is a case-sensitive `LIKE` on PostgreSQL, so searching "open" does not find "OpenAI". Use `_i_cont` there.
+
+On SQLite, keep `_cont`. SQLite's `LIKE` already ignores case for ASCII letters, and `_i_cont` lowercases the column with SQLite's `LOWER()`, which leaves accented capitals alone, so values that contain one stop matching. On MySQL, both ignore case under the default collations.
+:::
+
 First, you need to add `ransack` as a dependency to your app (breaking change from Avo v1.10).
 
 ```ruby
@@ -113,7 +119,7 @@ You may configure that to be something more complex using the `item -> title` op
 ```ruby{6}
 class Avo::Resources::Post < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q, m: "or").result(distinct: false) },
+    query: -> { query.ransack(name_i_cont: q, m: "or").result(distinct: false) },
     item: -> do
       {
         title: "[#{record.id}]#{record.name}",
@@ -135,7 +141,7 @@ You might want to show more than just the title in the search result. Avo provid
 ```ruby{7}
 class Avo::Resources::Post < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q, m: "or").result(distinct: false) },
+    query: -> { query.ransack(name_i_cont: q, m: "or").result(distinct: false) },
     item:  -> do
       {
         title: "[#{record.id}]#{record.name}",
@@ -158,7 +164,7 @@ You may improve the results listing by adding an image to each search result. Yo
 ```ruby{8}
 class Avo::Resources::Post < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q, m: "or").result(distinct: false) },
+    query: -> { query.ransack(name_i_cont: q, m: "or").result(distinct: false) },
     item: -> do
       {
         title: "[#{record.id}]#{record.name}",
@@ -181,7 +187,7 @@ The image you add to a search result can have a different format based on what y
 ```ruby{9}
 class Avo::Resources::Post < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q, m: "or").result(distinct: false) },
+    query: -> { query.ransack(name_i_cont: q, m: "or").result(distinct: false) },
     item: -> do
       {
         title: "[#{record.id}]#{record.name}",
@@ -296,7 +302,7 @@ class Avo::Resources::Order < Avo::BaseResource
         query.ransack(id_eq: q, m: "or").result(distinct: false)
       else
         # Perform resource search
-        query.ransack(id_eq: q, details_cont: q, m: "or").result(distinct: false)
+        query.ransack(id_eq: q, details_i_cont: q, m: "or").result(distinct: false)
       end
     }
   }
@@ -332,13 +338,13 @@ class Avo::Resources::Application < Avo::BaseResource
         .joins(:client)
         .ransack(
           id_eq: q,
-          name_cont: q,
-          workflow_name_cont: q,
+          name_i_cont: q,
+          workflow_name_i_cont: q,
           client_id_eq: q,
-          client_first_name_cont: q,
-          client_last_name_cont: q,
-          client_email_cont: q,
-          client_phone_number_cont: q,
+          client_first_name_i_cont: q,
+          client_last_name_i_cont: q,
+          client_email_i_cont: q,
+          client_phone_number_i_cont: q,
           m: 'or'
         ).result(distinct: false)
     }
