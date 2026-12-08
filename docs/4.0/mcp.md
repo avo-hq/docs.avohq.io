@@ -296,7 +296,7 @@ An admin grants capabilities, not tools, and your tool is unlocked by whichever 
 
 ### Give a tool a capability of its own
 
-<VersionReq package="avo-mcp_server" version="4.5.5" />
+<VersionReq package="avo-mcp_server" version="4.5.6" />
 
 A tool that reaches outside the panel, say one that sends email or reads your analytics, rarely fits **Read**, **Read & write** or **Run actions**. Under `avo:actions`, an admin who lets a client run your actions also lets it send email. Declare a capability for such tools instead, and the authorize page asks about it on a line of its own, next to **Run actions**.
 
@@ -360,6 +360,46 @@ config.mcp_server.extra_tools = ["IssueInvoiceTool"]
 Over MCP the server reads the name, description and argument schema off the class, builds an instance per call with the connecting admin as `user:` (and the entry's other keys as settings, as the chat does), and translates the answer: a Hash is served as structured content, a String as text, and an `{error: "..."}` Hash — the shape the chat's tools use for "not allowed" — as a tool error. The capability gate runs first, `resources` included, exactly as for every other tool. The chat ignores both lines. An entry's `user:` key is ignored, and `chat` and `inspection_tracker` are never set: the admin is always the one the connection was authorized by, and there is no conversation.
 
 The reverse isn't offered — an `Avo::McpServer::Tool` can't be handed to the chat. Write a tool you want in both places the RubyLLM way.
+
+## Pass through another MCP server's tools
+
+<VersionReq package="avo-mcp_server" version="4.5.7" />
+
+Your team may also use hosted MCP servers, say a CRM, a mailbox or an SEO API, each connected to their client on its own with its own sign-in. List them in `upstream_servers` and the Avo app serves their tools on its own connection. The client signs in once, to your app. The servers' credentials stay on your server, and every call goes through the same capability gate and connection log as the shipped tools.
+
+```ruby
+# config/initializers/avo.rb
+config.mcp_server.upstream_servers = [
+  {
+    name: "crm",
+    url: ENV["CRM_MCP_URL"],
+    headers: -> { {"Authorization" => "Bearer #{CrmToken.current}"} },
+    capability: "avo:read",
+    tools: ["search_records", "get_record"]
+  },
+  {
+    name: "mail",
+    url: ENV["MAIL_MCP_URL"],
+    headers: {"Authorization" => "Bearer #{ENV["MAIL_MCP_TOKEN"]}"},
+    capability: "app:mail_send", # declared in app_capabilities
+    tools: ["list_mails", "send_mail"]
+  }
+]
+```
+
+- **`name`** prefixes the server's tools, so `search_records` on the CRM is served as `crm_search_records` and can't collide with a shipped tool or another server's. Letters, digits, `_` and `-`.
+- **`url`** is the server's MCP endpoint. Both protocol generations are spoken, and a server that answers as an event stream works too.
+- **`headers`** go to that server on every request, and nowhere else. A lambda is called on every request, so a token it reads can rotate without a restart.
+- **`capability`** unlocks every listed tool of the server: `avo:read`, `avo:write`, `avo:actions`, or a [capability of the app's own](#give-a-tool-a-capability-of-its-own). Prefer an app capability for a server that sends or changes anything. Admins then grant it on its own line, and a connection narrowed to named resources can still call it. Behind one of the three, pick the one that matches the riskiest tool.
+- **`tools`** is the allow-list, by the server's own tool names, and it is required. A hosted server can expose hundreds of tools, which fill the client's context, and a tool its vendor adds later shouldn't reach your connections without you listing it.
+
+The tools show up in the connection's **Tools** card under their capability, with the first sentence of the server's own description, and each call lands in the [connection log](#watch-what-a-connection-is-doing) under the prefixed name, with its arguments. A failed call comes back to the client as a tool error that names the server.
+
+:::warning Beta
+The capability is the server's, not each tool's. A connection holding `avo:actions` for the panel also reaches every `avo:actions` server, which an app capability avoids. A connection [narrowed to named resources](#choose-what-a-connection-can-do) can call a server only behind an app capability, because the narrowing names your resources and none of the server's. The server always sees your app's credentials, never the admin's, and its calls go to the connection log but not to [Audit Logging](./audit-logging.html), since they change no record in your app.
+:::
+
+Each server's tool list is kept in `Rails.cache` for five minutes, so a tool the server adds or changes is served up to five minutes later. With `:null_store` the list is fetched on every request. A server that can't be reached is skipped with a line in the log and asked again a minute later, and the rest keep serving. [`upstream_servers`](./mcp-api.html#upstream_servers) lists what is checked at boot and what drops a server.
 
 ## Review and revoke connections
 
@@ -744,5 +784,6 @@ This is the Pundit setup: every admin can use the server, and sees and revokes t
 | [`connection_log_size`](./mcp-api.html#connection_log_size)     | `Integer` | `500`   |
 | [`extra_tools`](./mcp-api.html#extra_tools)                     | `Array`   | `[]`    |
 | [`app_capabilities`](./mcp-api.html#app_capabilities)           | `Hash`    | `{}`    |
+| [`upstream_servers`](./mcp-api.html#upstream_servers)           | `Array`   | `[]`    |
 
 The route helper, the two generators, the ten tools and their arguments, the capabilities, every error code, and the policy methods are in the [MCP Server reference](./mcp-api.html).

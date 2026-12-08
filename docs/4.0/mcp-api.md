@@ -158,7 +158,7 @@ config.mcp_server.extra_tools = [
 
 <Option name="`app_capabilities`" headingSize="3">
 
-<VersionReq package="avo-mcp_server" version="4.5.5" />
+<VersionReq package="avo-mcp_server" version="4.5.6" />
 
 Capabilities of the app's own, for [tools of your own](#extra_tools) that reach outside the panel. Each is a checkbox of its own on the authorize page and the connection's Entitlements card, next to **Run actions**, and a tool is unlocked by it when it declares `capability "app:<name>"`. See [Give a tool a capability of its own](./mcp.html#give-a-tool-a-capability-of-its-own).
 
@@ -177,6 +177,37 @@ config.mcp_server.app_capabilities = {
 - **Type:** `Hash` of scope string to options
 - **Default:** `{}`
 - **Validation:** raises `ArgumentError` at boot for a key that isn't `app:` followed by a snake_case name, or an entry without a `label`.
+
+</Option>
+
+<Option name="`upstream_servers`" headingSize="3">
+
+<VersionReq package="avo-mcp_server" version="4.5.7" />
+
+Other MCP servers whose tools are served on this one. Each entry is a Hash. The server's listed tools are served as `<name>_<tool>`, behind the entry's capability, and called with its headers. See [Pass through another MCP server's tools](./mcp.html#pass-through-another-mcp-server-s-tools).
+
+| Key          | Required | Value                                                                                                                               |
+| ------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `name`       | yes      | The prefix of the server's tools. Letters, digits, `_` and `-`.                                                                     |
+| `url`        | yes      | The server's MCP endpoint.                                                                                                          |
+| `capability` | yes      | `avo:read`, `avo:write`, `avo:actions`, or one of [`app_capabilities`](#app_capabilities). Unlocks every listed tool of the server. |
+| `tools`      | yes      | The server's tool names to serve. Any other tool it has is never served.                                                            |
+| `headers`    | no       | A Hash, or a lambda returning one, sent to this server only. A lambda runs per request.                                             |
+
+| Dropped, with a line in the log                                                                           | What is dropped          |
+| --------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `url` is blank                                                                                            | the server               |
+| `capability` isn't `avo:read`, `avo:write`, `avo:actions` or one of `app_capabilities`                    | the server               |
+| Listing the server's tools failed (unreachable, refused, timed out)                                       | the server, for a minute |
+| A listed tool isn't among the server's tools                                                              | that tool                |
+| The server's argument schema for a tool isn't valid JSON Schema                                           | that tool                |
+| The tool takes an argument named `identity` or `server_context`                                           | that tool                |
+| The prefixed name is over 128 characters, or has a character other than letters, digits, `_`, `-` and `.` | that tool                |
+| The prefixed name is already taken by another tool                                                        | that tool                |
+
+- **Type:** `Array` of `Hash`
+- **Default:** `[]`
+- **Validation:** raises `ArgumentError` at boot for an entry that isn't a Hash, has a key outside the five above, a `name` outside letters, digits, `_` and `-`, a missing or empty `tools`, or `headers` that is neither a Hash nor a lambda. The message names the entry by its `name`, never by its headers. A blank `url` drops the server with a warning instead, so an environment that doesn't set the variable still boots.
 
 </Option>
 
@@ -245,7 +276,7 @@ Writes `app/tools/issue_invoice_tool.rb`, defining `IssueInvoiceTool`, called `i
 
 ## Tools
 
-The ten tools a connection can call, each gated by the capability it declares. Tools the app registers through [`extra_tools`](#extra_tools) are served beside them, gated the same way by the capability each declares, and by the [`resources`](./mcp.html#add-tools-of-your-own) each declares. Tool names are what a client prints in its transcript and are never translated.
+The ten tools a connection can call, each gated by the capability it declares. Tools the app registers through [`extra_tools`](#extra_tools) are served beside them, gated the same way by the capability each declares, and by the [`resources`](./mcp.html#add-tools-of-your-own) each declares. Tools of [`upstream_servers`](#upstream_servers) are served as `<name>_<tool>`, gated by their server's capability. Tool names are what a client prints in its transcript and are never translated.
 
 | Tool             | Capability    | Does                                              |
 | ---------------- | ------------- | ------------------------------------------------- |
