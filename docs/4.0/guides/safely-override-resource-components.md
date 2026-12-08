@@ -46,11 +46,11 @@ end
 
 require "test_helper"
 
-class Avo::Views::ResourceCustomIndexComponentTest < ViewComponent::TestCase
+class Avo::Views::ResourceCustomIndexeComponentTest < ViewComponent::TestCase
   def test_component_renders_something_useful
     # assert_equal(
     #   %(<span>Hello, components!</span>),
-    #   render_inline(Avo::Views::ResourceCustomIndexComponent.new(message: "Hello, components!")).css("span").to_html
+    #   render_inline(Avo::Views::ResourceCustomIndexeComponent.new(message: "Hello, components!")).css("span").to_html
     # )
   end
 end
