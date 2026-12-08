@@ -322,7 +322,7 @@ end
 - **`label`** is what the authorize page and the connection's page call it.
 - **`default: true`** arrives ticked on the authorize page. Leave it out for a tool that changes data or sends anything. As with write and run actions, ticking the box at consent is the only confirmation such a tool gets.
 
-An app capability is granted whole, never per resource. It's changed later from the connection's [Entitlements card](#see-and-change-what-a-connection-may-reach) like **Run actions**, and its tools have their own group on the **Tools** card. On a connection [narrowed to named resources](#choose-what-a-connection-can-do), a tool under an app capability still needs every resource it declares granted, but one that declares none isn't refused.
+An app capability is granted whole, never per resource. It's changed later from the connection's [Entitlements card](#see-and-change-what-a-connection-may-reach) like **Run actions**, and its tools have their own group on the **Tools** card. An app capability grants no records. A tool under one reads only the resources it declares that the connection's records grant allows, so it reads none on a connection granted no records at all. One that declares no resources isn't refused on a connection [narrowed to named resources](#choose-what-a-connection-can-do).
 
 Take a capability out of the setting and the tools declaring it are dropped. A connection that holds it keeps it on its Entitlements card until someone unticks it there.
 

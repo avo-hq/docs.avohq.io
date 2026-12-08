@@ -297,7 +297,7 @@ The scope strings a grant is stored as. Write carries read; a per-resource grant
 | Run actions  | `avo:actions` | —                 | No                  |
 | Your app's   | `app:<name>`  | —                 | With `default: true` |
 
-Run actions has no per-resource form: over a narrowed read it applies to the resources the read grant names. Neither has a capability declared in [`app_capabilities`](#app_capabilities), and a tool behind one that declares no resource isn't refused on a narrowed read. A connection's capabilities are set at consent and changed later from the connection's [Entitlements card](./mcp.html#see-and-change-what-a-connection-may-reach), by whoever the policy's `edit_entitlements?` allows; the change binds the connection's next tool call on the tokens the client already holds.
+Run actions has no per-resource form: over a narrowed read it applies to the resources the read grant names. Neither has a capability declared in [`app_capabilities`](#app_capabilities). It grants no records: a tool behind one reads only the resources it declares that the records grant allows, and one that declares no resource isn't refused on a narrowed read. A connection's capabilities are set at consent and changed later from the connection's [Entitlements card](./mcp.html#see-and-change-what-a-connection-may-reach), by whoever the policy's `edit_entitlements?` allows; the change binds the connection's next tool call on the tokens the client already holds.
 
 ## Error codes
 
