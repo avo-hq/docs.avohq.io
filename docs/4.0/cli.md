@@ -270,14 +270,14 @@ Run in a terminal rather than piped, the same command prints the body indented a
 
 ## What the policy keeps from the CLI
 
-The CLI is a client of the [REST API](./rest-api.html), so it has no interface of its own: the policy sees its requests as `:api`. To keep a field or a resource from the CLI while the panel keeps it, declare `api_blacklisted_fields` or `api_access?` on the resource's policy. That keeps it from every other API client too. See [Hide a field from one interface](./authorization.html#hide-a-field-from-one-interface) and [Close a resource to one interface](./authorization.html#close-a-resource-to-one-interface).
+The CLI is a client of the [REST API](./api.html), so it has no interface of its own: the policy sees its requests as `:api`. To keep a field or a resource from the CLI while the panel keeps it, declare `api_blacklisted_fields` or `api_access?` on the resource's policy. That keeps it from every other API client too. See [Hide a field from one interface](./authorization.html#hide-a-field-from-one-interface) and [Close a resource to one interface](./authorization.html#close-a-resource-to-one-interface).
 
 - A hidden field is missing from `avo get`, `avo list` and `avo schema`. Naming it in `--sort` or `--data` exits `1` with an `HTTP 400` naming that field, and nothing is written.
 - A closed resource answers `Not found` and is missing from `avo schema`.
 
 ### What can leak
 
-Code you write runs with the whole record, so the policy doesn't reach inside it: computed fields, `format_using`, `options` procs, a `to_param` built from a hidden column, and custom API controllers. See [What can leak](./rest-api.html#what-can-leak) on the REST API page and [Securing sensitive data from agents](./authorization.html#securing-sensitive-data-from-agents).
+Code you write runs with the whole record, so the policy doesn't reach inside it: computed fields, `format_using`, `options` procs, a `to_param` built from a hidden column, and custom API controllers. See [What can leak](./api.html#what-can-leak) on the REST API page and [Securing sensitive data from agents](./authorization.html#securing-sensitive-data-from-agents).
 
 ## Sign out
 

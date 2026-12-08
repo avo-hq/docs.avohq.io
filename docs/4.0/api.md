@@ -403,16 +403,16 @@ Who may mint and revoke tokens is your app's authorization decision, and the def
 GET /api/resources/v1/teams?page=2&per_page=10&sort_by=name&sort_direction=asc
 ```
 
-:::warning Filters are not supported yet
-The index endpoint does not apply the resource's filters, and a `filters` parameter is ignored. To select records by value, page through the index and filter on the client.
-:::
+**Filtering** takes [`avo-dynamic_filters`](./dynamic-filters.html). With it installed, the index applies the resource's dynamic filters, sent the way the panel sends them:
+
+```bash
+GET /api/resources/v1/comments?filters[approval][is_false][]=1
+```
+
+Without it, `filters[...]` selects nothing. A filter id the resource doesn't offer is ignored, and one on a field the API hides is [refused with a `400`](#field-serialization). A `filters` value sent as the panel's encoded string runs the resource's [basic filters](./basic-filters.html), whose own `apply` code the policy doesn't check.
 
 :::info `per_page` is remembered in a cookie
 Avo stores `per_page` in a cookie so the admin panel remembers the reader's choice. A client that keeps cookies between requests (a browser, or a scripted session with a cookie jar) will keep the last `per_page` it sent even when it omits the parameter. Send `per_page` explicitly on every request if you need a fixed page size.
-:::
-
-:::warning Filtering is not supported
-The index has no supported way to select records by value. To find records matching a condition, page through the index and filter on the client.
 :::
 
 ### Show
@@ -482,6 +482,7 @@ The policy governs the fields the API serializes. Your own code runs with the wh
 
 - **Computed fields, `format_using` and `options` procs** that read a hidden attribute.
 - **`to_param`** built from a hidden column, in every `id`.
+- **Basic filters**, whose `apply` code can query a hidden column.
 - **Custom controllers** that render the record themselves.
 
 :::info File URLs are permanent

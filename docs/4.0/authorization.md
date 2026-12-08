@@ -420,7 +420,7 @@ Each interface reads the general lists and its own:
 | Prefix   | Applies to                                                              | `Avo::Current.interface` |
 | -------- | ----------------------------------------------------------------------- | ------------------------ |
 | `ui_`    | The admin panel, and code that runs outside a request (jobs, mailers)   | `:ui`                    |
-| `api_`   | The [REST API](./rest-api.html) and the [CLI](./cli.html)                 | `:api`                   |
+| `api_`   | The [REST API](./api.html) and the [CLI](./cli.html)                 | `:api`                   |
 | `ai_`    | The [AI chat](./ai.html)                                                  | `:ai`                    |
 | `mcp_`   | The [MCP server](./mcp.html)                                              | `:mcp`                   |
 | `agent_` | Both agent interfaces: the AI chat and the MCP server                   | `:ai` or `:mcp`          |
@@ -466,7 +466,7 @@ On an interface whose method answers `false`, every policy method refuses for th
 
 - The [AI chat](./ai.html) doesn't list it, and its tools answer as they do for a name that doesn't exist.
 - The [MCP server](./mcp.html) answers `Unknown resource`.
-- The [REST API](./rest-api.html) answers `404` on every endpoint, and the resource leaves the schema and the OpenAPI document.
+- The [REST API](./api.html) answers `404` on every endpoint, and the resource leaves the schema and the OpenAPI document.
 - On those three, an association to it is left out of every record, with no id, title or count, and a write that sets it is refused.
 
 `ui_access?` closes the resource's own pages and its sidebar entry. Association fields on other resources that point at it still render in the panel.

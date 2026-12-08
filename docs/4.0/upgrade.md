@@ -74,6 +74,64 @@ If an agent or an API client searches a resource whose policy hides a field, dec
 
 </Option>
 
+<Option headingSize="3" name="The REST API refuses a sort, filter or write on a field it hides">
+
+#### Breaking Change
+
+A `sort_by`, a dynamic filter or a request body key that names a field the policy hides from the API used to be applied or dropped without a word, and the request answered `200`. It now answers `400` and names only the field you sent. Nothing is written:
+
+```json
+{ "error": "Unknown field", "parameter": "sort_by", "field": "salary" }
+```
+
+`parameter` is `sort_by`, `filters`, or the body's param key (`comment`). A name the resource never had is still ignored. Fields hidden with `whitelisted_fields` and `blacklisted_fields` count, as well as the [`api_` lists](./authorization.html#hide-a-field-from-one-interface).
+
+#### Action Required
+
+Find the API clients that sort, filter or write a field the policy hides from them. Drop that name from the request, or allow the field on the API with an [interface list](./authorization.html#hide-a-field-from-one-interface). The [CLI](./cli.html) exits `1` with `HTTP 400` in the same cases.
+
+</Option>
+
+<Option headingSize="3" name="A resource closed to the REST API answers 404">
+
+#### Breaking Change
+
+When a policy answers `false` from `api_access?`, every endpoint of that resource answers `404` `{"error": "Not Found"}`, whatever the token grants. A refusal that answers `403` on other resources, from the token's grants or a policy method, is a `404` here too, so the API doesn't confirm the resource exists.
+
+A resource you closed to the API by branching on `Avo::Current.interface` inside `index?` still answers `403` `{"reason": "policy"}`.
+
+#### Action Required
+
+If you move such a branch to [`api_access?`](./authorization.html#close-a-resource-to-one-interface), update clients that tell a refusal from a missing resource by status: a closed resource is now `404`.
+
+</Option>
+
+<Option headingSize="3" name="Agents can't read avo-ai's chats, messages and feedback">
+
+#### Breaking Change
+
+The AI chat and MCP clients no longer read, list or write avo-ai's own `Chat`, `Message` and `Feedback` records, whatever your policy allows. They hold other users' conversations. A tool answers like a resource that doesn't exist, and the records are left out of every listing.
+
+The super admin pages under `/admin/avo_ai/chats` don't change.
+
+#### Action Required
+
+If an agent workflow read these records, read them in the panel instead. There is no setting to open them to agents.
+
+</Option>
+
+<Option headingSize="3" name="avo-ai tools served over MCP run as the MCP interface">
+
+#### Breaking Change
+
+An avo-ai tool called through the MCP server used to set `Avo::Current.interface` to `:ai`. It now keeps `:mcp`, so the policy's `mcp_` and `agent_` methods apply to it and the `ai_` methods don't.
+
+#### Action Required
+
+If a policy hides a field or a resource with an `ai_` method and it must stay hidden from MCP clients too, use the `agent_` method, which covers both. Check any `Avo::Current.interface == :ai` branch in a policy the same way.
+
+</Option>
+
 ## `avo` 4.5.4 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-4 data-gems="avo" data-date="2026-12-07" data-version="4.5.4"}
 
 <Option headingSize="3" name="The Media Library follows your record policies">
