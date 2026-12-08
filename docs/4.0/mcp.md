@@ -177,7 +177,7 @@ url = "https://app.example.com/avo/mcp"
 - The client's name and logo next to your panel's own logomark, and the client's **verified domain** — the origin of its identifier — underneath.
 - Where the browser goes back to afterwards. A loopback address is named as what it is: a program on the admin's own machine.
 - The admin they're signed in as — the person the connection will act as.
-- What the client may do: **Read**, **Read & write**, or **Choose per resource** for records, and **Run actions** as a separate toggle.
+- What the client may do: **Read**, **Read & write**, or **Choose per resource** for records, and **Run actions** as a separate toggle, followed by any [capabilities your app declares](#give-a-tool-a-capability-of-its-own).
 
 A client that registered itself instead of publishing a metadata document has no verifiable identity. Its mark is ringed in amber, only read is preselected, and the admin has to tick *I started this connection myself, from a client I recognize* before the page will approve anything.
 
@@ -196,6 +196,8 @@ Three capabilities cover the whole surface. Write means create, update, **and** 
 | **Run actions**  | `avo:actions`                          | `run_action`                                                                                       | **Not** selected |
 
 **Choose per resource** on the authorize page lists every resource the admin can see and lets them pick *none*, *read*, or *read & write* for each. A narrowed grant holds everywhere: `list_resources` lists only the granted resources, a tool naming any other one is refused before a record is loaded, `search_records` with no resource searches only the granted ones, an association to an ungranted resource is left out of `show_record`'s payload, a [tool of your own](#add-tools-of-your-own) runs only when every resource it declares is granted, and run actions over a narrowed read means "on those resources". Write carries read.
+
+Your app can add capabilities of its own, for tools that reach outside the panel. See [Give a tool a capability of its own](#give-a-tool-a-capability-of-its-own).
 
 The decision made at consent isn't final. An admin the policy allows widens or narrows a connection later from its [Entitlements card](#see-and-change-what-a-connection-may-reach), and the change binds the client's next call.
 
@@ -269,7 +271,7 @@ class IssueInvoiceTool < Avo::McpServer::Tool
 end
 ```
 
-- **`capability`** is which of the [three capabilities](#choose-what-a-connection-can-do) unlocks the tool: `avo:read` for one that only reads, `avo:write` for one that changes records, `avo:actions` for one that runs a workflow. A connection without it is refused before `perform` runs, exactly as for the shipped tools.
+- **`capability`** is which of the [three capabilities](#choose-what-a-connection-can-do) unlocks the tool: `avo:read` for one that only reads, `avo:write` for one that changes records, `avo:actions` for one that runs a workflow. It can also be [one your app declares](#give-a-tool-a-capability-of-its-own). A connection without it is refused before `perform` runs, exactly as for the shipped tools.
 - **`resources`** names every resource the tool reads or changes, as `list_resources` names them. A connection [narrowed to named resources](#choose-what-a-connection-can-do) must grant each one, or the call is refused before `perform` runs and the error names the one that's missing. The connecting admin's own policy must also answer `index?` for each one, on any connection, so a tool can't read past a role that changed after the grant. List static names only: a tool that picks its resource at call time takes a `resource` argument instead. A resource not backed by Active Record can't be granted on a connection, so a tool declaring one can't run on a narrowed connection, and a name that matches no resource refuses every call, on any connection.
 - **`description`** is what the client's model reads to decide whether to call the tool. Its first sentence is also what the connection's **Tools** card shows.
 - **`input_schema`** is the JSON schema of the arguments. Everything in `required` is checked before your code runs. A `resource` argument declared here gets the same two checks, and a name that matches no resource is refused; a `resource` key the schema doesn't declare is checked the same way, but doesn't count as the tool saying what it reads.
@@ -285,12 +287,44 @@ config.mcp_server.extra_tools = ["IssueInvoiceTool"]
 Entries are class **names**, not constants — this initializer runs before your own classes are loadable — and each is resolved when a request arrives, so editing a tool in development is served on the next call. An entry that can't be served (a class that doesn't load, one that isn't a tool, one with no `capability`, one claiming a shipped tool's name) is dropped with a line in the log saying why, and the rest keep serving. [`extra_tools`](./mcp-api.html#extra_tools) lists every reason an entry is dropped.
 
 :::warning A call that names no resource is refused on a narrowed connection
-When a tool has no `resources` declaration and the call sends no `resource` argument the schema declares, the server can't tell what it reads, so a connection narrowed to named resources refuses it. The connection's **Tools** card still lists such a tool. Tools registered before `resources` existed were let through such connections; declare `resources` on each one when you upgrade, or connections narrowed per resource can no longer call it. A tool that reaches no resource at all, say one that only calls an outside API, has nothing to declare, so it can't run on a narrowed connection.
+When a tool has no `resources` declaration and the call sends no `resource` argument the schema declares, the server can't tell what it reads, so a connection narrowed to named resources refuses it. The connection's **Tools** card still lists such a tool. Tools registered before `resources` existed were let through such connections; declare `resources` on each one when you upgrade, or connections narrowed per resource can no longer call it. A tool that reaches no resource at all, say one that only calls an outside API, has nothing to declare. Give it [a capability of its own](#give-a-tool-a-capability-of-its-own) and it runs on a narrowed connection too.
 :::
 
-:::warning Custom tools share the consent capabilities
-There is no per-tool grant: an admin grants **Read**, **Read & write** or **Run actions**, and your tool is unlocked by whichever one it declares. That cuts both ways — a connection that already holds `avo:actions` can call a tool you register tomorrow, without anyone re-authorizing. Declare the capability that matches what the tool really does, and put a tool that changes data behind `avo:write` or `avo:actions`, never `avo:read`.
+:::warning A capability unlocks every tool that declares it
+An admin grants capabilities, not tools, and your tool is unlocked by whichever one it declares. That cuts both ways. A connection that already holds `avo:actions` can call a tool you register tomorrow, without anyone re-authorizing. Declare the capability that matches what the tool really does, and put a tool that changes data behind `avo:write`, `avo:actions` or a capability of its own, never `avo:read`.
 :::
+
+### Give a tool a capability of its own
+
+<VersionReq package="avo-mcp_server" version="4.5.6" />
+
+A tool that reaches outside the panel, say one that sends email or reads your analytics, rarely fits **Read**, **Read & write** or **Run actions**. Under `avo:actions`, an admin who lets a client run your actions also lets it send email. Declare a capability for such tools instead, and the authorize page asks about it on a line of its own, next to **Run actions**.
+
+```ruby
+# config/initializers/avo.rb
+config.mcp_server.app_capabilities = {
+  "app:mail_send" => {label: "Send email from the company mailbox"},
+  "app:seo_read" => {label: "Read SEO and analytics data", default: true}
+}
+```
+
+```ruby
+# app/tools/send_mail_tool.rb
+class SendMailTool < Avo::McpServer::Tool
+  tool_name "send_mail"
+  capability "app:mail_send" # [!code highlight]
+
+  # description, input_schema and perform as above
+end
+```
+
+- Each key is `app:` followed by a snake_case name. It's the scope string the grant stores, and the discovery documents advertise it beside the three.
+- **`label`** is what the authorize page and the connection's page call it.
+- **`default: true`** arrives ticked on the authorize page. Leave it out for a tool that changes data or sends anything. As with write and run actions, ticking the box at consent is the only confirmation such a tool gets.
+
+An app capability is granted whole, never per resource. It's changed later from the connection's [Entitlements card](#see-and-change-what-a-connection-may-reach) like **Run actions**, and its tools have their own group on the **Tools** card. An app capability grants no records. A tool under one reads only the resources it declares that the connection's records grant allows, so it reads none on a connection granted no records at all. One that declares no resources isn't refused on a connection [narrowed to named resources](#choose-what-a-connection-can-do).
+
+Take a capability out of the setting and the tools declaring it are dropped. A connection that holds it keeps it on its Entitlements card until someone unticks it there.
 
 ### Share a tool with Avo AI
 
@@ -329,7 +363,7 @@ The reverse isn't offered — an `Avo::McpServer::Tool` can't be handed to the c
 
 ## Pass through another MCP server's tools
 
-<VersionReq package="avo-mcp_server" version="4.5.5" />
+<VersionReq package="avo-mcp_server" version="4.5.6" />
 
 Your team may also use hosted MCP servers, say a CRM, a mailbox or an SEO API, each connected to their client on its own with its own sign-in. List them in `upstream_servers` and the Avo app serves their tools on its own connection. The client signs in once, to your app. The servers' credentials stay on your server, and every call goes through the same capability gate and connection log as the shipped tools.
 
@@ -347,7 +381,7 @@ config.mcp_server.upstream_servers = [
     name: "mail",
     url: ENV["MAIL_MCP_URL"],
     headers: {"Authorization" => "Bearer #{ENV["MAIL_MCP_TOKEN"]}"},
-    capability: "avo:actions",
+    capability: "app:mail_send", # declared in app_capabilities
     tools: ["list_mails", "send_mail"]
   }
 ]
@@ -356,13 +390,13 @@ config.mcp_server.upstream_servers = [
 - **`name`** prefixes the server's tools, so `search_records` on the CRM is served as `crm_search_records` and can't collide with a shipped tool or another server's. Letters, digits, `_` and `-`.
 - **`url`** is the server's MCP endpoint. Both protocol generations are spoken, and a server that answers as an event stream works too.
 - **`headers`** go to that server on every request, and nowhere else. A lambda is called on every request, so a token it reads can rotate without a restart.
-- **`capability`** unlocks every listed tool of the server: `avo:read`, `avo:write` or `avo:actions`. Pick the one that matches the riskiest tool. A tool that sends or changes anything belongs behind `avo:write` or `avo:actions`.
+- **`capability`** unlocks every listed tool of the server: `avo:read`, `avo:write`, `avo:actions`, or a [capability of the app's own](#give-a-tool-a-capability-of-its-own). Prefer an app capability for a server that sends or changes anything. Admins then grant it on its own line, and a connection narrowed to named resources can still call it. Behind one of the three, pick the one that matches the riskiest tool.
 - **`tools`** is the allow-list, by the server's own tool names, and it is required. A hosted server can expose hundreds of tools, which fill the client's context, and a tool its vendor adds later shouldn't reach your connections without you listing it.
 
 The tools show up in the connection's **Tools** card under their capability, with the first sentence of the server's own description, and each call lands in the [connection log](#watch-what-a-connection-is-doing) under the prefixed name, with its arguments. A failed call comes back to the client as a tool error that names the server.
 
 :::warning Beta
-The capability is the server's, not each tool's. A connection holding `avo:actions` for the panel also reaches every `avo:actions` server. A connection [narrowed to named resources](#choose-what-a-connection-can-do) can't call upstream tools at all, because it names your resources and none of the server's. The server always sees your app's credentials, never the admin's, and its calls go to the connection log but not to [Audit Logging](./audit-logging.html), since they change no record in your app.
+The capability is the server's, not each tool's. A connection holding `avo:actions` for the panel also reaches every `avo:actions` server, which an app capability avoids. A connection [narrowed to named resources](#choose-what-a-connection-can-do) can call a server only behind an app capability, because the narrowing names your resources and none of the server's. The server always sees your app's credentials, never the admin's, and its calls go to the connection log but not to [Audit Logging](./audit-logging.html), since they change no record in your app.
 :::
 
 Each server's tool list is kept in `Rails.cache` for five minutes, so a tool the server adds or changes is served up to five minutes later. With `:null_store` the list is fetched on every request. A server that can't be reached is skipped with a line in the log and asked again a minute later, and the rest keep serving. [`upstream_servers`](./mcp-api.html#upstream_servers) lists what is checked at boot and what drops a server.
@@ -433,7 +467,7 @@ The **Entitlements** card is the consent screen's decision read back in the shap
 
 Rows are the resources the connection's **owner** can list, not the reader's. A grant that names a resource the panel no longer registers keeps its row, marked *no longer listed*, so the card never under-reports what is held.
 
-Running actions is not a per-resource question, so it sits above the grid as its own line — a checkbox — rather than as a row that could not hold it.
+Running actions is not a per-resource question, so it sits above the grid as its own line — a checkbox — rather than as a row that could not hold it. Each [capability your app declares](#give-a-tool-a-capability-of-its-own) gets a checkbox of its own below it.
 
 Clicking a level changes nothing on its own. The moment the card differs from what's stored, **Apply changes** and **Undo** appear — Apply writes the whole card at once, Run actions included, and Undo snaps back. Above the rows, a search box narrows the list as you type, and **Set all shown** applies one level to whatever the search is currently showing: "read-only on everything matching `order`" is a search and a click.
 
@@ -688,6 +722,8 @@ Refusals come back as JSON-RPC errors with a numeric `code`, a message, and a `d
 
 A token that was working and now answers `401 invalid_token`, with its refresh refused as `invalid_grant`, on a connection that still reads **Open**, usually means your `ConnectionPolicy#use?` refuses that admin, the policy has no `use?`, or, under `explicit_authorization = true`, you have no `ConnectionPolicy` at all. See [Turn MCP on or off per admin](#turn-mcp-on-or-off-per-admin).
 
+Claude Code showing the server as connected, with no **Authenticate** option and a `401` on every tool call, means avo-mcp_server is older than 4.5.5. Those versions answered the client's first call without asking it to sign in. Upgrade, then in Claude Code run `/mcp`, pick the server, and choose **Clear authentication** and **Reconnect**.
+
 A tool of your own refused with a bare `requiredCapability` (no resource) while the connection holds that capability narrowed, say `avo:read` with `avo:read:Post` granted, has no `resources` declaration and the call sent no `resource` argument. Declare them rather than widening the grant.
 
 A record outside the admin's policy scope reports as **not found** (`-32602`), identical to an id that never existed, so a read tool can't be used to probe for hidden records. A resource they may not list reports as **unauthorized** (`-32001`) and says so, because the caller already sees the sidebar.
@@ -747,6 +783,7 @@ This is the Pundit setup: every admin can use the server, and sees and revokes t
 | [`connection_log`](./mcp-api.html#connection_log)               | `Boolean` | `true`  |
 | [`connection_log_size`](./mcp-api.html#connection_log_size)     | `Integer` | `500`   |
 | [`extra_tools`](./mcp-api.html#extra_tools)                     | `Array`   | `[]`    |
+| [`app_capabilities`](./mcp-api.html#app_capabilities)           | `Hash`    | `{}`    |
 | [`upstream_servers`](./mcp-api.html#upstream_servers)           | `Array`   | `[]`    |
 
 The route helper, the two generators, the ten tools and their arguments, the capabilities, every error code, and the policy methods are in the [MCP Server reference](./mcp-api.html).
