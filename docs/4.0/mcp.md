@@ -365,7 +365,7 @@ The tools show up in the connection's **Tools** card under their capability, wit
 The capability is the server's, not each tool's. A connection holding `avo:actions` for the panel also reaches every `avo:actions` server. A connection [narrowed to named resources](#choose-what-a-connection-can-do) can't call upstream tools at all, because it names your resources and none of the server's. The server always sees your app's credentials, never the admin's, and its calls go to the connection log but not to [Audit Logging](./audit-logging.html), since they change no record in your app.
 :::
 
-Each server's tool list is kept in `Rails.cache` for five minutes, so a tool the server adds or changes is served up to five minutes later. With `:null_store` the list is fetched on every request. A server that can't be reached is skipped with a line in the log, and the rest keep serving. [`upstream_servers`](./mcp-api.html#upstream_servers) lists what is checked at boot and what drops a server.
+Each server's tool list is kept in `Rails.cache` for five minutes, so a tool the server adds or changes is served up to five minutes later. With `:null_store` the list is fetched on every request. A server that can't be reached is skipped with a line in the log and asked again a minute later, and the rest keep serving. [`upstream_servers`](./mcp-api.html#upstream_servers) lists what is checked at boot and what drops a server.
 
 ## Review and revoke connections
 
