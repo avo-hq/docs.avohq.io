@@ -648,6 +648,8 @@ Refusals come back as JSON-RPC errors with a numeric `code`, a message, and a `d
 
 A token that was working and now answers `401 invalid_token`, with its refresh refused as `invalid_grant`, on a connection that still reads **Open**, usually means your `ConnectionPolicy#use?` refuses that admin, the policy has no `use?`, or, under `explicit_authorization = true`, you have no `ConnectionPolicy` at all. See [Turn MCP on or off per admin](#turn-mcp-on-or-off-per-admin).
 
+Claude Code showing the server as connected, with no **Authenticate** option and a `401` on every tool call, means avo-mcp_server is older than 4.5.5. Those versions answered the client's first call without asking it to sign in. Upgrade, then in Claude Code run `/mcp`, pick the server, and choose **Clear authentication** and **Reconnect**.
+
 A tool of your own refused with a bare `requiredCapability` (no resource) while the connection holds that capability narrowed, say `avo:read` with `avo:read:Post` granted, has no `resources` declaration and the call sent no `resource` argument. Declare them rather than widening the grant.
 
 A record outside the admin's policy scope reports as **not found** (`-32602`), identical to an id that never existed, so a read tool can't be used to probe for hidden records. A resource they may not list reports as **unauthorized** (`-32001`) and says so, because the caller already sees the sidebar.
