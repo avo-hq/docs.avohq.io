@@ -415,7 +415,7 @@ end
 
 Both report success through their return value, so return something truthy, or raise to fail: the exception is caught and added to the record's errors, which surfaces in the fail flash.
 
-Every surface that writes the record goes through them, the admin panel, the [REST API](./rest-api.html) and your own controllers, so one definition covers them all. It is also what makes an [array resource](./array-resource.html#create-edit-and-delete) writable or changes the requests an [HTTP resource](./http-resource.html#customize-create-update-and-destroy) sends. For a change that belongs to a single controller, override [`save_record_action`](./controllers-api.html#save_record_action) or [`destroy_record_action`](./controllers-api.html#destroy_record_action) there instead.
+Every surface that writes the record goes through them, the admin panel, the [API](./api.html) and your own controllers, so one definition covers them all. It is also what makes an [array resource](./array-resource.html#create-edit-and-delete) writable or changes the requests an [HTTP resource](./http-resource.html#customize-create-update-and-destroy) sends. For a change that belongs to a single controller, override [`save_record_action`](./controllers-api.html#save_record_action) or [`destroy_record_action`](./controllers-api.html#destroy_record_action) there instead.
 
 ## Warn before deleting dependent records
 

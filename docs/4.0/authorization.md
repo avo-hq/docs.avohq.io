@@ -324,7 +324,7 @@ class PostPolicy < ApplicationPolicy
 end
 ```
 
-A non-admin never sees `budget` on the index table, the show page, the edit form, in global search, in a `record_link`, through the [REST API](./rest-api.html), in the [AI chat](./ai.html), or over [MCP](./mcp.html). They can't set it with a hand-built form submission either, because it's gone from the permitted params too.
+A non-admin never sees `budget` on the index table, the show page, the edit form, in global search, in a `record_link`, through the [API](./api.html), in the [AI chat](./ai.html), or over [MCP](./mcp.html). They can't set it with a hand-built form submission either, because it's gone from the permitted params too.
 
 ### Allow or deny fields
 
@@ -368,7 +368,7 @@ Denied means invisible and unsettable, from one list. A withheld field is:
 - Not rendered on the <Index />, <Show /> and <Edit /> views, including inside a `panel`, `tabs` or `sidebar` block, and not offered as a dynamic filter.
 - Not in the permitted params, so a form post naming it doesn't set it. Nested forms inherit this.
 - Not used as a record's title. Global search results, breadcrumbs, `record_link` fields and association pickers name the record by its id when its title attribute is withheld.
-- Not in the [REST API](./rest-api.html)'s responses, and not settable through it.
+- Not in the [API](./api.html)'s responses, and not settable through it.
 - Not returned, named or written by the [AI assistant](./ai.html)'s tools or over the [MCP server](./mcp.html). Columns with no declared field are never exposed to those surfaces either.
 - Not in the changeset an [audit trail](./audit-logging.html) row previews. The stored row is unchanged.
 - Not writable by dragging a card on a [kanban board](./kanban-boards.html) grouped by it.

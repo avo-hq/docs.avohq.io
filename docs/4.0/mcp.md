@@ -187,7 +187,7 @@ A client names itself, so anything can call itself "Claude Code" and ask for wri
 
 ## Choose what a connection can do
 
-Three capabilities cover the whole surface. Write means create, update, **and** delete, as in the [REST API](./rest-api.html).
+Three capabilities cover the whole surface. Write means create, update, **and** delete, as in the [API](./api.html).
 
 | Capability       | Scope                                  | Tools it unlocks                                                                                   | At consent       |
 | ---------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------- |
@@ -397,7 +397,7 @@ Running actions is not a per-resource question, so it sits above the grid as its
 
 Clicking a level changes nothing on its own. The moment the card differs from what's stored, **Apply changes** and **Undo** appear — Apply writes the whole card at once, Run actions included, and Undo snaps back. Above the rows, a search box narrows the list as you type, and **Set all shown** applies one level to whatever the search is currently showing: "read-only on everything matching `order`" is a search and a click.
 
-A connection is either **unrestricted** or fine-tuned, and there is nothing in between. Unrestricted means the connection limits nothing of its own: it can read and write everything its owner can reach, and the owner's own policies are the only limit — exactly what an unrestricted [API token](./rest-api.html#entitle-a-token) means. Such a connection shows one line instead of the grid: the *Unrestricted* pill and whose reach that is (*Everything you can access.*). There is no level on that line, because unrestricted is not a level. **Fine-tune** opens the rows with every one already at Read & write, so you narrow from there instead of building the list up from nothing. Nothing is stored until you apply.
+A connection is either **unrestricted** or fine-tuned, and there is nothing in between. Unrestricted means the connection limits nothing of its own: it can read and write everything its owner can reach, and the owner's own policies are the only limit — exactly what an unrestricted [API token](./api.html#entitle-a-token) means. Such a connection shows one line instead of the grid: the *Unrestricted* pill and whose reach that is (*Everything you can access.*). There is no level on that line, because unrestricted is not a level. **Fine-tune** opens the rows with every one already at Read & write, so you narrow from there instead of building the list up from nothing. Nothing is stored until you apply.
 
 Everything else is the grid, open. That includes a connection the consent screen granted **Read** across the board — its default: reading everything is a limit the connection itself imposes, so the card shows it as rows, every one at Read, and the count says so.
 
@@ -412,7 +412,7 @@ The change binds the connection's **next tool call**, on the tokens the client a
 Who may change a grant is the policy's [`edit_entitlements?`](#decide-who-sees-and-revokes-what). Denied, the card renders read-only and says so. It is read-only as well on a revoked connection (the grant is kept as a record of what was held), while `config.mcp_server.enabled` is `false`, when the owner no longer exists, and when [Authorization](./authorization.html) is unlicensed.
 
 :::info
-This is the same grid the [REST API](./rest-api.html#entitle-a-token) shows for an API token's entitlements, with the same controls and the same [way back](./rest-api.html#take-a-token-back-to-unrestricted). A panel running both add-ons asks "what may this credential reach?" in one form on both screens.
+This is the same grid the [API](./api.html#entitle-a-token) shows for an API token's entitlements, with the same controls and the same [way back](./api.html#take-a-token-back-to-unrestricted). A panel running both add-ons asks "what may this credential reach?" in one form on both screens.
 :::
 
 The **Tools** card below it is the same grant read as the calls it turns into — `list_records`, `run_action` — grouped by the capability that unlocks each group. A narrowed grant is **counted** there (*on 3 resources*) rather than named, since the names are rows on the Entitlements card above. The write group says what it stands on, above its tools: *Everything in Read, plus:* — "Read & write" heads three calls only because the group carries read's six as well.
@@ -429,7 +429,7 @@ The connections index sums each grant up in an **Access** column, so the connect
 | **Custom** | Resources sit at different levels, such as read everywhere and write on a few. |
 | **No access** | No record access at all. A Run actions grant alone still reads as No access. |
 
-The same column, with the same words, is on the [API tokens](./rest-api.html#read-a-token-s-access-at-a-glance) index.
+The same column, with the same words, is on the [API tokens](./api.html#read-a-token-s-access-at-a-glance) index.
 
 ### Watch what a connection is doing
 

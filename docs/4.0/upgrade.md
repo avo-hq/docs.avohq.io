@@ -576,7 +576,7 @@ On the dedicated results page, `Mod+k` now focuses the navbar search, just as it
 
 #### Breaking Change
 
-A `belongs_to` or `has_one` field now reads back with the related record's `to_param`, the id in its panel URL, instead of its primary key. It's always a string: `{ "id": "5", "label": "John Doe" }`, not `{ "id": 5, "label": "John Doe" }`. Where a model hides its primary key (friendly_id, a prefixed id, a custom `to_param`), the response carries the slug or prefixed id instead of the key. The OpenAPI document types both ids as strings. See [Field serialization](./rest-api.html#field-serialization).
+A `belongs_to` or `has_one` field now reads back with the related record's `to_param`, the id in its panel URL, instead of its primary key. It's always a string: `{ "id": "5", "label": "John Doe" }`, not `{ "id": 5, "label": "John Doe" }`. Where a model hides its primary key (friendly_id, a prefixed id, a custom `to_param`), the response carries the slug or prefixed id instead of the key. The OpenAPI document types both ids as strings. See [Field serialization](./api.html#field-serialization).
 
 A `belongs_to` write takes that value back, also on a resource found by slug alone. A record's own `id` field doesn't change.
 
@@ -788,7 +788,7 @@ None, unless you override `_avocado_icon`. If you do, override `_pit_core_icon` 
 
 #### Breaking Change
 
-An association field is now left out of a response when the record's policy refuses `view_<field>?`, or, under [`explicit_authorization`](./authorization-api.html#explicit_authorization) (the default), doesn't define it. Counts and `has_one` ids go through the related resource's `Scope`, so a `has_one` outside it is `null`. A `has_and_belongs_to_many` field is now `{ "count": 12 }`, like a `has_many`, instead of the related rows. See [Field serialization](./rest-api.html#field-serialization).
+An association field is now left out of a response when the record's policy refuses `view_<field>?`, or, under [`explicit_authorization`](./authorization-api.html#explicit_authorization) (the default), doesn't define it. Counts and `has_one` ids go through the related resource's `Scope`, so a `has_one` outside it is `null`. A `has_and_belongs_to_many` field is now `{ "count": 12 }`, like a `has_many`, instead of the related rows. See [Field serialization](./api.html#field-serialization).
 
 #### Action Required
 
@@ -1227,7 +1227,7 @@ None for the modal's own list, which offers only records inside the `attach_scop
 _a `belongs_to` value that matches no record is a form error_
 
 
-<Option headingSize="3" name="The form comes back with the error on the field, and the REST API answers `422`">
+<Option headingSize="3" name="The form comes back with the error on the field, and the API answers `422`">
 
 #### What changed
 
@@ -1264,7 +1264,7 @@ _a field declared once per view saves through the form's declaration_
 
 When a resource declares the same field more than once for different views, saving the form now goes through the declaration the form shows. Before, the last declaration wrote the value, whichever view it was for, so the form's `attach_scope`, `update_using` and other save rules could be skipped. See [Show and hide fields on different views](./field-options.html#show-and-hide-fields-on-different-views).
 
-A money field that receives only one of its params now keeps the record's current value for the other, and a polymorphic `belongs_to` that receives only its `<as>_id` keeps the current type. An `<as>_type` sent alone keeps the current record when it is the current type. A new type needs its `<as>_id`, since the current id would name a different record: a linked record sent a new type alone gets "is invalid" on the field, and nothing is saved. Before, an `<as>_id` or a currency sent alone was dropped, an `<as>_type` sent alone cleared the id, and an amount sent alone cleared the currency. The panel's forms always send both; this shows in the [REST API](./rest-api.html), the assistant and MCP clients.
+A money field that receives only one of its params now keeps the record's current value for the other, and a polymorphic `belongs_to` that receives only its `<as>_id` keeps the current type. An `<as>_type` sent alone keeps the current record when it is the current type. A new type needs its `<as>_id`, since the current id would name a different record: a linked record sent a new type alone gets "is invalid" on the field, and nothing is saved. Before, an `<as>_id` or a currency sent alone was dropped, an `<as>_type` sent alone cleared the id, and an amount sent alone cleared the currency. The panel's forms always send both; this shows in the [API](./api.html), the assistant and MCP clients.
 
 `Avo::BaseResource#fields_by_database_id` is replaced by `fields_by_param`, which maps every form param to the field that writes it.
 
@@ -1511,7 +1511,7 @@ config.locale = :"pt-BR"
 
 #### What changed
 
-An activity now carries an **origin**: `origin`, a short name for whatever acted, and the optional `origin_record` pointing at the thing itself. A change made in the panel has none. A change made through an [MCP connection](./mcp.html#trace-changes-back-to-a-connection), an [API token](./rest-api.html#see-what-a-token-changed) or an [Avo AI chat](./ai.html#tracing-what-it-changed) is marked `mcp_connection`, `api_token` (or `api`) and `ai_chat`, and links back to it — a record's timeline reads *Ada Lovelace through MCP connection*. Until this version an MCP client's changes were deliberately indistinguishable from the admin's own.
+An activity now carries an **origin**: `origin`, a short name for whatever acted, and the optional `origin_record` pointing at the thing itself. A change made in the panel has none. A change made through an [MCP connection](./mcp.html#trace-changes-back-to-a-connection), an [API token](./api.html#see-what-a-token-changed) or an [Avo AI chat](./ai.html#tracing-what-it-changed) is marked `mcp_connection`, `api_token` (or `api`) and `ai_chat`, and links back to it — a record's timeline reads *Ada Lovelace through MCP connection*. Until this version an MCP client's changes were deliberately indistinguishable from the admin's own.
 
 The two columns are a new migration. A **first** install writes one migration with them included; an app that installed an earlier version has the table without them.
 
@@ -1558,10 +1558,10 @@ The rename reaches the database column, the panel, the `403` body, and the token
 | ---------------------------------- | ------------------------------------------------------------------------ |
 | `avo_api_tokens.scopes` column | `avo_api_tokens.entitlements` |
 | `token.scopes` | `token.entitlements` |
-| `edit_scopes?` on your token policy | [`edit_entitlements?`](./rest-api.html#who-may-change-entitlements) |
+| `edit_scopes?` on your token policy | [`edit_entitlements?`](./api.html#who-may-change-entitlements) |
 | `"reason": "token_scope"` in a `403` | `"reason": "token_entitlement"` |
 | `scopes_grid` in a form post | `entitlements_grid` |
-| The **Scopes** panel | The [**Entitlements**](./rest-api.html#entitle-a-token) panel |
+| The **Scopes** panel | The [**Entitlements**](./api.html#entitle-a-token) panel |
 
 #### Action Required
 
@@ -1574,7 +1574,7 @@ rails db:migrate
 
 Then grep your app for the left-hand column above. Two are worth checking before the others:
 
-- **`edit_scopes?` on your token policy.** Nothing asks that method any more, so the question falls back to the [permissive default](./rest-api.html#who-may-change-entitlements) and every panel user may edit entitlements. Rename it.
+- **`edit_scopes?` on your token policy.** Nothing asks that method any more, so the question falls back to the [permissive default](./api.html#who-may-change-entitlements) and every panel user may edit entitlements. Rename it.
 - **A client branching on `"reason": "token_scope"`.** It now reads `"token_entitlement"` and a branch matching the old string falls through.
 
 Nothing grants or revokes anything on its own: the migration renames a column and every stored grant is carried over untouched.
@@ -1960,7 +1960,7 @@ Nothing. Click **Confirm** on the card you want.
 
 #### Breaking Change
 
-`avo-api` ships [API tokens](./rest-api.html#authentication). The default `setup_authentication` on `BaseResourcesController` used to raise, closing the API until you replaced it. It now **accepts a request carrying a valid API token**, authenticated as that token's owner, and rejects everything else.
+`avo-api` ships [API tokens](./api.html#authentication). The default `setup_authentication` on `BaseResourcesController` used to raise, closing the API until you replaced it. It now **accepts a request carrying a valid API token**, authenticated as that token's owner, and rejects everything else.
 
 That changes what `super` means inside an existing override.
 
@@ -1978,7 +1978,7 @@ def setup_authentication
 end
 ```
 
-Keep it to accept tokens alongside your scheme — but note a token then reaches everything its owner reaches, since [a token acts as its owner](./rest-api.html#a-token-acts-as-its-owner).
+Keep it to accept tokens alongside your scheme — but note a token then reaches everything its owner reaches, since [a token acts as its owner](./api.html#a-token-acts-as-its-owner).
 
 </Option>
 
@@ -2001,7 +2001,7 @@ Until you do, opening the **API tokens** screen, or sending any request with an 
 
 Reach for `rails generate avo_api:install` only on a **first** install — it invokes `avo_api:generate` as well, which regenerates every resource controller and asks to overwrite the ones you have customized. `avo_api:tokens` is the upgrade path and leaves them alone.
 
-If you don't want tokens at all, [replace the authentication hook](./rest-api.html#bring-your-own-authentication) so the token lookup never runs.
+If you don't want tokens at all, [replace the authentication hook](./api.html#bring-your-own-authentication) so the token lookup never runs.
 
 </Option>
 
@@ -2015,7 +2015,7 @@ Policy *methods* (`index?`, `update?`, …) returning `false` raise `Avo::NotAut
 { "error": "Forbidden", "reason": "policy" }
 ```
 
-A [token scope refusal](./rest-api.html#tell-the-three-refusals-apart) is also a `403`, and `reason` is what tells the two apart.
+A [token scope refusal](./api.html#tell-the-three-refusals-apart) is also a `403`, and `reason` is what tells the two apart.
 
 **Action required:** None for most apps — this replaces a redirect no API client could act on. Two cases to check:
 
@@ -2028,11 +2028,11 @@ A [token scope refusal](./rest-api.html#tell-the-three-refusals-apart) is also a
 
 #### Breaking Change
 
-None — this is additive. Existing tokens carry no grants, and a token with no grants [reaches everything its owner can](./rest-api.html#entitle-a-token), exactly as before.
+None — this is additive. Existing tokens carry no grants, and a token with no grants [reaches everything its owner can](./api.html#entitle-a-token), exactly as before.
 
 **Action required:** None. Worth knowing before you use it: granting a token *anything* restricts it to what you granted, including against resources you deploy later, and removing the last grant leaves a token that refuses everything rather than one that is unrestricted again. **Make unrestricted** in the token's panel is the way back.
 
-Editing grants is gated by a policy method, which — like every other token policy method — [answers yes when no authorization client is configured](./rest-api.html#who-may-change-entitlements).
+Editing grants is gated by a policy method, which — like every other token policy method — [answers yes when no authorization client is configured](./api.html#who-may-change-entitlements).
 
 :::info Renamed in 4.3.0
 This shipped as **Scopes**, with an `edit_scopes?` policy method. Both are called *entitlements* from 4.3.0 on — see [Upgrade to 4.3.0](#upgrade-to-4-3-0).

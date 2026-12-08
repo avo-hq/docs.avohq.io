@@ -322,7 +322,7 @@ end
 - **Default behavior:** calls the resource's [`save_record`](./resources-api.html#save_record), which runs `@record.save!`. Exceptions raised here are caught, logged, and added to the record's errors, which triggers the fail action and message.
 
 :::info
-Override this when the change belongs to one controller. When it belongs to the resource under every controller, such as the admin panel, the [REST API](./rest-api.html) and your own controllers, define [`save_record(record)`](./resources-api.html#save_record) on the resource instead. <VersionReq package="avo" version="4.3.0" />
+Override this when the change belongs to one controller. When it belongs to the resource under every controller, such as the admin panel, the [API](./api.html) and your own controllers, define [`save_record(record)`](./resources-api.html#save_record) on the resource instead. <VersionReq package="avo" version="4.3.0" />
 :::
 
 </Option>

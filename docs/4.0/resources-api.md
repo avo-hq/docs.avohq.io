@@ -611,7 +611,7 @@ end
 
 <VersionReq package="avo" version="4.3.0" />
 
-The method that persists a record on create and update. Avo calls it from the controller's [`save_record_action`](./controllers-api.html#save_record_action), so one definition covers the admin panel, the [REST API](./rest-api.html) and any controller of your own.
+The method that persists a record on create and update. Avo calls it from the controller's [`save_record_action`](./controllers-api.html#save_record_action), so one definition covers the admin panel, the [API](./api.html) and any controller of your own.
 
 ```ruby
 class Avo::Resources::Course < Avo::BaseResource

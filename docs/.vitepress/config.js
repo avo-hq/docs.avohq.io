@@ -372,8 +372,8 @@ const config = {
               link: "/4.0/forms-and-pages.html",
             },
             {
-              text: "REST API",
-              link: "/4.0/rest-api.html",
+              text: "API",
+              link: "/4.0/api.html",
             },
             {
               text: "Collaboration",

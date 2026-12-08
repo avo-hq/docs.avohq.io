@@ -443,7 +443,7 @@ Three of Avo's own add-ons name themselves, each after the record the entry poin
 | Add-on | `origin` | Reads as | Links to |
 | --- | --- | --- | --- |
 | [MCP server](./mcp.html) | `mcp_connection` | *through MCP connection* | The connection |
-| [REST API](./rest-api.html) | `api_token` — or `api` when your own scheme let the request in without a token | *through API token* / *through API* | The token |
+| [API](./api.html) | `api_token` — or `api` when your own scheme let the request in without a token | *through API token* / *through API* | The token |
 | [Avo AI](./ai.html) | `ai_chat` | *through AI chat* | The chat |
 
 In every case the author is still the person: the admin who authorized the connection, the token's owner, the chat's owner — whose permissions the change was made with. The record's timeline says *through MCP connection* on the author's own line — "Ada Lovelace through MCP connection" — and the activity's own page carries an **Origin** field whose whole text links to the connection.
@@ -512,8 +512,8 @@ end
 | ---------------- | ----------------- | -------------------------------------------------- |
 | `ui`             | UI                | A person in the panel                              |
 | `mcp_connection` | MCP connection    | An AI client through the MCP server                |
-| `api_token`      | API token         | A request through the REST API with a token        |
-| `api`            | API               | A request through the REST API without a token     |
+| `api_token`      | API token         | A request through the API with a token        |
+| `api`            | API               | A request through the API without a token     |
 | `ai_chat`        | AI chat           | Avo AI                                             |
 | `job`            | Background job    | A job, for a change made outside Avo               |
 | `request`        | App               | Your app's own pages, for a change made outside Avo |

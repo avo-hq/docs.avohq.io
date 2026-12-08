@@ -501,7 +501,7 @@ The surface the current request came through. Readable in field list methods and
 | Value | Set by |
 | --- | --- |
 | `:ui` | The admin panel |
-| `:api` | [`avo-api`](./rest-api.html) |
+| `:api` | [`avo-api`](./api.html) |
 | `:ai` | [`avo-ai`](./ai.html) |
 | `:mcp` | [`avo-mcp_server`](./mcp.html) |
 

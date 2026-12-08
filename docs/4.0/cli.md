@@ -6,7 +6,7 @@ pageClass: cli-reference
 
 # Command line client
 
-`avo-cli` is the command line client for the [REST API](./rest-api.html). It talks to an app running `avo-api` over HTTP, so nothing is installed in the app. Every command prints a plain text table, or the raw JSON body under `--format json`.
+`avo-cli` is the command line client for the [API](./api.html). It talks to an app running `avo-api` over HTTP, so nothing is installed in the app. Every command prints a plain text table, or the raw JSON body under `--format json`.
 
 ```bash
 avo login                                  # once: host, token, API version
@@ -25,7 +25,7 @@ Every line has the same shape, `avo <verb> <resource> [id] [flags]`, with the re
 
 - **Ruby 3.0 or newer**: the `avo` executable is a Ruby gem.
 - **Node 22 or newer**, the first `node` on your `PATH` or the binary `AVO_CLI_NODE` names. The gem hands the line over to it.
-- **An app running `avo-api`**, reachable over HTTP, and an [API token](./rest-api.html#create-a-token) created in that app.
+- **An app running `avo-api`**, reachable over HTTP, and an [API token](./api.html#create-a-token) created in that app.
 
 ## Installation
 
@@ -59,7 +59,7 @@ If the check fails, nothing is saved.
 Only a flag on the `login` line skips a prompt. `AVO_API_HOST`, `AVO_API_TOKEN` and `AVO_API_VERSION` set in your shell are ignored by `login`, so it always asks for what it is about to save.
 
 :::warning The token is saved as plain text
-`avo login` writes `~/.config/avo/config.json`, or `$XDG_CONFIG_HOME/avo/config.json` when that variable is set, `%LOCALAPPDATA%\avo\config.json` on Windows, and the directory `AVO_CONFIG_DIR` names over all of these. The `Saved to` line prints the path it used. Use a token you can revoke from the [API tokens](./rest-api.html#manage-tokens-in-the-panel) screen, and run `avo logout` on a machine you are leaving.
+`avo login` writes `~/.config/avo/config.json`, or `$XDG_CONFIG_HOME/avo/config.json` when that variable is set, `%LOCALAPPDATA%\avo\config.json` on Windows, and the directory `AVO_CONFIG_DIR` names over all of these. The `Saved to` line prints the path it used. Use a token you can revoke from the [API tokens](./api.html#manage-tokens-in-the-panel) screen, and run `avo logout` on a machine you are leaving.
 :::
 
 ### 3. Check what the token reaches
@@ -103,7 +103,7 @@ avo list users --host http://localhost:3000/api --token avo_yyyy
 Name a host or a token yourself and the saved pair is left out entirely, so a saved token never reaches another host.
 :::
 
-The host is the API base URL: the address the API answers on, mount path included. The CLI appends only `/resources/<version>/<path>` to it, so `--host https://admin.example.com/api` makes its requests to `https://admin.example.com/api/resources/v1/...`. Where an app mounts the API is [Mount the API](./rest-api.html#mount-the-api). It must start with `http://` or `https://`.
+The host is the API base URL: the address the API answers on, mount path included. The CLI appends only `/resources/<version>/<path>` to it, so `--host https://admin.example.com/api` makes its requests to `https://admin.example.com/api/resources/v1/...`. Where an app mounts the API is [Mount the API](./api.html#mount-the-api). It must start with `http://` or `https://`.
 
 ## Look up what you can send
 
@@ -132,7 +132,7 @@ A `belongs_to` is listed by the key that sets it, `team_id`.
 
 ## Export an OpenAPI document
 
-`--format openapi` prints the whole API as one [OpenAPI document](./rest-api.html#openapi-document), for the token you are logged in with. Redirect it into a file:
+`--format openapi` prints the whole API as one [OpenAPI document](./api.html#openapi-document), for the token you are logged in with. Redirect it into a file:
 
 ```bash
 avo schema --format openapi > openapi.json               # the directory you ran it from
@@ -165,7 +165,7 @@ avo list users --sort name --dir desc --fields id,name,email --per-page 10
 Ask for a page past the last one and the app answers with the first page instead. The CLI says so on stderr, `Page 9 does not exist; showing page 1 of 3.`, so the footer is not read as confirming the page you asked for.
 
 :::warning Filters are not supported yet
-`list` cannot select records by value, because the REST API does not support filters yet. Page through the records with `--format json` and filter them locally, for example with `jq`.
+`list` cannot select records by value, because the API does not support filters yet. Page through the records with `--format json` and filter them locally, for example with `jq`.
 :::
 
 ## Read one record
@@ -214,7 +214,7 @@ avo delete users 5
 
 `--data` (`-d`) takes one JSON object. Pass it inline, as `@path` to read a file, or as `-` to read stdin.
 
-Each key is a field name from `avo schema <resource>`, and each value is written as the REST API takes it: [Field value formats](./rest-api.html#field-value-formats) lists what every field type accepts and how to clear it. The CLI sends the values as they are, with one exception.
+Each key is a field name from `avo schema <resource>`, and each value is written as the API takes it: [Field value formats](./api.html#field-value-formats) lists what every field type accepts and how to clear it. The CLI sends the values as they are, with one exception.
 
 ### Key-value and code fields
 
@@ -298,10 +298,10 @@ Add `--verbose` to also see the request and response lines on stderr.
 
 The message is one of two kinds.
 
-**The app answered with an error.** The message starts with `Unauthorized`, `Forbidden`, `Not found`, `Failed to create ...`, `Failed to update ...`, `Failed to delete ...`, `HTTP 400` or `Server error 5xx`, and carries the app's own `error` and, when present, `reason`. These are the REST API's responses, so:
+**The app answered with an error.** The message starts with `Unauthorized`, `Forbidden`, `Not found`, `Failed to create ...`, `Failed to update ...`, `Failed to delete ...`, `HTTP 400` or `Server error 5xx`, and carries the app's own `error` and, when present, `reason`. These are the API's responses, so:
 
-- What each status means and where to fix it: the [status-code table](./rest-api-api.html#status-codes)
-- The two `Forbidden` reasons: [Tell the three refusals apart](./rest-api.html#tell-the-three-refusals-apart). `token_entitlement` suggests widening the token; `policy` suggests nothing, since another token will not help
+- What each status means and where to fix it: the [status-code table](./api-api.html#status-codes)
+- The two `Forbidden` reasons: [Tell the three refusals apart](./api.html#tell-the-three-refusals-apart). `token_entitlement` suggests widening the token; `policy` suggests nothing, since another token will not help
 - `Not found` on every resource: usually an app without `avo-api` mounted and licensed
 - `HTTP 400`: also what an empty `--data` object gets
 
