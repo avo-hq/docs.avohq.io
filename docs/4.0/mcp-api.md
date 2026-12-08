@@ -143,7 +143,7 @@ config.mcp_server.extra_tools = [
 | ------------------------------------------------------------------------------------------------------- | ---------------------- |
 | The class name doesn't resolve                                                                          | both                   |
 | The class is neither an `Avo::McpServer::Tool` nor a `RubyLLM::Tool`                                    | both                   |
-| It declares no `capability`, or one that isn't `avo:read`, `avo:write` or `avo:actions`                 | both                   |
+| It declares no `capability`, or one that isn't `avo:read`, `avo:write`, `avo:actions` or one of [`app_capabilities`](#app_capabilities) | both |
 | Its tool name is already taken by a shipped tool or by an earlier entry                                 | both                   |
 | The entry carries keys besides `tool:`                                                                  | `Avo::McpServer::Tool` |
 | It overrides `call`, where the capability gate runs                                                     | `Avo::McpServer::Tool` |
@@ -153,6 +153,30 @@ config.mcp_server.extra_tools = [
 - **Type:** `Array` of `String` or `Hash` with a String `tool:` key
 - **Default:** `[]`
 - **Validation:** raises `ArgumentError` at boot for an entry that is neither a String nor a Hash with a String `tool:` key. Everything else is checked per request, and a failure drops that entry alone.
+
+</Option>
+
+<Option name="`app_capabilities`" headingSize="3">
+
+<VersionReq package="avo-mcp_server" version="4.5.5" />
+
+Capabilities of the app's own, for [tools of your own](#extra_tools) that reach outside the panel. Each is a checkbox of its own on the authorize page and the connection's Entitlements card, next to **Run actions**, and a tool is unlocked by it when it declares `capability "app:<name>"`. See [Give a tool a capability of its own](./mcp.html#give-a-tool-a-capability-of-its-own).
+
+```ruby
+config.mcp_server.app_capabilities = {
+  "app:mail_send" => {label: "Send email from the company mailbox"},
+  "app:seo_read" => {label: "Read SEO and analytics data", default: true}
+}
+```
+
+| Key        | Type      | Meaning                                                            |
+| ---------- | --------- | ------------------------------------------------------------------ |
+| `label`    | `String`  | Required. The checkbox's title on the authorize page and in the panel. |
+| `default`  | `Boolean` | Ticked when the authorize page opens. Defaults to `false`.         |
+
+- **Type:** `Hash` of scope string to options
+- **Default:** `{}`
+- **Validation:** raises `ArgumentError` at boot for a key that isn't `app:` followed by a snake_case name, or an entry without a `label`.
 
 </Option>
 
@@ -271,8 +295,9 @@ The scope strings a grant is stored as. Write carries read; a per-resource grant
 | Read         | `avo:read`    | `avo:read:Post`   | Yes                 |
 | Read & write | `avo:write`   | `avo:write:Post`  | No                  |
 | Run actions  | `avo:actions` | —                 | No                  |
+| Your app's   | `app:<name>`  | —                 | With `default: true` |
 
-Run actions has no per-resource form: over a narrowed read it applies to the resources the read grant names. A connection's capabilities are set at consent and changed later from the connection's [Entitlements card](./mcp.html#see-and-change-what-a-connection-may-reach), by whoever the policy's `edit_entitlements?` allows; the change binds the connection's next tool call on the tokens the client already holds.
+Run actions has no per-resource form: over a narrowed read it applies to the resources the read grant names. Neither has a capability declared in [`app_capabilities`](#app_capabilities), and a tool behind one that declares no resource isn't refused on a narrowed read. A connection's capabilities are set at consent and changed later from the connection's [Entitlements card](./mcp.html#see-and-change-what-a-connection-may-reach), by whoever the policy's `edit_entitlements?` allows; the change binds the connection's next tool call on the tokens the client already holds.
 
 ## Error codes
 
