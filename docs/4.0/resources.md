@@ -415,7 +415,15 @@ end
 
 Both report success through their return value, so return something truthy, or raise to fail: the exception is caught and added to the record's errors, which surfaces in the fail flash.
 
-Every surface that writes the record goes through them, the admin panel, the [API](./api.html) and your own controllers, so one definition covers them all. It is also what makes an [array resource](./array-resource.html#create-edit-and-delete) writable or changes the requests an [HTTP resource](./http-resource.html#customize-create-update-and-destroy) sends. For a change that belongs to a single controller, override [`save_record_action`](./controllers-api.html#save_record_action) or [`destroy_record_action`](./controllers-api.html#destroy_record_action) there instead.
+Every surface that writes the record goes through them, so one definition covers them all:
+
+- the admin panel, the [API](./api.html) and your own controllers
+- the [MCP server](./mcp-api.html)'s `create_record`, `update_record` and `delete_record` <VersionReq package="avo-mcp_server" version="4.5.4" />
+- the [AI assistant](./ai.html)'s creates, updates, deletes, imports and undos <VersionReq package="avo-ai" version="4.5.4" />
+- a card moved to another column on a [Kanban board](./kanban-boards.html#move-items-between-columns) <VersionReq package="avo-kanban" version="4.5.1" />
+- **Undo change** in the [audit log](./audit-logging.html#enable-change-logs-and-revert-changes) <VersionReq package="avo-audit_logging" version="4.5.2" />
+
+So a soft delete or an archive belongs in `destroy_record`, where an AI client deleting the record runs it too. It is also what makes an [array resource](./array-resource.html#create-edit-and-delete) writable or changes the requests an [HTTP resource](./http-resource.html#customize-create-update-and-destroy) sends. For a change that belongs to a single controller, override [`save_record_action`](./controllers-api.html#save_record_action) or [`destroy_record_action`](./controllers-api.html#destroy_record_action) there instead. That override runs for its controller only, never for MCP, the assistant, a Kanban move or an undo.
 
 ## Warn before deleting dependent records
 

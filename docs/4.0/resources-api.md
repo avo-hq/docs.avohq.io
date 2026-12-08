@@ -611,7 +611,7 @@ end
 
 <VersionReq package="avo" version="4.3.0" />
 
-The method that persists a record on create and update. Avo calls it from the controller's [`save_record_action`](./controllers-api.html#save_record_action), so one definition covers the admin panel, the [API](./api.html) and any controller of your own.
+The method that persists a record on create and update. Avo calls it from the controller's [`save_record_action`](./controllers-api.html#save_record_action), so one definition covers the admin panel, the [API](./api.html), any controller of your own and [every other surface](./resources.html#change-how-records-are-saved-or-destroyed) that saves the record.
 
 ```ruby
 class Avo::Resources::Course < Avo::BaseResource
@@ -636,7 +636,7 @@ A record that is not an Active Record model has no `save!`, so a resource not ba
 
 <VersionReq package="avo" version="4.3.0" />
 
-The method that removes a record on destroy. Avo calls it from the controller's [`destroy_record_action`](./controllers-api.html#destroy_record_action), so one definition covers every surface that deletes the record.
+The method that removes a record on destroy. Avo calls it from the controller's [`destroy_record_action`](./controllers-api.html#destroy_record_action), so one definition covers [every surface](./resources.html#change-how-records-are-saved-or-destroyed) that deletes the record, MCP and the AI assistant included.
 
 ```ruby
 class Avo::Resources::Course < Avo::BaseResource
@@ -656,7 +656,7 @@ end
 
 <VersionReq package="avo" version="4.3.0" />
 
-The blank record a `New` form is filled into. Override it on a resource whose records need more than `model_class.new`, such as a constructor argument or a record that is not an Active Record model.
+The blank record a `New` form is filled into, and the one MCP's `create_record` and the AI assistant's creates and imports start from. Override it on a resource whose records need more than `model_class.new`, such as a constructor argument or a record that is not an Active Record model.
 
 ```ruby
 class Avo::Resources::Invoice < Avo::BaseResource

@@ -322,7 +322,7 @@ end
 - **Default behavior:** calls the resource's [`save_record`](./resources-api.html#save_record), which runs `@record.save!`. Exceptions raised here are caught, logged, and added to the record's errors, which triggers the fail action and message.
 
 :::info
-Override this when the change belongs to one controller. When it belongs to the resource under every controller, such as the admin panel, the [API](./api.html) and your own controllers, define [`save_record(record)`](./resources-api.html#save_record) on the resource instead. <VersionReq package="avo" version="4.3.0" />
+Override this when the change belongs to one controller. When it belongs to the resource on every surface, such as the admin panel, the [API](./api.html), MCP and the AI assistant, define [`save_record(record)`](./resources-api.html#save_record) on the resource instead. <VersionReq package="avo" version="4.3.0" />
 :::
 
 </Option>
@@ -337,10 +337,10 @@ def destroy_record_action
 end
 ```
 
-- **Default behavior:** calls the resource's [`destroy_record`](./resources-api.html#destroy_record), which runs `@record.destroy!`. Exceptions raised here (a foreign key constraint, for example) are caught, logged, and added to the record's errors, which triggers the fail action and message. Override it to soft-delete or archive instead.
+- **Default behavior:** calls the resource's [`destroy_record`](./resources-api.html#destroy_record), which runs `@record.destroy!`. Exceptions raised here (a foreign key constraint, for example) are caught, logged, and added to the record's errors, which triggers the fail action and message.
 
 :::info
-Override this when the delete belongs to one controller. When it belongs to the resource under every controller, define [`destroy_record(record)`](./resources-api.html#destroy_record) on the resource instead. <VersionReq package="avo" version="4.3.0" />
+Override this when the delete belongs to one controller. To soft-delete or archive, define [`destroy_record(record)`](./resources-api.html#destroy_record) on the resource instead: MCP, the AI assistant and the other surfaces outside this controller call the resource's method and never this one. <VersionReq package="avo" version="4.3.0" />
 :::
 
 </Option>
