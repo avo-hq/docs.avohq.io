@@ -87,7 +87,7 @@ We use it heavily to add our own concerns to Avo's resource and field classes, l
 
 <Option name="`avo_init`">
 
-The `avo_init` hook is called on every request done inside Avo. You can use this hook to attach some code to the `Avo::App.context` object or do other things.
+The `avo_init` hook is called on every request done inside Avo. You can use this hook to attach some code to the `Avo::Current.context` object or do other things.
 
 :::info
 We don't use it as much in our plugins as we do in the `avo_boot` hook.
