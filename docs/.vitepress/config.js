@@ -228,9 +228,18 @@ const config = {
             { text: "Routing", link: "/4.0/routing.html" },
             { text: "Gem server authentication", link: "/4.0/gem-server-authentication.html" },
             { text: "License troubleshooting", link: "/4.0/license-troubleshooting.html" },
+            { text: "Performance", link: "/4.0/performance.html" },
+          ],
+        },
+        {
+          text: "Security",
+          items: [
+            { text: "Overview", link: "/4.0/security.html" },
             { text: "Authentication", link: "/4.0/authentication.html" },
             { text: "Authorization", link: "/4.0/authorization.html" },
-            { text: "Performance", link: "/4.0/performance.html" },
+            { text: "Multitenancy", link: "/4.0/multitenancy.html" },
+            { text: "Audit Logging", link: "/4.0/audit-logging.html" },
+            { text: "Encryption service", link: "/4.0/encryption-service.html" },
           ],
         },
         {
@@ -310,7 +319,6 @@ const config = {
             { text: "Appearance", link: "/4.0/appearance.html" },
             { text: "Theming", link: "/4.0/theming.html" },
             // { text: "User Preferences", link: "/4.0/user-preferences.html" },
-            { text: "Multitenancy", link: "/4.0/multitenancy.html" },
             {
               text: "Build your own UI",
               collapsed: false,
