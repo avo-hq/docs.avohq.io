@@ -344,7 +344,7 @@ One row per request a connection makes, shown on the connection's page as the Lo
 | `rate_limited` | The connection was over [`tool_calls_per_minute`](#tool_calls_per_minute)                  |
 | `rejected`     | The token no longer authenticates — expired, revoked, or on a revoked connection           |
 
-A tool call's arguments are stored after the app's `filter_parameters` and capped at 4 KB; over that, only the keys and the size are kept. Requests that resolve to no connection — `server/discover`, or a token that names nothing — are not recorded.
+A tool call's arguments are stored after the app's `filter_parameters` and capped at 4 KB; over that, only the keys and the size are kept. Requests that resolve to no connection — a request with no token, or a token that names nothing — are not recorded.
 
 ## Panel classes
 
