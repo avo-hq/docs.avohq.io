@@ -327,6 +327,46 @@ Over MCP the server reads the name, description and argument schema off the clas
 
 The reverse isn't offered — an `Avo::McpServer::Tool` can't be handed to the chat. Write a tool you want in both places the RubyLLM way.
 
+## Pass through another MCP server's tools
+
+<VersionReq package="avo-mcp_server" version="4.5.5" />
+
+Your team may also use hosted MCP servers, say a CRM, a mailbox or an SEO API, each connected to their client on its own with its own sign-in. List them in `upstream_servers` and the Avo app serves their tools on its own connection. The client signs in once, to your app. The servers' credentials stay on your server, and every call goes through the same capability gate and connection log as the shipped tools.
+
+```ruby
+# config/initializers/avo.rb
+config.mcp_server.upstream_servers = [
+  {
+    name: "crm",
+    url: ENV["CRM_MCP_URL"],
+    headers: -> { {"Authorization" => "Bearer #{CrmToken.current}"} },
+    capability: "avo:read",
+    tools: ["search_records", "get_record"]
+  },
+  {
+    name: "mail",
+    url: ENV["MAIL_MCP_URL"],
+    headers: {"Authorization" => "Bearer #{ENV["MAIL_MCP_TOKEN"]}"},
+    capability: "avo:actions",
+    tools: ["list_mails", "send_mail"]
+  }
+]
+```
+
+- **`name`** prefixes the server's tools, so `search_records` on the CRM is served as `crm_search_records` and can't collide with a shipped tool or another server's. Letters, digits, `_` and `-`.
+- **`url`** is the server's MCP endpoint. Both protocol generations are spoken, and a server that answers as an event stream works too.
+- **`headers`** go to that server on every request, and nowhere else. A lambda is called on every request, so a token it reads can rotate without a restart.
+- **`capability`** unlocks every listed tool of the server: `avo:read`, `avo:write` or `avo:actions`. Pick the one that matches the riskiest tool. A tool that sends or changes anything belongs behind `avo:write` or `avo:actions`.
+- **`tools`** is the allow-list, by the server's own tool names, and it is required. A hosted server can expose hundreds of tools, which fill the client's context, and a tool its vendor adds later shouldn't reach your connections without you listing it.
+
+The tools show up in the connection's **Tools** card under their capability, with the first sentence of the server's own description, and each call lands in the [connection log](#watch-what-a-connection-is-doing) under the prefixed name, with its arguments. A failed call comes back to the client as a tool error that names the server.
+
+:::warning Beta
+The capability is the server's, not each tool's. A connection holding `avo:actions` for the panel also reaches every `avo:actions` server. A connection [narrowed to named resources](#choose-what-a-connection-can-do) can't call upstream tools at all, because it names your resources and none of the server's. The server always sees your app's credentials, never the admin's, and its calls go to the connection log but not to [Audit Logging](./audit-logging.html), since they change no record in your app.
+:::
+
+Each server's tool list is kept in `Rails.cache` for five minutes, so a tool the server adds or changes is served up to five minutes later. With `:null_store` the list is fetched on every request. A server that can't be reached is skipped with a line in the log, and the rest keep serving. [`upstream_servers`](./mcp-api.html#upstream_servers) lists what is checked at boot and what drops a server.
+
 ## Review and revoke connections
 
 Connections are an Avo resource: **MCP connections** in the sidebar, at `<your-avo-path>/resources/mcp_connections`. Each row is one client acting as one admin — its **Name** (three words, unique, the same name the session announces), the client's name and id, the **Owner**, when it was authorized, and when it was **last used**. A connection's page adds the status as chips by the title, an **Entitlements** card showing — and changing — what the grant reaches, a **Tools** card listing the calls it unlocks (and the ones it withholds), and the **Log** card described below.
@@ -707,5 +747,6 @@ This is the Pundit setup: every admin can use the server, and sees and revokes t
 | [`connection_log`](./mcp-api.html#connection_log)               | `Boolean` | `true`  |
 | [`connection_log_size`](./mcp-api.html#connection_log_size)     | `Integer` | `500`   |
 | [`extra_tools`](./mcp-api.html#extra_tools)                     | `Array`   | `[]`    |
+| [`upstream_servers`](./mcp-api.html#upstream_servers)           | `Array`   | `[]`    |
 
 The route helper, the two generators, the ten tools and their arguments, the capabilities, every error code, and the policy methods are in the [MCP Server reference](./mcp-api.html).

@@ -156,6 +156,35 @@ config.mcp_server.extra_tools = [
 
 </Option>
 
+<Option name="`upstream_servers`" headingSize="3">
+
+<VersionReq package="avo-mcp_server" version="4.5.5" />
+
+Other MCP servers whose tools are served on this one. Each entry is a Hash. The server's listed tools are served as `<name>_<tool>`, behind the entry's capability, and called with its headers. See [Pass through another MCP server's tools](./mcp.html#pass-through-another-mcp-server-s-tools).
+
+| Key          | Required | Value                                                                                   |
+| ------------ | -------- | --------------------------------------------------------------------------------------- |
+| `name`       | yes      | The prefix of the server's tools. Letters, digits, `_` and `-`.                         |
+| `url`        | yes      | The server's MCP endpoint.                                                              |
+| `capability` | yes      | `avo:read`, `avo:write` or `avo:actions`. Unlocks every listed tool of the server.      |
+| `tools`      | yes      | The server's tool names to serve. Any other tool it has is never served.                |
+| `headers`    | no       | A Hash, or a lambda returning one, sent to this server only. A lambda runs per request. |
+
+| Dropped, with a line in the log                                      | What is dropped |
+| -------------------------------------------------------------------- | --------------- |
+| `url` is blank                                                       | the server      |
+| `capability` isn't `avo:read`, `avo:write` or `avo:actions`          | the server      |
+| Listing the server's tools failed (unreachable, refused, timed out)  | the server      |
+| A listed tool isn't among the server's tools                         | that tool       |
+| The server's argument schema for a tool isn't valid JSON Schema      | that tool       |
+| The prefixed name is already taken by another tool                   | that tool       |
+
+- **Type:** `Array` of `Hash`
+- **Default:** `[]`
+- **Validation:** raises `ArgumentError` at boot for an entry that isn't a Hash, has a key outside the five above, a `name` outside letters, digits, `_` and `-`, a missing or empty `tools`, or `headers` that is neither a Hash nor a lambda. The message names the entry by its `name`, never by its headers. A blank `url` is checked per request instead, so an environment that doesn't set the variable still boots.
+
+</Option>
+
 ## Routing
 
 <Option name="`mount_avo_mcp_server`">
@@ -221,7 +250,7 @@ Writes `app/tools/issue_invoice_tool.rb`, defining `IssueInvoiceTool`, called `i
 
 ## Tools
 
-The ten tools a connection can call, each gated by the capability it declares. Tools the app registers through [`extra_tools`](#extra_tools) are served beside them, gated the same way by the capability each declares, and by the [`resources`](./mcp.html#add-tools-of-your-own) each declares. Tool names are what a client prints in its transcript and are never translated.
+The ten tools a connection can call, each gated by the capability it declares. Tools the app registers through [`extra_tools`](#extra_tools) are served beside them, gated the same way by the capability each declares, and by the [`resources`](./mcp.html#add-tools-of-your-own) each declares. Tools of [`upstream_servers`](#upstream_servers) are served as `<name>_<tool>`, gated by their server's capability. Tool names are what a client prints in its transcript and are never translated.
 
 | Tool             | Capability    | Does                                              |
 | ---------------- | ------------- | ------------------------------------------------- |
