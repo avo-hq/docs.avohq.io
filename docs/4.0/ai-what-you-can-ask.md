@@ -145,7 +145,7 @@ Every executed write is recorded, so undo doesn't depend on the change still bei
 | "Undo that bulk update"                  | One card listing every record in the batch; hover a record to see what it restores |
 | "Undo the batch, but only for Orbit"     | The same card, narrowed to the records you name           |
 
-Undoing a create deletes the record it made; undoing an update restores the values it overwrote; undoing a delete re-creates the record. A write can only be undone once, and a change that left nothing behind to restore is reported as not undoable rather than attempted.
+Undoing a create deletes the record it made; undoing an update restores the values it overwrote; undoing a delete re-creates the record. Every write and undo saves with the resource's [`save_record`](./resources-api.html#save_record) and deletes with its [`destroy_record`](./resources-api.html#destroy_record), as the panel does, so a resource that archives in `destroy_record` keeps the row, and undoing that delete puts the archived row back. <VersionReq package="avo-ai" version="4.5.4" /> A write can only be undone once, and a change that left nothing behind to restore is reported as not undoable rather than attempted.
 
 Undoing a batch is one **Undo** click for every record in it. Each record is checked again when you click: one you may no longer edit, or one someone changed after the batch, is skipped and named on the card, and the rest are restored. An undo card that's already waiting is not proposed twice. If you ask again, the assistant points you at the card on screen.
 
