@@ -170,20 +170,19 @@ Other MCP servers whose tools are served on this one. Each entry is a Hash. The 
 | `tools`      | yes      | The server's tool names to serve. Any other tool it has is never served.                |
 | `headers`    | no       | A Hash, or a lambda returning one, sent to this server only. A lambda runs per request. |
 
-| Dropped, with a line in the log                                      | What is dropped |
-| -------------------------------------------------------------------- | --------------- |
-| `url` is blank                                                       | the server      |
-| `capability` isn't `avo:read`, `avo:write` or `avo:actions`          | the server      |
-| Listing the server's tools failed (unreachable, refused, timed out)  | the server, for a minute |
-| A listed tool isn't among the server's tools                         | that tool       |
-| The server's argument schema for a tool isn't valid JSON Schema      | that tool       |
-| The tool takes an argument named `identity` or `server_context`      | that tool       |
-| The prefixed name is over 128 characters, or has a character other than letters, digits, `_`, `-` and `.` | that tool |
-| The prefixed name is already taken by another tool                   | that tool       |
+| Dropped, with a line in the log                                                                           | What is dropped          |
+| --------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `url` is blank                                                                                            | the server               |
+| Listing the server's tools failed (unreachable, refused, timed out)                                       | the server, for a minute |
+| A listed tool isn't among the server's tools                                                              | that tool                |
+| The server's argument schema for a tool isn't valid JSON Schema                                           | that tool                |
+| The tool takes an argument named `identity` or `server_context`                                           | that tool                |
+| The prefixed name is over 128 characters, or has a character other than letters, digits, `_`, `-` and `.` | that tool                |
+| The prefixed name is already taken by another tool                                                        | that tool                |
 
 - **Type:** `Array` of `Hash`
 - **Default:** `[]`
-- **Validation:** raises `ArgumentError` at boot for an entry that isn't a Hash, has a key outside the five above, a `name` outside letters, digits, `_` and `-`, a missing or empty `tools`, or `headers` that is neither a Hash nor a lambda. The message names the entry by its `name`, never by its headers. A blank `url` drops the server with a warning instead, so an environment that doesn't set the variable still boots.
+- **Validation:** raises `ArgumentError` at boot for an entry that isn't a Hash, has a key outside the five above, a `name` outside letters, digits, `_` and `-`, a `capability` other than `avo:read`, `avo:write` or `avo:actions`, a missing or empty `tools`, or `headers` that is neither a Hash nor a lambda. The message names the entry by its `name`, never by its headers. A blank `url` drops the server with a warning instead, so an environment that doesn't set the variable still boots.
 
 </Option>
 
