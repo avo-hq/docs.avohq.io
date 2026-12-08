@@ -43,7 +43,7 @@ const config = {
   },
   markdown: {
     image: {
-      lazyLoading: true,
+      lazyLoad: true,
     },
     config: (md) => {
       md.use(require('markdown-it-task-lists'))
