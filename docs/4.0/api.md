@@ -460,7 +460,29 @@ class Avo::Resources::Team < Avo::BaseResource
 end
 ```
 
-A policy can also withhold a field from a user outright, with `whitelisted_fields` / `blacklisted_fields` on the resource's policy. A withheld field is absent from every response and refused on write, so a client cannot set it by naming it in a payload. `Avo::Current.interface` is `:api` for every request this add-on serves, so a policy can withhold more from a token than from the panel. See [Field authorization](./authorization.html#hide-fields-from-a-user).
+A policy can also withhold a field from a user outright, with `whitelisted_fields` / `blacklisted_fields` on the resource's policy, or from the API alone with `api_whitelisted_fields` / `api_blacklisted_fields`. `Avo::Current.interface` is `:api` for every request this add-on serves, the [CLI](./cli.html)'s included. See [Hide a field from one interface](./authorization.html#hide-a-field-from-one-interface). <VersionReq package="avo-api" version="4.5.1" />
+
+A withheld field is absent from every response, and naming it is refused with a `400` that names only the field you sent, in `sort_by`, in a request body, or in a dynamic filter when `avo-dynamic_filters` is installed. Nothing is written:
+
+```json
+{ "error": "Unknown field", "parameter": "sort_by", "field": "salary" }
+```
+
+A name the resource never had is still ignored. Where the policy hides any field on a resource, `?q=` is refused, because the resource's search block could match on the hidden column:
+
+```json
+{ "error": "Search unavailable", "parameter": "q" }
+```
+
+To close a whole resource to the API, answer `false` from `api_access?` on its policy. Every endpoint of that resource answers `404`, whatever the token grants, the resource leaves the schema, the OpenAPI document and the token entitlements grid, and associations to it are left out of every record. See [Close a resource to one interface](./authorization.html#close-a-resource-to-one-interface).
+
+#### What can leak
+
+The policy governs the fields the API serializes. Your own code runs with the whole record. See [Securing sensitive data from agents](./authorization.html#securing-sensitive-data-from-agents).
+
+- **Computed fields, `format_using` and `options` procs** that read a hidden attribute.
+- **`to_param`** built from a hidden column, in every `id`.
+- **Custom controllers** that render the record themselves.
 
 :::info File URLs are permanent
 `file` and `files` fields serialize the standard attachment URL. These are not signed or expiring — anyone who obtains the URL can fetch the file. Keep that in mind before exposing attachments to clients you don't control.

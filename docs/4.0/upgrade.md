@@ -29,6 +29,51 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo-authorization` 4.5.1, `avo` 4.5.8, `avo-ai` 4.5.4, `avo-mcp_server` 4.5.4, `avo-api` 4.5.1 <span class="tl-date">Unreleased</span> {#avo-authorization-4-5-1 data-gems="avo-authorization avo avo-ai avo-mcp_server avo-api" data-releases="avo-authorization@4.5.1 avo@4.5.8 avo-ai@4.5.4 avo-mcp_server@4.5.4 avo-api@4.5.1"}
+
+<Option headingSize="3" name="Proc and model-method titles don't run for agents and the API where a field is hidden">
+
+#### Breaking Change
+
+A proc `title`, or a symbol `title` that calls a model method no field declares, no longer runs on the AI chat, the MCP server or the REST API when the policy hides any field on that resource there. That code can read any attribute, the hidden one included. The record is named by its `to_param` instead, as `"Post (#12)"` or the bare `to_param`, depending on the surface. The panel's titles don't change.
+
+This applies to apps that already declare `whitelisted_fields` or `blacklisted_fields`, not only to the new [per-interface lists](./authorization.html#hide-a-field-from-one-interface). A field hidden with `visible:` doesn't count.
+
+#### Action Required
+
+Check the resources whose policy hides a field and whose `title` is a proc or a model method. If the label agents and API clients see matters, point `title` at a field the interface may read:
+
+```ruby
+# app/avo/resources/user.rb
+self.title = -> { "#{record.name} (#{record.email})" } # [!code --]
+self.title = :name # [!code ++]
+```
+
+A symbol `title` naming a declared field still runs, and falls back to `to_param` only where that field is hidden.
+
+</Option>
+
+<Option headingSize="3" name="Search and named scopes don't run for agents and the API where a field is hidden">
+
+#### Breaking Change
+
+On a resource where the interface hides any field, the resource's `search` block no longer runs there, because it can match on the hidden column and reveal which records hold a value:
+
+| Surface                       | Before                         | Now                                                          |
+| ----------------------------- | ------------------------------ | ------------------------------------------------------------ |
+| AI chat                       | Ran the resource's search block | Uses its own search over the columns the chat may read      |
+| AI chat named model scopes    | Listed and applied             | Not listed, and refused when named                           |
+| MCP `search_records`          | Ran the resource's search block | Refuses that resource                                        |
+| REST API `?q=`                | Ran the resource's search block | `400` `{"error": "Search unavailable", "parameter": "q"}` |
+
+As with titles, `whitelisted_fields` and `blacklisted_fields` count, and `visible:` doesn't. The panel's search doesn't change.
+
+#### Action Required
+
+If an agent or an API client searches a resource whose policy hides a field, decide whether that field should stay hidden on that interface. If it can be shown there, allow it with an [interface list](./authorization.html#hide-a-field-from-one-interface), and search runs again. If it must stay hidden, have the client filter or list records instead of searching.
+
+</Option>
+
 ## `avo` 4.5.4 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-4 data-gems="avo" data-date="2026-12-07" data-version="4.5.4"}
 
 <Option headingSize="3" name="The Media Library follows your record policies">

@@ -494,6 +494,23 @@ end
 
 </Option>
 
+<Option name="Interface field lists" id="interface_field_lists" headingSize="3">
+
+The same two lists, prefixed with the interface they apply to: `ui_`, `api_`, `ai_`, `mcp_` or `agent_`. `agent_` applies on `:ai` and `:mcp`, and `api_` covers the CLI. See [Hide a field from one interface](./authorization.html#hide-a-field-from-one-interface).
+
+```ruby
+def agent_blacklisted_fields
+  [:home_address, :date_of_birth]
+end
+```
+
+- **Type:** `:all`, `:none`, or `Array` of field id `Symbol`s
+- **Default:** `:all` for an allowlist and `:none` for a denylist, when undeclared
+- **Combines:** the general lists and every list for the current interface apply. A field must be in every applicable allowlist and in no applicable denylist.
+- **Since:** <VersionReq package="avo-authorization" version="4.5.1" />
+
+</Option>
+
 <Option name="`Avo::Current.interface`" id="interface" headingSize="3">
 
 The surface the current request came through. Readable in field list methods and anywhere else `Avo::Current` is, including a field's `visible:` block.
@@ -505,8 +522,10 @@ The surface the current request came through. Readable in field list methods and
 | `:ai` | [`avo-ai`](./ai.html) |
 | `:mcp` | [`avo-mcp_server`](./mcp.html) |
 
+There is no `:cli` value. [avo-cli](./cli.html) calls the REST API, so its requests are `:api`.
+
 - **Type:** `Symbol`
-- **Default:** `:ui`
+- **Default:** `:ui`, including in jobs, mailers and rake tasks
 
 </Option>
 
@@ -518,6 +537,26 @@ A list that can't be resolved raises rather than falling back to no restriction.
 | --- | --- |
 | `InvalidDeclarationError` | A method returns something other than `:all`, `:none` or an `Array`. `nil` counts. |
 | `ResolutionFailedError` | A method raised while being read. |
+
+## Resource access
+
+<Option name="`*_access?`" id="access" headingSize="3">
+
+Closes the whole resource on one interface when it answers `false`: `ui_access?`, `api_access?`, `ai_access?`, `mcp_access?` or `agent_access?`. `agent_access?` applies on `:ai` and `:mcp`, beside that interface's own method. See [Close a resource to one interface](./authorization.html#close-a-resource-to-one-interface).
+
+```ruby
+def agent_access?
+  false
+end
+```
+
+- **Type:** `true` or `false`. Anything else raises `InvalidDeclarationError`, and a method that raises raises `ResolutionFailedError`.
+- **Default:** allowed, when undeclared
+- **Asked with:** the model class, never a record
+- **Effect of `false`:** every policy method refuses on that interface and the scope returns no records. The AI chat, the MCP server and the REST API answer as for a resource that doesn't exist.
+- **Since:** <VersionReq package="avo-authorization" version="4.5.1" />
+
+</Option>
 
 ## Client contract
 
@@ -644,5 +683,28 @@ end
 
 - **Arguments:** `user`, `record`, `field_id`, `declared_field_ids:` (empty when the resource hasn't detected its fields), `policy_class:`
 - **Returns:** `Boolean`
+
+</Option>
+
+<Option name="`interface_access?`" id="interface_access" headingSize="3">
+
+Optional. Returns whether the policy's [`*_access?`](#access) methods let the current interface reach the resource. A client that doesn't implement it ignores those methods.
+
+```ruby
+def interface_access?(user, model_class, policy_class: nil)
+  prefixes = {ui: %i[ui], api: %i[api], ai: %i[ai agent], mcp: %i[mcp agent]}.fetch(Avo::Current.interface, [])
+  resolved = policy_class ? policy_class.new(user, model_class) : policy(user, model_class)
+  return true if resolved.nil?
+
+  prefixes.all? do |prefix|
+    method = :"#{prefix}_access?"
+    !resolved.respond_to?(method) || resolved.public_send(method)
+  end
+end
+```
+
+- **Arguments:** `user`, `model_class`, `policy_class:`
+- **Returns:** `Boolean`
+- **Built-in clients:** `:pundit`, `:action_policy` and `:cancancan` implement it.
 
 </Option>
