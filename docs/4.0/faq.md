@@ -113,7 +113,7 @@ You might want to be able to send custom data to some of the blocks you use (`de
 
 ## Get access to the `ActionView` helper methods
 
-For convenience sake, we capture the `view_context` for you and set it to the `Avo::App.view_context` global object. You can use all the `ActionView` methods you'd regularly use in your helpers throughout your Avo configuration.
+For convenience sake, we capture the `view_context` for you and set it to the `Avo::Current.view_context` global object. You can use all the `ActionView` methods you'd regularly use in your helpers throughout your Avo configuration.
 
 On the `Resource` and `Field` classes, it's already delegated for you, so you can just use `view_context`.
 
