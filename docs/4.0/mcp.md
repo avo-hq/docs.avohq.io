@@ -363,7 +363,7 @@ The reverse isn't offered — an `Avo::McpServer::Tool` can't be handed to the c
 
 ## Pass through another MCP server's tools
 
-<VersionReq package="avo-mcp_server" version="4.5.6" />
+<VersionReq package="avo-mcp_server" version="4.5.7" />
 
 Your team may also use hosted MCP servers, say a CRM, a mailbox or an SEO API, each connected to their client on its own with its own sign-in. List them in `upstream_servers` and the Avo app serves their tools on its own connection. The client signs in once, to your app. The servers' credentials stay on your server, and every call goes through the same capability gate and connection log as the shipped tools.
 

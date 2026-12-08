@@ -182,7 +182,7 @@ config.mcp_server.app_capabilities = {
 
 <Option name="`upstream_servers`" headingSize="3">
 
-<VersionReq package="avo-mcp_server" version="4.5.6" />
+<VersionReq package="avo-mcp_server" version="4.5.7" />
 
 Other MCP servers whose tools are served on this one. Each entry is a Hash. The server's listed tools are served as `<name>_<tool>`, behind the entry's capability, and called with its headers. See [Pass through another MCP server's tools](./mcp.html#pass-through-another-mcp-server-s-tools).
 
