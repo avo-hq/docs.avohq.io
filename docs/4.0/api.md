@@ -468,13 +468,15 @@ A withheld field is absent from every response, and naming it is refused with a 
 { "error": "Unknown field", "parameter": "sort_by", "field": "salary" }
 ```
 
-A name the resource never had is still ignored. Where the policy hides any field on a resource, `?q=` is refused, because the resource's search block could match on the hidden column:
+A name the resource never had is still ignored. Where the policy hides any field on a resource, or the resource has an association to a resource closed to the API, `?q=` is refused, because the resource's search block could match on the hidden column:
 
 ```json
 { "error": "Search unavailable", "parameter": "q" }
 ```
 
 To close a whole resource to the API, answer `false` from `api_access?` on its policy. Every endpoint of that resource answers `404`, whatever the token grants, the resource leaves the schema, the OpenAPI document and the token entitlements grid, and associations to it are left out of every record. See [Close a resource to one interface](./authorization.html#close-a-resource-to-one-interface).
+
+An association to a closed resource is a hidden field. A `sort_by` naming it, its own `sortable` block included, answers the `Unknown field` `400`, and so does a body key that writes it: the field's param, `<association>_attributes` or `<singular>_ids`. A polymorphic `belongs_to` is judged by the `<as>_type` in the body and by the record's current type, so a record pointing at a closed resource can't be moved or cleared. A `422` names neither a hidden field nor a closed association, on the record or on its nested rows: those errors become `{"base": ["A field that is not visible to you is invalid."]}`. <VersionReq package="avo-api" version="4.5.1" />
 
 #### What can leak
 

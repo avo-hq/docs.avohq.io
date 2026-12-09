@@ -85,6 +85,8 @@ end
 
 With [authorization](./../authorization.html) enabled, a nested form writes a child only when the child's own pages would let the user write it.
 
+A nested field whose child resource is [closed to an interface](./../authorization.html#close-a-resource-to-one-interface) is ignored on that interface: the child is left as it was and none is added. The REST API refuses the `_attributes` key with a `400` instead. The panel is unaffected. <VersionReq package="avo-nested" version="4.5.1" />
+
 - **Existing records** are saved only when they are inside the child resource's [policy scope](./../authorization-api.html#Scope) and the child policy allows [`update?`](./../authorization-api.html#update). `update?` is asked twice: once with the record as loaded, and again with the submitted values. A row the user may not update is skipped, and the rest of the form still saves.
 - **Records marked for deletion** are destroyed only when they are inside the policy scope and the child policy allows [`destroy?`](./../authorization-api.html#destroy). If `destroy?` refuses, the save is refused.
 - **New records** need the child policy's [`create?`](./../authorization-api.html#create) and the parent policy's [`create_{{ $frontmatter.field_type === 'has_one' ? 'author' : 'authors' }}?`](./../authorization-api.html#create_association). If either refuses, the save is refused.

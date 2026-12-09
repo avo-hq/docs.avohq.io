@@ -56,11 +56,11 @@ For each match, keep it if it answers `true` or `false` about the whole resource
 
 </Option>
 
-<Option headingSize="3" name="Proc and model-method titles don't run for agents and the API where a field is hidden">
+<Option headingSize="3" name="Proc and model-method titles don't run for agents and the API where a field is hidden or an association is closed">
 
 #### Breaking Change
 
-A proc `title`, or a symbol `title` that calls a model method no field declares, no longer runs on the AI chat, the MCP server or the REST API when the policy hides any field on that resource there. That code can read any attribute, the hidden one included. The record is named from its `to_param` instead, in a different form on each surface. The panel's titles don't change.
+A proc `title`, or a symbol `title` that calls a model method no field declares, no longer runs on the AI chat, the MCP server or the REST API when the policy hides any field on that resource there, or closes a resource it has an association field to. A polymorphic association counts when one of its `types` is closed. That code can read any attribute, the hidden one included. The record is named from its `to_param` instead, in a different form on each surface. The panel's titles don't change.
 
 | Surface                            | Name                                                                                                                         |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -72,7 +72,7 @@ This applies to apps that already declare `whitelisted_fields` or `blacklisted_f
 
 #### Action Required
 
-Check the resources whose policy hides a field and whose `title` is a proc or a model method. If the label agents and API clients see matters, point `title` at a field the interface may read:
+Check the resources whose policy hides a field, or that have an association to a resource you closed with a [`*_access?` method](./authorization.html#close-a-resource-to-one-interface), and whose `title` is a proc or a model method. If the label agents and API clients see matters, point `title` at a field the interface may read:
 
 ```ruby
 # app/avo/resources/user.rb
@@ -84,11 +84,11 @@ A symbol `title` naming a declared field still runs. Where that field is hidden,
 
 </Option>
 
-<Option headingSize="3" name="Search and named scopes don't run for agents and the API where a field is hidden">
+<Option headingSize="3" name="Search and named scopes don't run for agents and the API where a field is hidden or an association is closed">
 
 #### Breaking Change
 
-On a resource where the interface hides any field, the resource's `search` block no longer runs there, because it can match on the hidden column and reveal which records hold a value:
+On a resource where the interface hides any field, or that has an association to a resource closed there, the resource's `search` block no longer runs there, because it can match on the hidden column and reveal which records hold a value:
 
 | Surface                       | Before                         | Now                                                          |
 | ----------------------------- | ------------------------------ | ------------------------------------------------------------ |
@@ -103,6 +103,8 @@ As with titles, `whitelisted_fields` and `blacklisted_fields` count, and `visibl
 
 If an agent or an API client searches a resource whose policy hides a field, decide whether that field should stay hidden on that interface. If it can be shown there, allow it with an [interface list](./authorization.html#hide-a-field-from-one-interface), and search runs again. If it must stay hidden, have the client filter or list records instead of searching.
 
+Closing one resource turns search off on every resource with an association to it. To search those again on that interface, reopen the closed resource there, or have the client filter or list records.
+
 </Option>
 
 <Option headingSize="3" name="The REST API refuses a sort, filter or write on a field it hides">
@@ -116,6 +118,8 @@ A `sort_by`, a dynamic filter or a request body key that names a field the polic
 ```
 
 `parameter` is `sort_by`, `filters`, or the body's param key (`comment`). A name the resource never had is still ignored. Fields hidden with `whitelisted_fields` and `blacklisted_fields` count, as well as the [`api_` lists](./authorization.html#hide-a-field-from-one-interface).
+
+An association to a resource closed with `api_access?` counts as a hidden field too, and so do the keys that write one without a field: `<association>_attributes` (nested forms, or a Hash `extra_params` entry) and `<singular>_ids`. A nested row that sets a field the child resource hides is refused the same way, naming the `<association>_attributes` key. A `422` never names a hidden field or a closed association: those errors, nested rows' included, become `{"base": ["A field that is not visible to you is invalid."]}`.
 
 #### Action Required
 
