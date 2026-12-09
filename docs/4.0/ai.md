@@ -242,6 +242,10 @@ signed in.
 "Today" and "Yesterday" are plain translations under
 `avo.ai.messages.today` / `.yesterday`.
 
+### Languages
+
+<VersionReq package="avo-ai" version="4.5.8" /> The chat reads in the nineteen languages Avo itself ships: the chat bar, the full-page chat, the composer, the cards that confirm a change, imports, bulk updates and feedback. The words are under `avo.ai` in the gem's `config/locales`, one file per language, and your own locale file wins over them. For any other language, add the `avo.ai` keys to your own locale files.
+
 ## How the assistant works
 
 Every message you send starts a fresh turn against the provider, built from three things: a system prompt, the conversation so far, and a set of tools. The model can't see your database — it only ever learns about your data by calling a tool and reading what comes back.
