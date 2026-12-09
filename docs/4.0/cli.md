@@ -272,7 +272,11 @@ Run in a terminal rather than piped, the same command prints the body indented a
 
 The CLI is a client of the [REST API](./api.html), so it has no interface of its own: the policy sees its requests as `:api`. To keep a field or a resource from the CLI while the panel keeps it, declare `api_blacklisted_fields` or `api_access?` on the resource's policy. That keeps it from every other API client too. See [Hide a field from one interface](./authorization.html#hide-a-field-from-one-interface) and [Close a resource to one interface](./authorization.html#close-a-resource-to-one-interface).
 
-- A hidden field is missing from `avo get`, `avo list` and `avo schema`. Naming it in `--sort` or `--data` exits `1` with an `HTTP 400` naming that field, and nothing is written.
+- A hidden field is missing from `avo get`, `avo list` and `avo schema`. Naming it in `--sort` or `--data` exits `1` with an `HTTP 400` that names the field and the parameter it came in, and nothing is written. `--sort` is sent as `sort_by` and `--data` as the body's param key:
+
+  ```
+  HTTP 400 from <url>. Unknown field (field: salary, parameter: sort_by)
+  ```
 - A closed resource answers `Not found` and is missing from `avo schema`.
 
 ### What can leak

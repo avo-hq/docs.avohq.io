@@ -29,13 +29,44 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
-## `avo-authorization` 4.5.1, `avo` 4.5.8, `avo-ai` 4.5.4, `avo-mcp_server` 4.5.4, `avo-api` 4.5.1 <span class="tl-date">Unreleased</span> {#avo-authorization-4-5-1 data-gems="avo-authorization avo avo-ai avo-mcp_server avo-api" data-releases="avo-authorization@4.5.1 avo@4.5.8 avo-ai@4.5.4 avo-mcp_server@4.5.4 avo-api@4.5.1"}
+## `avo-authorization` 4.5.1, `avo` 4.5.10, `avo-ai` 4.5.8, `avo-mcp_server` 4.5.10, `avo-api` 4.5.1 <span class="tl-date">Unreleased</span> {#avo-authorization-4-5-1 data-gems="avo-authorization avo avo-ai avo-mcp_server avo-api" data-releases="avo-authorization@4.5.1 avo@4.5.10 avo-ai@4.5.8 avo-mcp_server@4.5.10 avo-api@4.5.1"}
+
+<Option headingSize="3" name="A policy method named ui_access?, api_access?, ai_access?, mcp_access? or agent_access? now closes a resource">
+
+#### Breaking Change
+
+`avo-authorization` now asks these five method names on every policy to decide whether a whole resource is reachable on one interface. See [Close a resource to one interface](./authorization.html#close-a-resource-to-one-interface). A policy that already has a method by one of these names, for another reason, now gates that resource:
+
+- **Public, private and inherited methods all count.** A `ui_access?` on `ApplicationPolicy` applies to every policy that inherits it.
+- **`false` closes the resource on that interface.** The panel is `:ui`, so a `ui_access?` that answers `false` closes the resource's own pages and its sidebar entry. Jobs, mailers and rake tasks run as `:ui` too.
+- **Any answer other than `true` or `false` raises** `InvalidDeclarationError`, `nil` included. A method that raises, or that takes arguments, raises `ResolutionFailedError`. See [Field list errors](./authorization-api.html#field-list-errors).
+- **The method is asked about the resource, not a record.** The policy is built with the model class, so a method that reads `record` gets the class.
+
+This applies to the Pundit, Action Policy and CanCanCan clients. A policy with none of these method names is not affected.
+
+#### Steps to Update
+
+Search your policies for the five names:
+
+```bash
+grep -rnE "def (self\.)?(ui|api|ai|mcp|agent)_access\?" app/policies
+```
+
+For each match, keep it if it answers `true` or `false` about the whole resource on that interface. Otherwise rename it.
+
+</Option>
 
 <Option headingSize="3" name="Proc and model-method titles don't run for agents and the API where a field is hidden">
 
 #### Breaking Change
 
-A proc `title`, or a symbol `title` that calls a model method no field declares, no longer runs on the AI chat, the MCP server or the REST API when the policy hides any field on that resource there. That code can read any attribute, the hidden one included. The record is named by its `to_param` instead, as `"Post (#12)"` or the bare `to_param`, depending on the surface. The panel's titles don't change.
+A proc `title`, or a symbol `title` that calls a model method no field declares, no longer runs on the AI chat, the MCP server or the REST API when the policy hides any field on that resource there. That code can read any attribute, the hidden one included. The record is named from its `to_param` instead, in a different form on each surface. The panel's titles don't change.
+
+| Surface                            | Name                                                                                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| REST API (a `belongs_to`'s `label`) | The bare `to_param`: `"12"`                                                                                                  |
+| MCP server                         | `"Post #12"`. MCP never ran a proc `title`; it now also skips the `name`, `title` and `label` methods it tried before.        |
+| AI chat                            | A readable `name`, `title`, `label`, `full_name`, `display_name` or `email` field, else the model name, then the `to_param`: `"Post (#12)"` |
 
 This applies to apps that already declare `whitelisted_fields` or `blacklisted_fields`, not only to the new [per-interface lists](./authorization.html#hide-a-field-from-one-interface). A field hidden with `visible:` doesn't count.
 
@@ -49,7 +80,7 @@ self.title = -> { "#{record.name} (#{record.email})" } # [!code --]
 self.title = :name # [!code ++]
 ```
 
-A symbol `title` naming a declared field still runs, and falls back to `to_param` only where that field is hidden.
+A symbol `title` naming a declared field still runs. Where that field is hidden, the panel and the API fall back to the bare `to_param`, MCP tries the other readable label fields before `"Post #12"`, and the chat names the record as in the table.
 
 </Option>
 

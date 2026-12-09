@@ -467,7 +467,7 @@ On an interface whose method answers `false`, every policy method refuses for th
 - The [AI chat](./ai.html) doesn't list it, and its tools answer as they do for a name that doesn't exist.
 - The [MCP server](./mcp.html) answers `Unknown resource`.
 - The [REST API](./api.html) answers `404` on every endpoint, and the resource leaves the schema and the OpenAPI document.
-- On those three, an association to it is left out of every record, with no id, title or count, and a write that sets it is refused.
+- On those three, an association to it is left out of every record, with no id, title or count, it can't be filtered, sorted or grouped by, and a write that sets it is refused. A polymorphic association is left out on the records that point at the closed resource, and a write naming that type is refused.
 
 `ui_access?` closes the resource's own pages and its sidebar entry. Association fields on other resources that point at it still render in the panel.
 
@@ -497,7 +497,7 @@ end
 
 - **About the resource, never a record.** It's asked with the model class, so read `user` and leave `record` alone.
 - **`true` or `false`, nothing else.** Any other answer raises `InvalidDeclarationError`, `nil` included, so `user&.admin?` raises when there is no user. A method that raises raises `ResolutionFailedError`. See [Field list errors](./authorization-api.html#field-list-errors).
-- **A missing method allows.** A policy that declares none of them changes nothing on upgrade.
+- **A missing method allows.** A policy with none of these five method names changes nothing on upgrade. One that already has a method by one of these names, public, private or inherited, is asked on upgrade: see the [upgrade notes](./upgrade.html#avo-authorization-4-5-1).
 
 ### Resources with no policy class
 
@@ -552,7 +552,7 @@ The lists cover the fields Avo reads. Code you write runs with the whole record,
 
 Avo doesn't strip a hidden value that your code copied into another field, a title or a message.
 
-On an interface that hides a field, Avo already stops two of these: a proc `title`, or a symbol `title` that calls a model method, isn't run there, and the record is named by its `to_param`. The resource's `search` block doesn't run there either. See the [upgrade notes](./upgrade.html#avo-authorization-4-5-1).
+On an interface that hides a field, Avo already stops two of these: a proc `title`, or a symbol `title` that calls a model method, isn't run there, and the record is named from its `to_param`: `12` in the REST API, `Post #12` over MCP, `Post (#12)` in the chat. The resource's `search` block doesn't run there either. See the [upgrade notes](./upgrade.html#avo-authorization-4-5-1).
 
 A tool of your own can read a record's values as the current interface may read them:
 
@@ -562,7 +562,7 @@ Avo::Authorization::FieldFiltering.readable_attributes(customer, user: Avo::Curr
 # => {id: 12, name: "Ada Lovelace", email: "ada@example.com"}
 ```
 
-It returns each readable field's value, formatted, keyed by field id.
+It returns each readable field's value, formatted, keyed by field id. For a resource closed on the current interface, it returns `{}`.
 
 ### Delete the conversations that already hold a value
 
