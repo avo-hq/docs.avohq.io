@@ -286,6 +286,27 @@ The new heading keys take `%{month}`, `%{day}` and `%{year}` in place of `strfti
 
 </Option>
 
+<Option headingSize="3" name="The preview link's arrow moved into `avo.calendar.view_record`">
+
+#### Breaking Change
+
+The arrow on the preview popover's "View record" link used to be appended after the label; it is now part of the `avo.calendar.view_record` translation, so right-to-left languages can point it their way. See [Translate the calendar](./calendar-view.html#translate-the-calendar).
+
+#### Action Required
+
+None, unless your app overrides `avo.calendar.view_record`. Add the arrow to your own string to keep it:
+
+```yaml
+# config/locales/en.yml
+en:
+  avo:
+    calendar:
+      view_record: "Open record"   # [!code --]
+      view_record: "Open record →" # [!code ++]
+```
+
+</Option>
+
 ## `avo-ai` 4.4.1 <span class="tl-date">Nov 17, 2026</span> {#avo-ai-4-4-1 data-gems="avo-ai" data-date="2026-11-17" data-version="4.4.1"}
 
 <Option headingSize="3" name="The chat bar yields to mobile navigation">
