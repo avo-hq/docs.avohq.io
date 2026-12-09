@@ -147,7 +147,7 @@ Because the check runs against `@field.value` and not the block's rendered outpu
 
 <Option name="`compact`">
 
-This renders the field in a more compact way by removing the **Extra** area and decresing the width of the **Label** and **Content** areas.
+This renders the field in a more compact way by removing the **Extra** area and decreasing the width of the **Label** and **Content** areas.
 
 This is enabled on the fields displayed in actions.
 
@@ -272,7 +272,7 @@ The you might want to pass some styles to the wrapper to change it's looks.
 
 <Option name="`view`">
 
-The view where the field is diplayed so it knows if it's a <Show /> or <Edit /> view. It's usually passed in with the `field_wrapper_args`.
+The view where the field is displayed so it knows if it's a <Show /> or <Edit /> view. It's usually passed in with the `field_wrapper_args`.
 
 ```erb
 <%= field_wrapper **field_wrapper_args do %>

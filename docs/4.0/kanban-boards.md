@@ -106,9 +106,9 @@ class Avo::Resources::Project < Avo::BaseResource
     query: -> {
       if defined?(search_type) && search_type == :kanban
         # tailor the scope for the board picker
-        query.where(active: true).ransack(name_cont: q).result
+        query.where(active: true).ransack(name_i_cont: q).result
       else
-        query.ransack(name_cont: q).result
+        query.ransack(name_i_cont: q).result
       end
     }
   }

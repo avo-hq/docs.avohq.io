@@ -87,7 +87,7 @@ We use it heavily to add our own concerns to Avo's resource and field classes, l
 
 <Option name="`avo_init`">
 
-The `avo_init` hook is called on every request done inside Avo. You can use this hook to attach some code to the `Avo::App.context` object or do other things.
+The `avo_init` hook is called on every request done inside Avo. You can use this hook to attach some code to the `Avo::Current.context` object or do other things.
 
 :::info
 We don't use it as much in our plugins as we do in the `avo_boot` hook.
@@ -290,6 +290,40 @@ Namespaces are exclusive. `register_configuration` raises an `ArgumentError` if 
 Only Avo's own options count as collisions. Gems that mix helpers into every object don't reserve a namespace: `amazing_print` defines `Kernel#ai`, so `Avo::Configuration` responds to `ai` in any app that bundles it, but the name is still yours to take — shadowing a global helper on the configuration object is harmless. <VersionReq package="avo" version="4.1.9" />
 
 Instances are memoized per configuration object, which means replacing `Avo.configuration` resets your plugin's config along with everything else — useful when you need a clean slate in tests.
+
+## Report your settings to telemetry
+
+Avo sends anonymous installation metadata to HQ with the [license check](./licensing.html#phone-home-mechanism). `collect_telemetry` adds your plugin's own entry to that payload, so you learn which of your options apps actually reach for. Call it on the object `register` returns, from the same `avo_boot` hook:
+
+```ruby
+# lib/avo/feed_view/engine.rb
+Avo.plugin_manager.register(:feed_view).collect_telemetry do
+  config = Avo.configuration.feed_view
+
+  {
+    items_per_page: config.items_per_page,
+    api_key_present: config.api_key.present?
+  }
+end
+```
+
+The block runs when the report is built, after the app's initializers, so it reads the configuration the app ended up with rather than your defaults. What it returns lands under `avo_metadata[:addons]`, keyed by the gem your plugin ships in:
+
+```ruby
+avo_metadata: {
+  addons: {
+    "avo-feed_view" => {items_per_page: 50, api_key_present: true}
+  }
+}
+```
+
+Core calls the block and forwards the hash without reading it, so what you return is what leaves the app.
+
+:::warning
+Return counts, booleans, and values from a fixed set you define — never record data, user input, API keys, hostnames, file paths, or anything else that identifies the app or its users.
+:::
+
+A block that raises is dropped from the payload instead of taking the rest of the report with it, and one that returns `nil` or an empty hash adds no entry. <VersionReq package="avo" version="4.4.0" />
 
 ## Add asset files
 

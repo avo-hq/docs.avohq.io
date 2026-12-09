@@ -1,5 +1,37 @@
 ---
 outline: [2, 3]
+prompt: |
+  Upgrade this Avo 3 app to Avo 4 using https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html as the source of truth. You may run shell commands (grep, bundle, the test suite, git) without asking each time — but ask before anything destructive or ambiguous.
+
+  Setup
+  - Confirm all incremental Avo 3 upgrades are applied up to the current version (https://docs.avohq.io/3.0/upgrade.html). If not, stop and tell me.
+  - Create a new branch. Run the test suite to capture a baseline; if it's already red, stop and tell me.
+  - Commit after each chapter, with the chapter name in the message.
+
+  Inventory before editing
+  - For each chapter, grep the codebase for the APIs it touches BEFORE changing anything (e.g. main_panel, no_confirmation, cluster/row, profile_photo, cover_photo, branding, with_tools, result_path, params[:via_association], `size:` in pagination, PanelComponent, the renamed view-type components, etc.).
+  - Many chapters won't apply. Mark each APPLIES / NOT USED / NEEDS REVIEW. Never apply a change for an API the app doesn't use.
+
+  Gems first
+  - Avo 4 requires Ruby >= 3.2. Check the app's Ruby version and bump it if needed before updating the gems.
+  - Update the Gemfile to >= 4.0.0 for `avo` and every `avo-*` gem in use (check for avo-nested, avo-rhino_field, avo-dynamic_filters, etc.), move private gems under the packager.dev source block, run bundle, and boot the app before touching app code.
+  - Nested forms now need the separate avo-nested gem — add it if has_many/has_one/habtm use `nested`.
+
+  Apply, per chapter
+  - Make the change, boot the app, re-run tests. Prefer Rails route helpers over hardcoded paths.
+  - When a chapter links a sub-page (appearance, global search, badge, etc.), fetch and follow it rather than guessing the new API.
+
+  ⚠️ Silent behavior changes — these pass tests but change runtime behavior, flag each explicitly:
+  - `explicit_authorization` now defaults to true → actions/fields/records with a missing policy method are now DENIED. Audit policies.
+  - Action `no_confirmation` → `confirmation`, default flipped (modal now shows by default).
+  - `params[:via_association]` is gone → any `== 'has_many'` branch silently falls through to else. Migrate to `search_type`.
+  - Dynamic filters `always_expanded` now defaults to true.
+
+  Output
+  - Produce avo-3-to-4-upgrade.md: one checklist item per chapter with status (applied / skipped / needs-review) and what changed.
+  - End with "Manual verification needed" — things tests can't catch: missing/exploded icons (Heroicons→Tabler), avatar/cover rendering, custom CSS referencing old --avo-* variables or Algolia .aa-* selectors, appearance/branding visuals.
+
+  Don't invent APIs — if the guide doesn't cover a case, stop and ask.
 ---
 
 # Upgrade guide
@@ -18,39 +50,7 @@ You can follow it yourself or let your LLM do the heavy lifting:
 
 ## Upgrading using a coding agent
 
-```
-Upgrade this Avo 3 app to Avo 4 using https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html as the source of truth. You may run shell commands (grep, bundle, the test suite, git) without asking each time — but ask before anything destructive or ambiguous.
-
-Setup
-- Confirm all incremental Avo 3 upgrades are applied up to the current version (https://docs.avohq.io/3.0/upgrade.html). If not, stop and tell me.
-- Create a new branch. Run the test suite to capture a baseline; if it's already red, stop and tell me.
-- Commit after each chapter, with the chapter name in the message.
-
-Inventory before editing
-- For each chapter, grep the codebase for the APIs it touches BEFORE changing anything (e.g. main_panel, no_confirmation, cluster/row, profile_photo, cover_photo, branding, with_tools, result_path, params[:via_association], `size:` in pagination, PanelComponent, the renamed view-type components, etc.).
-- Many chapters won't apply. Mark each APPLIES / NOT USED / NEEDS REVIEW. Never apply a change for an API the app doesn't use.
-
-Gems first
-- Avo 4 requires Ruby >= 3.2. Check the app's Ruby version and bump it if needed before updating the gems.
-- Update the Gemfile to >= 4.0.0 for `avo` and every `avo-*` gem in use (check for avo-nested, avo-rhino_field, avo-dynamic_filters, etc.), move private gems under the packager.dev source block, run bundle, and boot the app before touching app code.
-- Nested forms now need the separate avo-nested gem — add it if has_many/has_one/habtm use `nested`.
-
-Apply, per chapter
-- Make the change, boot the app, re-run tests. Prefer Rails route helpers over hardcoded paths.
-- When a chapter links a sub-page (appearance, global search, badge, etc.), fetch and follow it rather than guessing the new API.
-
-⚠️ Silent behavior changes — these pass tests but change runtime behavior, flag each explicitly:
-- `explicit_authorization` now defaults to true → actions/fields/records with a missing policy method are now DENIED. Audit policies.
-- Action `no_confirmation` → `confirmation`, default flipped (modal now shows by default).
-- `params[:via_association]` is gone → any `== 'has_many'` branch silently falls through to else. Migrate to `search_type`.
-- Dynamic filters `always_expanded` now defaults to true.
-
-Output
-- Produce avo-3-to-4-upgrade.md: one checklist item per chapter with status (applied / skipped / needs-review) and what changed.
-- End with "Manual verification needed" — things tests can't catch: missing/exploded icons (Heroicons→Tabler), avatar/cover rendering, custom CSS referencing old --avo-* variables or Algolia .aa-* selectors, appearance/branding visuals.
-
-Don't invent APIs — if the guide doesn't cover a case, stop and ask.
-```
+Copy the prompt under the title and give it to your coding agent. It works through the chapters below in order and reports what it changed.
 
 Depending on how you use Avo you might not need to do all the steps.
 
@@ -157,12 +157,12 @@ In addition you can use the `avatar` field to display the avatar in the <Index /
 
 Avo 4 verifies your license through an outbound request to `clerk-1.avohq.io` (falling back to `clerk-2.avohq.io`), and this request runs in the `test` environment too. Avo 3 validated licenses differently and didn't make this request, so a suite that passed on Avo 3 can start failing right after the upgrade if it blocks outbound connections.
 
-If you disable network connections in tests (for example with WebMock or VCR `disable_net_connect!`), you'll see failures like `WebMock::NetConnectNotAllowedError: ... POST https://clerk-1.avohq.io/api/v4/licenses/check`. Add Avo's license check hosts to your allow list:
+If you disable network connections in tests (for example with WebMock or VCR `disable_net_connect!`), you'll see failures like `WebMock::NetConnectNotAllowedError: ... POST https://clerk-1.avohq.io/api/v4/licenses/check`. Add Avo's license check hosts, and `reports.avohq.io` where Avo sends failed-check reports, to your allow list:
 
 ```ruby
 WebMock.disable_net_connect!(
   allow_localhost: true,
-  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io"] # [!code ++]
+  allow: ["clerk-1.avohq.io", "clerk-2.avohq.io", "reports.avohq.io"] # [!code ++]
 )
 ```
 
@@ -263,7 +263,7 @@ The `help` option in the search configuration is now obsolete and has been remov
 ```ruby
 class Avo::Resources::User < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q, email_cont: q, m: "or").result(distinct: false) },
+    query: -> { query.ransack(name_i_cont: q, email_i_cont: q, m: "or").result(distinct: false) },
     help: -> { "Search by name or email address" } # [!code --]
   }
 end
@@ -276,7 +276,7 @@ The `result_path` option has been moved to the `item` configuration and renamed 
 ```ruby
 class Avo::Resources::User < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q, email_cont: q, m: "or").result(distinct: false) },
+    query: -> { query.ransack(name_i_cont: q, email_i_cont: q, m: "or").result(distinct: false) },
     item: -> do
       {
         title: record.name,
@@ -320,12 +320,12 @@ self.search = {
       query.ransack(id_eq: q, m: "or").result(distinct: false)
     elsif params[:via_association] == 'has_many'               # [!code --]
     elsif defined?(search_type) && search_type == :association # [!code ++]
-      query.ransack(name_cont: q).result.order(name: :asc)
+      query.ransack(name_i_cont: q).result.order(name: :asc)
     elsif params[:for_kanban_board] == '1'                     # [!code --]
     elsif defined?(search_type) && search_type == :kanban      # [!code ++]
-      query.where(active: true).ransack(name_cont: q).result
+      query.where(active: true).ransack(name_i_cont: q).result
     else # :resource
-      query.ransack(id_eq: q, details_cont: q, m: "or").result(distinct: false)
+      query.ransack(id_eq: q, details_i_cont: q, m: "or").result(distinct: false)
     end
   }
 }
@@ -375,7 +375,7 @@ self.confirmation = -> { arguments.key?(:confirmation) ? arguments[:confirmation
 
 The `main_panel` DSL has been removed in Avo 4. Previously, `main_panel` was responsible for holding the header component (title, description, controls, etc.) along with your fields.
 
-Te migration depends on your current setup:
+The migration depends on your current setup:
 
 #### `main_panel` is the first panel and has no sidebar
 
@@ -406,7 +406,7 @@ class Avo::Resources::User < Avo::BaseResource
     panel do # [!code ++]
       card do # [!code ++]
         field :id, as: :id
-        field :id, as: :id
+        field :name, as: :text
       end # [!code ++]
 
       sidebar do
@@ -414,6 +414,7 @@ class Avo::Resources::User < Avo::BaseResource
       end
     end
   end
+end
 ```
 
 #### Content above `main_panel`
@@ -775,7 +776,7 @@ Check the <a href="./resources-api.html#self.pagination">slots documentation</a>
 ## Breadcrumbs
 
 The Breadcrumbs API has been improved.
-This is mostly an internal change but you might have a few `add_breadcrumb` calls in your code. Sarch for those and update them to the new API using positional arguments.
+This is mostly an internal change but you might have a few `add_breadcrumb` calls in your code. Search for those and update them to the new API using positional arguments.
 
 `add_breadcrumb` now takes keyword arguments instead of positional arguments.
 
@@ -810,7 +811,7 @@ self.avatar = {
 }
 ```
 
-The new avatar field will be used throughtout the app to display the record in a visual way.
+The new avatar field will be used throughout the app to display the record in a visual way.
 
 ## Renamed `cover_photo` to `cover`
 
@@ -1001,6 +1002,21 @@ This option allows you to add a help text to the label of a field on <Show /> an
 
 <RelatedList>
 <RelatedItem href="./field-options-api.html#label_help">Label help option</RelatedItem>
+</RelatedList>
+
+## Field `help` renders as text unless it is a safe string
+
+<VersionReq package="avo" version="4.5.1" />
+
+In Avo 3 a field's `help` accepted HTML, which Avo sanitized. In Avo 4 `help` and `label_help` render as text, and HTML renders only when the value is a safe string. Add `.html_safe` to help text that holds markup you wrote yourself, and never to a string that interpolates record data.
+
+```ruby
+field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.' # [!code --]
+field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'.html_safe # [!code ++]
+```
+
+<RelatedList>
+<RelatedItem href="./field-options.html#html-in-help-text">HTML in help text</RelatedItem>
 </RelatedList>
 
 ## Cards `description` option renamed to `discreet_description`

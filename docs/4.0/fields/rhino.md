@@ -21,7 +21,7 @@ end
 
 By default, the field is hidden on the index view. On the show view, long content is collapsed into a preview that users can expand.
 
-<Image src="/assets/img/4_0/fields/rhino/form.webp" dark-src="/assets/img/4_0/fields/rhino/form-dark.webp" width="1520" height="604" alt="An Avo edit-form card with a Rhino WYSIWYG editor showing the formatting toolbar above a text area with sample content." prompt="an exemple" />
+<Image src="/assets/img/4_0/fields/rhino/form.webp" dark-src="/assets/img/4_0/fields/rhino/form-dark.webp" width="1520" height="604" alt="An Avo edit-form card with a Rhino WYSIWYG editor showing the formatting toolbar above a text area with sample content." prompt="an example" />
 
 ## Install the editor
 

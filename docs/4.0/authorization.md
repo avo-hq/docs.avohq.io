@@ -207,6 +207,8 @@ Most of these methods only control buttons. Access to the comment's own pages is
 - **The association's show route.** <VersionReq package="avo" version="4.3.4" /> `/resources/posts/:id/comments/:comment_id` renders one comment's show page. A `has_one` panel loads its frame from it, and for a `has_many` it is reachable by URL. It asks `view_comments?`, then `CommentPolicy#show?` for the comment, and looks a `has_many` row up inside `CommentPolicy::Scope`, so a comment the scope doesn't hold is not found. Before that, anyone who could see the post could open any of its comments ([GHSA-x65r-p6hf-94hv](https://github.com/avo-hq/avo/security/advisories/GHSA-x65r-p6hf-94hv)).
 - **The requests that list the association.** <VersionReq package="avo" version="4.3.8" /> The panel's rows, its search, a [`summarizable`](./field-options-api.html#summarizable) column's chart, and [scope](./scopes.html) counts all ask `view_comments?`. Each has to name the resource the association field lists with, its [`use_resource`](./associations/has_many.html#use_resource) when the field sets one, and answers `404` otherwise ([GHSA-5qcq-2vq9-62hj](https://github.com/avo-hq/avo/security/advisories/GHSA-5qcq-2vq9-62hj)).
 
+`create_comments?` guards a request too. <VersionReq package="avo" version="4.5.3" /> The form behind the panel's `Create new` button names the post in its `via_*` params, and Avo attaches the new comment to that post only when the post's resource has a comments panel over that association and the user passes `view_comments?` and `create_comments?`. Any other request is saved from the comment's own fields, so a [`disabled`](./field-options-api.html#disabled) `post` field, or one the resource doesn't declare, stays empty. `CommentPolicy#create?` is then asked again with the post set, so it can read `record.post` ([GHSA-588g-rm6g-9xrw](https://github.com/avo-hq/avo/security/advisories/GHSA-588g-rm6g-9xrw)).
+
 ### Reuse another policy for an association
 
 Often the answer for `edit_comments?` is the same as `CommentPolicy#edit?`. Include `Avo::Authorization::Concerns::PolicyHelpers` in `ApplicationPolicy` and inherit the association's rules from its own policy with [`inherit_association_from_policy`](./authorization-api.html#inherit_association_from_policy):
@@ -284,6 +286,8 @@ end
 
 The same methods authorize file fields in [actions](./actions.html) that run on the resource. An action on `Avo::Resources::Post` with `field :cover_photo, as: :file` checks `PostPolicy#upload_cover_photo?`.
 
+The [Media Library](./media-library.html#which-files-a-user-sees) asks the record's policy too. It lists and opens a file only when the file is attached to a record inside the user's policy scope that allows `show?` and `download_{FIELD_ID}?`, and it asks `update?` to rename the file and `delete_{FIELD_ID}?` to delete it. <VersionReq package="avo" version="4.5.4" />
+
 ## Limit which records a user sees
 
 Add a [`Scope`](./authorization-api.html#Scope) to the policy to filter the records on the <Index />, <Show />, and <Edit /> views:
@@ -320,7 +324,7 @@ class PostPolicy < ApplicationPolicy
 end
 ```
 
-A non-admin never sees `budget` on the index table, the show page, the edit form, in global search, in a `record_link`, through the [REST API](./rest-api.html), in the [AI chat](./ai.html), or over [MCP](./mcp.html). They can't set it with a hand-built form submission either, because it's gone from the permitted params too.
+A non-admin never sees `budget` on the index table, the show page, the edit form, in global search, in a `record_link`, through the [API](./api.html), in the [AI chat](./ai.html), or over [MCP](./mcp.html). They can't set it with a hand-built form submission either, because it's gone from the permitted params too.
 
 ### Allow or deny fields
 
@@ -364,7 +368,7 @@ Denied means invisible and unsettable, from one list. A withheld field is:
 - Not rendered on the <Index />, <Show /> and <Edit /> views, including inside a `panel`, `tabs` or `sidebar` block, and not offered as a dynamic filter.
 - Not in the permitted params, so a form post naming it doesn't set it. Nested forms inherit this.
 - Not used as a record's title. Global search results, breadcrumbs, `record_link` fields and association pickers name the record by its id when its title attribute is withheld.
-- Not in the [REST API](./rest-api.html)'s responses, and not settable through it.
+- Not in the [API](./api.html)'s responses, and not settable through it.
 - Not returned, named or written by the [AI assistant](./ai.html)'s tools or over the [MCP server](./mcp.html). Columns with no declared field are never exposed to those surfaces either.
 - Not in the changeset an [audit trail](./audit-logging.html) row previews. The stored row is unchanged.
 - Not writable by dragging a card on a [kanban board](./kanban-boards.html) grouped by it.

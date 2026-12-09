@@ -3300,6 +3300,124 @@ export const SPECS = [
     alt: "An Avo resource index on desktop with the sidebar permanently open and no toggle button in the navbar, because sidebar_toggle_visible is set to false.",
     source: { file: "docs/4.0/customization.md", prompt: "Full Avo resource index page with config.sidebar_toggle_visible = false: the sidebar is open on the left and the navbar at the top has NO collapse/expand toggle button next to the logo. Capture the entire page (sidebar + navbar + content) at a desktop width." },
   },
+
+  // audit-logging — Stockroom demo (not main.avodemo.com). Product 151 (Google Pixel 9) through a temp resource,
+  // app/avo/resources/product_timeline.rb (+ Avo::ProductTimelinesController), that holds exactly the doc's code:
+  // id, name and price in a card, the Timeline tool in the sidebar, the ChangePrice action. It sorts after Product,
+  // so Avo still resolves Product records to Avo::Resources::Product, and logs nothing (activity off), so captures
+  // add no rows. The History card reads the model's avo_activities: the same six 30-day rows as the close-up.
+  // product.rb sets `actions: {show: false}`; activity #1237 (API show visit) was deleted so six rows fit.
+  // 820 wide: the sidebar stays beside the card from 768 (md), and below 820 the Name value wraps to two lines.
+  // About 0.85x in the column, so the entries stay legible.
+  {
+    id: "audit-logging-sidebar-activities",
+    path: "/avo/resources/product_timelines/151",
+    viewport: { width: 820, height: 900 },
+    settle: 700,
+    // The sticky breadcrumbs' fade reaches into the top pad and tints the dark mat, so it goes.
+    prepare: compose(closeSidebar, matBg, hideKbd, injectCSS(".breadcrumbs::after { display: none !important; }")),
+    clipFrom: ".header.header--size-md",
+    selector: ".panel.panel--has-sidebar",
+    pad: { x: 10, y: 10 },
+    out: "docs/public/assets/img/4_0/audit-logging/sidebar-activities.png",
+    display: "full",
+    alt: "A product's Show page with its ID, Name and Price in a card on the left and the History card in the sidebar, listing six recent activities such as a Restock through an MCP connection, a Change Price action and an update by a background job.",
+    source: { file: "docs/4.0/audit-logging.md", prompt: "A product's Show page with the History card (Avo::ResourceTools::Timeline) in the sidebar, listing the record's recent activities next to its fields" },
+  },
+
+  // audit-logging — close-up of the same History card (Avo::ResourceTools::Timeline) on product 151, whole with
+  // all four borders, as a focused widget at real size (display half). The card's own border stays: it is the
+  // subject. No hover: the full-date tooltip is a native `title`, which headless capture cannot show.
+  {
+    id: "audit-logging-hover-activities",
+    path: "/avo/resources/products/151",
+    viewport: { width: 960, height: 900 },
+    settle: 700,
+    prepare: compose(closeSidebar, matBg, hideKbd),
+    selector: ".panel__sidebar .card",
+    pad: { x: 10, y: 10 },
+    out: "docs/public/assets/img/4_0/audit-logging/hover-activities.png",
+    display: "half",
+    alt: "The History card of a product, listing six recent activities such as a Restock through an MCP connection, a Change Price action and an update through an API token, each with a compact relative time like 2w on the right.",
+    source: { file: "docs/4.0/audit-logging.md", prompt: "The History card in a product's sidebar, close up, with the compact relative time on each entry" },
+  },
+
+  // audit-logging — activity #1419: Priya Raman's panel update on product 143 (Dell XPS 13, price and
+  // quantity), whose after_update_commit recalculated South Warehouse (A), so Impacted records is filled.
+  // No later product version, so the Changeset has no Now column. Whole page, header through Payload.
+  {
+    id: "audit-logging-activity-details",
+    path: "/avo/resources/avo_activities/1419",
+    viewport: { width: 960, height: 1400 },
+    settle: 700,
+    // The payload opens folded to three lines; "More content" shows it whole. The sticky breadcrumbs' fade
+    // reaches into the top pad and tints the dark mat, so it goes.
+    prepare: compose(
+      closeSidebar, matBg, hideKbd, injectCSS(".breadcrumbs::after { display: none !important; }"),
+      click("[data-field-id='payload'] a[data-action*='toggleContent']"), wait(500),
+    ),
+    selector: ".main-content__container > div[data-record-id]",
+    pad: { x: 10, y: 10 },
+    out: "docs/public/assets/img/4_0/audit-logging/activity-details.png",
+    display: "full",
+    alt: "An update activity's page with the action and the product it changed, tags for when, who and where, the Changeset with Before and After values and the Undo change button, the Impacted records and the Payload.",
+    source: { file: "docs/4.0/audit-logging.md", prompt: "An update activity's page: the action and the record it changed, the tags for when, who and where, the Changeset with Before and After and the Undo change button, the Impacted records, and the Payload" },
+  },
+
+  // audit-logging - the Audit log has_many (avo_authored) on Maya Lindqvist's (user 118) Show page, whose first
+  // page mixes an Undo change, Detach, Attach, Update, Show page and Change Price. The frame's src ignores the page
+  // URL's ?per_page=, so it keeps the default 8 rows the doc code gives. 1000 wide: the narrowest the table fits.
+  {
+    id: "audit-logging-authored",
+    path: "/avo/resources/users/118",
+    viewport: { width: 1000, height: 1600 },
+    settle: 700,
+    prepare: compose(closeSidebar, matBg, hideKbd),
+    selector: "#has_many_field_show_avo_authored .panel",
+    pad: { x: 10, y: 10 },
+    out: "docs/public/assets/img/4_0/audit-logging/authored.png",
+    display: "full",
+    alt: "The Audit log table on a user's Show page, open on All and listing that user's activities, such as an Undo change, an Attach, an Update and a Change Price action run, above the pagination.",
+    source: { file: "docs/4.0/audit-logging.md", prompt: "A user's Show page with the Audit log table listing every activity that user made" },
+  },
+
+  // audit-logging - the Audit log Index on its default Changes tab. Page 1 holds only the seed's authorless
+  // rake/console rows, so page 9 of 11 shows people (Jonas, Priya), a Change Price run on 7 records and a job.
+  // 1180 wide: the narrowest where the table fits with no horizontal scroll. Sidebar closed: its label reads
+  // "Audit log", not the doc code's "Audit Logging".
+  {
+    id: "audit-logging-overview",
+    path: "/avo/resources/avo_activities?per_page=11&page=9",
+    viewport: { width: 1180, height: 1000 },
+    settle: 700,
+    // The sticky breadcrumbs' fade reaches into the top pad and tints the dark mat.
+    prepare: compose(closeSidebar, matBg, hideKbd, injectCSS(".breadcrumbs::after { display: none !important; }")),
+    selector: ".index-table-view",
+    pad: { x: 10, y: 10 },
+    out: "docs/public/assets/img/4_0/audit-logging/audit-log.png",
+    display: "full",
+    alt: "The Audit log page open on the Changes tab, with the Created at, Action, Author and Origin filters above a table whose Created at, Action, Author, Origin, Record and Section columns list changes by two people and a background job, including a Change Price action run on 7 records.",
+    source: { file: "docs/4.0/audit-logging.md", prompt: "The Audit log page on its Changes tab, with the Created at, Action, Author, Section and Record columns and the filter bar above the table" },
+  },
+
+  // audit-logging - the History card on product 139 (iPad Pro 11-inch (M4)) after the doc's NightlyImportJob body ran
+  // through a runner, with Supplier 24 standing in for the import: update!(price: 1249) then Avo::AuditLogging.record.
+  // Product has PaperTrail and outside_avo, so one change writes TWO "Update / Nightly importer" rows (#1463 linked to
+  // the version, #1465 with the payload). Below them, Jonas's Change Price and Maya's edits. Six rows fit the card's
+  // max height, no sliced seventh. Same viewport, prepare, selector and pad as audit-logging-hover-activities.
+  {
+    id: "audit-logging-nightly-importer",
+    path: "/avo/resources/products/139",
+    viewport: { width: 960, height: 900 },
+    settle: 700,
+    prepare: compose(closeSidebar, matBg, hideKbd),
+    selector: ".panel__sidebar .card",
+    pad: { x: 10, y: 10 },
+    out: "docs/public/assets/img/4_0/audit-logging/nightly-importer.png",
+    display: "half",
+    alt: "The History card of a product with two Update entries at the top that read Nightly importer instead of a person's name, above older entries by Jonas Weber and Maya Lindqvist such as a Change Price action.",
+    source: { file: "docs/4.0/audit-logging.md", prompt: "A product's History card where the latest entries were made by the nightly import job, so they read Nightly importer instead of a person" },
+  },
 ];
 
 // ---- GIF specs — animated demos; record-gif.mjs drives each spec's steps(page, snap) -------
