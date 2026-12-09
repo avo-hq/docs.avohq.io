@@ -254,7 +254,7 @@ config.appearance = {
 }
 ```
 
-- **Type:** Array of Symbols, any subset of `[:scheme, :neutral, :accent, :theme, :density, :roundness]`
+- **Type:** Array of Symbols, any subset of `[:scheme, :neutral, :accent, :theme]`
 - **Default:** `[]`
 
 When `theme:` names a theme that is not installed, the locked value falls back to the first offered theme. The `:scheme`, `:neutral`, and `:accent` entries of the same list remove those pickers for every theme; a theme's own [`lock`](#self.lock) only hides them while that theme is active.
@@ -334,4 +334,4 @@ bin/rails generate avo:eject --partial :logo --theme ocean
 | `avo.theme` | Cookie, scoped to the Avo mount point           | The picked theme id under cookie persistence. Set by the picker; read on every request.                                                |
 | `:theme`    | The settings Hash under `persistence: :database` | The picked theme id. [`load_settings`](./appearance-api.html#load_settings) may return it and [`save_settings`](./appearance-api.html#save_settings) receives it in the partial `settings` Hash, alongside `:color_scheme`, `:neutral`, and `:accent`. |
 
-A stored value is honored only when themes are enabled, `:theme` is unlocked, and it matches the id format and names a theme that is both installed and offered. Anything else is ignored and the request falls back to [`theme`](#theme), or the stock appearance when themes are disabled. Density and roundness use separate [cookie and settings keys](./appearance-api.html#density-and-roundness).
+A stored value is honored only when themes are enabled, `:theme` is unlocked, and it matches the id format and names a theme that is both installed and offered. Anything else is ignored and the request falls back to [`theme`](#theme), or the stock appearance when themes are disabled.

@@ -212,11 +212,7 @@ Use `--font-sans` for body text, `--font-heading` for headings, and `--font-desc
 The two typography themes load their fonts through Google Fonts, not bundled files. A strict CSP must allow `https://fonts.googleapis.com` in `style-src` and `https://fonts.gstatic.com` in `font-src`.
 :::
 
-Set `--color-background`, `--color-main-content-background`, `--color-sidebar-background`, and `--color-navbar-background` independently to distinguish the page surfaces. Main content can also carry a background image with its own size, position, and repeat through the [`--main-content-background-*` tokens](./appearance-api.html#background-images). The generated stylesheet lists the available tokens, including [density layout tokens](./appearance-api.html#density-and-roundness-variants); use it as the catalog when building a theme.
-
-## Adjust spacing and corners
-
-Set [density and roundness](./appearance.html#adjust-spacing-and-corners) independently of the theme. Their user pickers are off by default. When enabled, each offers a hover preview that reverts on leaving, Escape, or closing the picker; only a click saves the choice. Host locks can force either value for everyone.
+Set `--color-background`, `--color-main-content-background`, `--color-sidebar-background`, and `--color-navbar-background` independently to distinguish the page surfaces. Main content can also carry a background image with its own size, position, and repeat through the [`--main-content-background-*` tokens](./appearance-api.html#background-images). The generated stylesheet lists the available tokens; use it as the catalog when building a theme.
 
 ## Override partials
 
