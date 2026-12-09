@@ -1,5 +1,37 @@
 ---
 outline: [2, 3]
+prompt: |
+  Upgrade this Avo 3 app to Avo 4 using https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html as the source of truth. You may run shell commands (grep, bundle, the test suite, git) without asking each time — but ask before anything destructive or ambiguous.
+
+  Setup
+  - Confirm all incremental Avo 3 upgrades are applied up to the current version (https://docs.avohq.io/3.0/upgrade.html). If not, stop and tell me.
+  - Create a new branch. Run the test suite to capture a baseline; if it's already red, stop and tell me.
+  - Commit after each chapter, with the chapter name in the message.
+
+  Inventory before editing
+  - For each chapter, grep the codebase for the APIs it touches BEFORE changing anything (e.g. main_panel, no_confirmation, cluster/row, profile_photo, cover_photo, branding, with_tools, result_path, params[:via_association], `size:` in pagination, PanelComponent, the renamed view-type components, etc.).
+  - Many chapters won't apply. Mark each APPLIES / NOT USED / NEEDS REVIEW. Never apply a change for an API the app doesn't use.
+
+  Gems first
+  - Avo 4 requires Ruby >= 3.2. Check the app's Ruby version and bump it if needed before updating the gems.
+  - Update the Gemfile to >= 4.0.0 for `avo` and every `avo-*` gem in use (check for avo-nested, avo-rhino_field, avo-dynamic_filters, etc.), move private gems under the packager.dev source block, run bundle, and boot the app before touching app code.
+  - Nested forms now need the separate avo-nested gem — add it if has_many/has_one/habtm use `nested`.
+
+  Apply, per chapter
+  - Make the change, boot the app, re-run tests. Prefer Rails route helpers over hardcoded paths.
+  - When a chapter links a sub-page (appearance, global search, badge, etc.), fetch and follow it rather than guessing the new API.
+
+  ⚠️ Silent behavior changes — these pass tests but change runtime behavior, flag each explicitly:
+  - `explicit_authorization` now defaults to true → actions/fields/records with a missing policy method are now DENIED. Audit policies.
+  - Action `no_confirmation` → `confirmation`, default flipped (modal now shows by default).
+  - `params[:via_association]` is gone → any `== 'has_many'` branch silently falls through to else. Migrate to `search_type`.
+  - Dynamic filters `always_expanded` now defaults to true.
+
+  Output
+  - Produce avo-3-to-4-upgrade.md: one checklist item per chapter with status (applied / skipped / needs-review) and what changed.
+  - End with "Manual verification needed" — things tests can't catch: missing/exploded icons (Heroicons→Tabler), avatar/cover rendering, custom CSS referencing old --avo-* variables or Algolia .aa-* selectors, appearance/branding visuals.
+
+  Don't invent APIs — if the guide doesn't cover a case, stop and ask.
 ---
 
 # Upgrade guide
@@ -18,39 +50,7 @@ You can follow it yourself or let your LLM do the heavy lifting:
 
 ## Upgrading using a coding agent
 
-```
-Upgrade this Avo 3 app to Avo 4 using https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html as the source of truth. You may run shell commands (grep, bundle, the test suite, git) without asking each time — but ask before anything destructive or ambiguous.
-
-Setup
-- Confirm all incremental Avo 3 upgrades are applied up to the current version (https://docs.avohq.io/3.0/upgrade.html). If not, stop and tell me.
-- Create a new branch. Run the test suite to capture a baseline; if it's already red, stop and tell me.
-- Commit after each chapter, with the chapter name in the message.
-
-Inventory before editing
-- For each chapter, grep the codebase for the APIs it touches BEFORE changing anything (e.g. main_panel, no_confirmation, cluster/row, profile_photo, cover_photo, branding, with_tools, result_path, params[:via_association], `size:` in pagination, PanelComponent, the renamed view-type components, etc.).
-- Many chapters won't apply. Mark each APPLIES / NOT USED / NEEDS REVIEW. Never apply a change for an API the app doesn't use.
-
-Gems first
-- Avo 4 requires Ruby >= 3.2. Check the app's Ruby version and bump it if needed before updating the gems.
-- Update the Gemfile to >= 4.0.0 for `avo` and every `avo-*` gem in use (check for avo-nested, avo-rhino_field, avo-dynamic_filters, etc.), move private gems under the packager.dev source block, run bundle, and boot the app before touching app code.
-- Nested forms now need the separate avo-nested gem — add it if has_many/has_one/habtm use `nested`.
-
-Apply, per chapter
-- Make the change, boot the app, re-run tests. Prefer Rails route helpers over hardcoded paths.
-- When a chapter links a sub-page (appearance, global search, badge, etc.), fetch and follow it rather than guessing the new API.
-
-⚠️ Silent behavior changes — these pass tests but change runtime behavior, flag each explicitly:
-- `explicit_authorization` now defaults to true → actions/fields/records with a missing policy method are now DENIED. Audit policies.
-- Action `no_confirmation` → `confirmation`, default flipped (modal now shows by default).
-- `params[:via_association]` is gone → any `== 'has_many'` branch silently falls through to else. Migrate to `search_type`.
-- Dynamic filters `always_expanded` now defaults to true.
-
-Output
-- Produce avo-3-to-4-upgrade.md: one checklist item per chapter with status (applied / skipped / needs-review) and what changed.
-- End with "Manual verification needed" — things tests can't catch: missing/exploded icons (Heroicons→Tabler), avatar/cover rendering, custom CSS referencing old --avo-* variables or Algolia .aa-* selectors, appearance/branding visuals.
-
-Don't invent APIs — if the guide doesn't cover a case, stop and ask.
-```
+Copy the prompt under the title and give it to your coding agent. It works through the chapters below in order and reports what it changed.
 
 Depending on how you use Avo you might not need to do all the steps.
 

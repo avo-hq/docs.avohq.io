@@ -98,7 +98,7 @@ function copy() {
 }
 
 .llm-prompt:hover .llm-prompt__text {
-  max-height: 40em;
+  max-height: 120em;
   mask-image: none;
   -webkit-mask-image: none;
 }
