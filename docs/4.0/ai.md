@@ -1154,7 +1154,7 @@ Give the panel the server's address and click **Connect**. The address must star
 
 A server that offers a sign-in Avo can't use, for example one that needs a client registered with it ahead of time, gets the token field instead, with the reason.
 
-Nothing is saved until the server accepts the connection. A rejected token, a sign-in that fails or that you abandon, or a server that doesn't answer within 15 seconds leaves no connection behind. When it works, the panel says so, the chat you connected from gets a line naming the server and how many tools it offers, and the assistant can use them from your next message.
+Nothing is saved until the server accepts the connection. A rejected token, a sign-in that fails or that you abandon, or a server that doesn't answer within 15 seconds leaves no connection behind. When it works, the panel says so (after a sign-in, an alert does, and the panel stays closed), the chat you connected from gets a line naming the server and how many tools it offers, and the assistant can use them from your next message.
 
 You have one connection per server address. Typing `/mcp` with the address of a server you already connected points you to **Reconnect** instead of adding a second one.
 
