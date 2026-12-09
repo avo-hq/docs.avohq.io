@@ -204,6 +204,8 @@ This **does not** control whether the user has access to that record's edit page
 
 Controls whether the `Create comment` button is visible. The `record` variable is the parent record (a `Post` instance in our scenario).
 
+<VersionReq version="3.35.3" /> A comment saved from that button is attached to the post only when the post's resource has a comments panel and this method allows it. Any other request is saved from the comment's own fields.
+
 <Image src="/assets/img/authorization/create.webp" width="1224" height="692" alt="" />
 
 </Option>

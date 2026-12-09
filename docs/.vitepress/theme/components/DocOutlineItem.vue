@@ -100,6 +100,9 @@ function titleHtml(element: HTMLElement) {
   overflow: hidden;
   text-overflow: ellipsis;
   transition: color 0.5s;
+  /* Upstream sets these so the outline can scroll the active heading into view. */
+  scroll-margin-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + var(--vp-doc-top-height, 0px) + 2rem);
+  scroll-margin-bottom: 3rem;
 }
 
 .outline-link:hover,

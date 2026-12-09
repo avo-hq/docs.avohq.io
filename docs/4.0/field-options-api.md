@@ -55,13 +55,19 @@ field :is_available, as: :boolean, translation_key: "avo.field_translations.avai
 
 <Option name="`help`" headingSize="3">
 
-Extra text displayed below the input on the form views (<New /> and <Edit />). Accepts HTML. Use [`label_help`](#label_help) to show text on every view instead.
+Extra text displayed below the input on the form views (<New /> and <Edit />). Use [`label_help`](#label_help) to show text on every view instead.
 
 ```ruby
-field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'
+field :custom_css, as: :code, help: "This enables you to edit the user's custom styles."
 ```
 
-- **Type:** String (HTML allowed) or Proc
+Renders as text unless the value is a safe string <VersionReq package="avo" version="4.5.1" />, such as the result of `link_to` or a string you marked with `.html_safe`. A block receives `record`, `resource`, and `view`. See [HTML in help text](./field-options.html#html-in-help-text).
+
+```ruby
+field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'.html_safe
+```
+
+- **Type:** String or Proc
 - **Default:** `nil`
 - **i18n key:** `avo.field_translations.<field_id>.help` — used when defined
 
@@ -69,13 +75,13 @@ field :password, as: :password, help: 'Verify the password strength <a href="htt
 
 <Option name="`label_help`" headingSize="3">
 
-Help text displayed below the field's label on every view. Accepts HTML.
+Help text displayed below the field's label on every view. Renders as text unless the value is a safe string, the same as [`help`](#help).
 
 ```ruby
 field :custom_css, as: :code, label_help: "This enables you to edit the user's custom styles."
 ```
 
-- **Type:** String (HTML allowed) or Proc
+- **Type:** String or Proc
 - **Default:** `nil`
 
 </Option>
@@ -311,7 +317,7 @@ field :metadata,
 
 <Option name="`required`" headingSize="3">
 
-Adds an asterisk to the field's label, marking it as mandatory. Purely cosmetic — add the actual validation to your model (`validates :name, presence: true`). The block is executed in `Avo::ExecutionContext` with access to `view`, `record`, `resource`, `params`, `context`, `view_context`, and `current_user`.
+Adds an asterisk to the field's label, marking it as mandatory. On resource forms it's purely cosmetic — add the actual validation to your model (`validates :name, presence: true`). In an action's modal an explicit `required` also keeps the action from running until the field has a value ([Require a value](./actions.html#require-a-value)). The block is executed in `Avo::ExecutionContext` with access to `view`, `record`, `resource`, `params`, `context`, `view_context`, and `current_user`.
 
 ```ruby
 field :name, as: :text, required: -> { view == :new }

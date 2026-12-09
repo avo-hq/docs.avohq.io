@@ -20,7 +20,7 @@ The bulk destroy action is particularly useful when you need to:
 
 ```ruby
 # app/avo/actions/bulk_destroy.rb
-class Avo::Actions::BulkDestroy < Avo::BaseActionAdd commentMore actions
+class Avo::Actions::BulkDestroy < Avo::BaseAction
   self.name = "Bulk Destroy"
   self.message = -> {
     tag.div do
@@ -47,7 +47,7 @@ class Avo::Actions::BulkDestroy < Avo::BaseActionAdd commentMore actions
     query.each(&:destroy!)
     succeed "Deleted #{query.count} records"
   rescue => e
-    fail "Failed to delete #{query.count} records: #{e.message}"
+    error "Failed to delete #{query.count} records: #{e.message}"
   end
 end
 ```
@@ -58,8 +58,8 @@ Once you've defined your bulk destroy action, you might want to make it availabl
 
 Related docs:
 
-- [Extending Avo::BaseResource](https://docs.avohq.io/3.0/resources.html#extending-avo-baseresource)
-- [Customizable controls](https://docs.avohq.io/3.0/customizable-controls.html)
+- [Extending Avo::BaseResource](./../resources.html#extending-avo-baseresource)
+- [Custom controls](./../custom-controls.html)
 
 ```ruby
 # app/avo/base_resource.rb

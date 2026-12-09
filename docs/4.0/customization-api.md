@@ -956,7 +956,7 @@ Full guide: [Authentication](./authentication.html).
 
 <Option name="`is_admin_method`" headingSize="3">
 
-The method called on the current user to decide whether they have the admin role.
+The method called on the current user to decide whether they have the admin role. Avo calls it only when the current user responds to it, so a name the user object doesn't define makes the check return `false` rather than raising `NoMethodError`.
 
 ```ruby
 config.is_admin_method = :admin?
@@ -971,7 +971,7 @@ Full guide: [User roles](./authentication.html#user-roles).
 
 <Option name="`is_developer_method`" headingSize="3">
 
-The method called on the current user to decide whether they have the developer role.
+The method called on the current user to decide whether they have the developer role. Avo calls it only when the current user responds to it, so a name the user object doesn't define makes the check return `false` rather than raising `NoMethodError`.
 
 ```ruby
 config.is_developer_method = :developer?
@@ -1061,19 +1061,20 @@ Full guide: [Authorization](./authorization.html).
 Forces a locale for Avo's interface.
 
 ```ruby
-config.locale = "en-US"
+config.locale = :ro
 ```
 
 - **Type:** String or Symbol
 - **Default:** `nil` — falls back to `I18n.default_locale`
+- **Validation:** none. The value goes to `I18n.with_locale` on every Avo request, so one missing from `I18n.available_locales` raises `I18n::InvalidLocale` on each of them. Unlike `force_locale` and `set_locale`, an unknown value here is not ignored.
 
-Full guide: [Localization](./i18n.html).
+Full guide: [Localization](./i18n.html#setting-the-locale).
 
 </Option>
 
 <Option name="`locale_selector`" headingSize="3">
 
-Controls the language picker in the top navbar, which lets each user pick their own language. The choice is stored per user in a cookie.
+Controls the language picker in the top navbar, which lets each viewer pick their own language. The choice is stored in a per-browser cookie, so it never changes the language for anyone else and does not follow the user to another browser.
 
 ```ruby
 config.locale_selector = true               # every available locale Avo has translations for
@@ -1242,7 +1243,7 @@ Full guide: [Breadcrumbs](./breadcrumbs.html).
 
 <Option name="`global_search`" headingSize="3">
 
-Enables the global search and its sidebar navigation section. Values can be Procs, evaluated with `ExecutionContext`.
+Enables the global search and its sidebar navigation section. Only the global search add-on (`avo-advanced_search`) reads it; without that add-on installed the hash does nothing. Values can be Procs, evaluated with `ExecutionContext`.
 
 ```ruby
 config.global_search = {

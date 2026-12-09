@@ -3,17 +3,17 @@ license: addon
 addon_link: https://avohq.io/addons/api
 addon: avo-api
 outline: [2, 3]
-api_docs: ./rest-api-api.html
+api_docs: ./api-api.html
 ---
 
-# REST API
+# API
 
 The `avo-api` add-on exposes a JSON REST API for every Avo resource. It reuses your resources' field definitions, view visibility rules, and Pundit policies, so a resource you already built for the admin panel is available over HTTP — list, read, create, update, and delete.
 
-This page covers installation, mounting, API tokens and authentication, reading and writing data, token entitlements, authorization, how the current user is established, and managing tokens in the panel. Every generator, hook, and option is in the [API reference](./rest-api-api.html).
+This page covers installation, mounting, API tokens and authentication, reading and writing data, token entitlements, authorization, how the current user is established, and managing tokens in the panel. Every generator, hook, and option is in the [API reference](./api-api.html).
 
 :::info Add-on
-The REST API ships as the separate `avo-api` gem. On [avohq.io/pricing](https://avohq.io/pricing) the add-on is called **API**; earlier pages and invoices may call it "JSON API" or "REST API". It's the same add-on, and it includes the [CLI](./cli.html). [See the add-on page →](https://avohq.io/addons/api)
+The API ships as the separate `avo-api` gem. On [avohq.io/pricing](https://avohq.io/pricing) the add-on is called **API**; earlier pages and invoices may call it "JSON API" or "REST API". It's the same add-on, and it includes the [CLI](./cli.html). [See the add-on page →](https://avohq.io/addons/api)
 :::
 
 ## Installation
@@ -37,7 +37,7 @@ rails generate avo_api:install
 
 This creates one controller per Avo resource under `app/controllers/avo/api/resources/v1/`, plus a `BaseResourcesController` that all of them inherit from, and the migration for the API tokens table. The base controller is where you put authentication and any global customization.
 
-Two narrower generators exist for later: [`avo_api:generate`](./rest-api-api.html#avo_api:generate) regenerates the controllers alone, and [`avo_api:tokens`](./rest-api-api.html#avo_api:tokens) adds the tokens table to an app that already has controllers — the [full generator list](./rest-api-api.html#generators) is in the reference.
+Two narrower generators exist for later: [`avo_api:generate`](./api-api.html#avo_api:generate) regenerates the controllers alone, and [`avo_api:tokens`](./api-api.html#avo_api:tokens) adds the tokens table to an app that already has controllers — the [full generator list](./api-api.html#generators) is in the reference.
 
 :::danger The generator is required, not optional
 The API's routes are drawn from the controllers in your app's `app/controllers/avo/api/resources/*` directory. If you never run the generator, that directory doesn't exist and **no API routes are drawn at all** — every request 404s. There is no catch-all controller that serves resources you haven't generated.
@@ -105,7 +105,7 @@ end
 
 ### Mount options
 
-[`mount_avo_api`](./rest-api-api.html#mount_avo_api) accepts a mount path and forwards any option Rails' `mount` accepts — `constraints:`, `defaults:`, or a block for custom routes inside the engine.
+[`mount_avo_api`](./api-api.html#mount_avo_api) accepts a mount path and forwards any option Rails' `mount` accepts — `constraints:`, `defaults:`, or a block for custom routes inside the engine.
 
 ```ruby
 # config/routes.rb
@@ -262,13 +262,13 @@ Every field property also carries `x-avo-field-type` (for example `"belongs_to"`
 
 ## Authentication
 
-Every request runs through [`setup_authentication`](./rest-api-api.html#setup_authentication), a hook on `BaseResourcesController`. **The default implementation accepts a valid API token** and rejects everything else with `401 Unauthorized`:
+Every request runs through [`setup_authentication`](./api-api.html#setup_authentication), a hook on `BaseResourcesController`. **The default implementation accepts a valid API token** and rejects everything else with `401 Unauthorized`:
 
 ```json
 { "error": "Unauthorized" }
 ```
 
-Raise [`Avo::Api::AuthenticationError`](./rest-api-api.html#Avo::Api::AuthenticationError) anywhere in the hook to reject a request with that response.
+Raise [`Avo::Api::AuthenticationError`](./api-api.html#Avo::Api::AuthenticationError) anywhere in the hook to reject a request with that response.
 
 ### Create a token
 
@@ -346,7 +346,7 @@ Avo.configure do |config|
 end
 ```
 
-[`Avo::Api.token_request?`](./rest-api-api.html#Avo::Api.token_request) is supported public API and returns `true` while a valid API token is authenticating the request in flight. Guard on it rather than on anything inside the gem's controllers.
+[`Avo::Api.token_request?`](./api-api.html#Avo::Api.token_request) is supported public API and returns `true` while a valid API token is authenticating the request in flight. Guard on it rather than on anything inside the gem's controllers.
 
 ### Keep the credential safe
 
@@ -550,7 +550,7 @@ Different field types accept the formats you'd expect:
 `null` clears any field, a list and a `location` on two columns included. The one exception is a `location` on one column, which splits the string it is given: clear it with `""`, since `null` is answered with a `500`. A `has_many` or `has_one` key is not a field a body can set; the API ignores it, `null` included.
 
 :::info CSRF and JSON clients
-API controllers use Rails' `:null_session` CSRF strategy, so a stateless client that carries no CSRF token is not rejected — no `InvalidAuthenticityToken` is raised. [`self.setup_csrf_protection`](./rest-api-api.html#self.setup_csrf_protection) is the hook if you need a different strategy.
+API controllers use Rails' `:null_session` CSRF strategy, so a stateless client that carries no CSRF token is not rejected — no `InvalidAuthenticityToken` is raised. [`self.setup_csrf_protection`](./api-api.html#self.setup_csrf_protection) is the hook if you need a different strategy.
 :::
 
 ## Entitle a token
@@ -624,7 +624,7 @@ A refused request answers one of three ways, and they're deliberately distinguis
 | `403` `{ "error": "Forbidden", "reason": "token_entitlement" }` | The credential authenticated fine; the token's grants don't cover this resource or this action | The token's **Entitlements** panel |
 | `403` `{ "error": "Forbidden", "reason": "policy" }` | The grants allow it; the owner's policy denied it | Your policy classes, or the token's owner |
 
-`reason` is the whole point of the split: it tells an operator holding the response which lever to pull — widen the token, or fix the policy — without having to reproduce the request from the panel. The [full status-code table](./rest-api-api.html#status-codes) is in the reference.
+`reason` is the whole point of the split: it tells an operator holding the response which lever to pull — widen the token, or fix the policy — without having to reproduce the request from the panel. The [full status-code table](./api-api.html#status-codes) is in the reference.
 
 ### Who may change entitlements
 
@@ -813,7 +813,7 @@ This used to be a **302 redirect** to your root URL, behavior meant for the HTML
 
 ## Custom controllers
 
-The generated controllers are yours to edit. Put behavior for one resource in its controller, and behavior for every resource in `BaseResourcesController` — all of them inherit from it. The [overridable methods](./rest-api-api.html#overridable-methods) cover the actions, the success and failure responses, and serialization; [per-controller generators](./rest-api-api.html#generators) exist for resources you add later.
+The generated controllers are yours to edit. Put behavior for one resource in its controller, and behavior for every resource in `BaseResourcesController` — all of them inherit from it. The [overridable methods](./api-api.html#overridable-methods) cover the actions, the success and failure responses, and serialization; [per-controller generators](./api-api.html#generators) exist for resources you add later.
 
 ```ruby
 # app/controllers/avo/api/resources/v1/users_controller.rb

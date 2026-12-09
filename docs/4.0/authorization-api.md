@@ -130,6 +130,7 @@ end
 - **Type:** `Class`
 - **Default:** `nil`
 - **CanCanCan:** under the [`:cancancan`](#authorization_client) client, the Ability class the resource asks instead of `Ability`.
+- **Plain policy class:** under the [`:action_policy`](#authorization_client) and [`:cancancan`](#authorization_client) clients, it can also name a plain Ruby policy written Pundit-style, such as the ones [avo-ai](./ai.html) ships. Avo builds it with `new(user, record)`, asks each rule as a method, and scopes records with its `Scope` class. See [Use Action Policy](./authorization.html#use-action-policy) and [Use a different Ability for a resource](./authorization.html#use-a-different-ability-for-a-resource).
 
 </Option>
 
@@ -303,6 +304,8 @@ Controls the detach button on each associated row.
 <Option name="`create_{association}?`" headingSize="3">
 
 Controls the `Create new {model}` button on the association panel. It also controls adding new rows to a [nested form](./associations/has_many.html#nested-in-forms): the form hides its "Add" button, and a save with a new row is refused.
+
+A record saved from that button is attached to the parent only when this method allows it. When it denies, the record is saved from its own fields. <VersionReq package="avo" version="4.5.3" />
 
 - **Type:** `Boolean`
 - **`record`:** the parent record
@@ -499,7 +502,7 @@ The surface the current request came through. Readable in field list methods and
 | Value | Set by |
 | --- | --- |
 | `:ui` | The admin panel |
-| `:api` | [`avo-api`](./rest-api.html) |
+| `:api` | [`avo-api`](./api.html) |
 | `:ai` | [`avo-ai`](./ai.html) |
 | `:mcp` | [`avo-mcp_server`](./mcp.html) |
 

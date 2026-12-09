@@ -363,7 +363,7 @@ Naming the action alone is enough when one resource registers it. When two do, t
 Two gates, both yours, both checked when the run is proposed and again when you confirm it:
 
 - **`act_on?` on the record**, the same policy method that decides whether the Actions dropdown appears in the UI. It's checked per record, so an owner-gated policy behaves in the chat exactly as it does on the page.
-- **The action's own `self.visible` and `self.authorize` blocks**, evaluated with the record in place. An action the panel would hide from the signed-in user is left out of the assistant's lists too.
+- **The action's own `self.visible` and `self.authorize` blocks**, evaluated with the record in place when the run targets one record, and with no current record for a bulk run, as in the panel. An action the panel would hide from the signed-in user is left out of the assistant's lists too. A block that raises there for want of a record (it reads `resource.record`, say) leaves the action listed unless `authorize` refuses it.
 
 :::warning A policy with no `act_on?` refuses every action
 `act_on?` fails closed. If a resource has a policy that doesn't define it, the assistant can't run that resource's actions — the same way Avo hides the Actions dropdown. Add `act_on?` to the policy to allow it.
@@ -423,6 +423,8 @@ It can also attach and detach files on a record — "attach blob 42 to this post
 Attach and detach apply immediately rather than through the confirmation card that record writes use. Detaching only unlinks the file — the blob stays in the Media Library and the assistant can re-attach it with the same id. Purging a file is never something the assistant can do; deleting the file itself stays a manual action.
 
 Both respect your policies: file reports only count blobs attached to resources you are allowed to list, and attaching or detaching goes through the same `upload_<name>?` and `delete_<name>?` policy methods the Avo UI checks. The file itself is judged by who owns it, not by what the Media Library shows: the library lists every blob, but a file already attached to a record you're not allowed to read can't be attached from the chat — otherwise anyone could lift another user's private upload onto a record of their own and read it there.
+
+A file on a single table inheritance record follows the resource of the record's own class, or the one of its base class. <VersionReq package="avo-ai" version="4.5.3" /> Before that, the assistant reached it only through a resource for the base class that you were allowed to list.
 
 ### Getting new files in
 
@@ -860,7 +862,7 @@ It is one ribbon with one ✕: "what is this about" and "where was I" are not tw
 
 Dismiss the ribbon with the ✕ at its end, or press <kbd>Backspace</kbd> in an empty composer, and the chat starts without it. Press <kbd>Backspace</kbd> again and the subject is attached back. Holding the key down to clear a message never reaches the ribbon — only a fresh press in an already-empty composer counts. The button next to send is the same switch, and lights up whenever the subject is attached, so the ribbon and the button always agree about what the chat will carry. Every fresh compose view offers the subject again: the ✕ applies to the chat you're writing, not to the feature.
 
-It respects your policies, on every message. Only references are kept — a resource name and a record id, a blob id, a title and a path — never a field value, and never the labels you see in the ribbon. That reference is resolved again on each turn, through the same authorization the page itself applies — `index?` plus your Pundit scope for a record, Media Library access for a file — and the label is read fresh at that moment. So a subject the user loses access to, or that gets deleted mid-conversation, simply drops out of the prompt instead of lingering as a stale copy of something they can no longer see. A checked row that was never theirs to read is not attached at all — the chat carries the subset they could have selected in the UI, never the set the browser asked for. The attachment is only a starting point either way — every read and write the assistant then performs is authorized on its own.
+It respects your policies, on every message. Only references are kept — a resource name and a record id, a blob id, a title and a path — never a field value, and never the labels you see in the ribbon. That reference is resolved again on each turn, through the same authorization the page itself applies — `index?` plus your policy scope for a record, Media Library access for a file — and the label is read fresh at that moment. So a subject the user loses access to, or that gets deleted mid-conversation, simply drops out of the prompt instead of lingering as a stale copy of something they can no longer see. A checked row that was never theirs to read is not attached at all — the chat carries the subset they could have selected in the UI, never the set the browser asked for. The attachment is only a starting point either way — every read and write the assistant then performs is authorized on its own.
 
 ### Starting from a Media Library file
 
@@ -1152,7 +1154,7 @@ Give the panel the server's address and click **Connect**. The address must star
 
 A server that offers a sign-in Avo can't use, for example one that needs a client registered with it ahead of time, gets the token field instead, with the reason.
 
-Nothing is saved until the server accepts the connection. A rejected token, a sign-in that fails or that you abandon, or a server that doesn't answer within 15 seconds leaves no connection behind. When it works, the panel says so, the chat you connected from gets a line naming the server and how many tools it offers, and the assistant can use them from your next message.
+Nothing is saved until the server accepts the connection. A rejected token, a sign-in that fails or that you abandon, or a server that doesn't answer within 15 seconds leaves no connection behind. When it works, the panel says so (after a sign-in, an alert does, and the panel stays closed), the chat you connected from gets a line naming the server and how many tools it offers, and the assistant can use them from your next message.
 
 You have one connection per server address. Typing `/mcp` with the address of a server you already connected points you to **Reconnect** instead of adding a second one.
 
@@ -1847,6 +1849,7 @@ class Avo::Ai::MessagePolicy < ApplicationPolicy
   def create? = false
   def update? = owner?
   def destroy? = owner?
+  def download_attachments? = owner?
 
   private
 
@@ -1859,6 +1862,8 @@ end
 ```
 
 A chat or message outside the scope is a 404, admins included. `create?` is closed on messages because they are written by the chat; the admin form would let someone append to another person's conversation.
+
+`download_attachments?` is what lets the owner open a text file they dropped into a chat. Its chip links to the file's [Media Library](./media-library.html#which-files-a-user-sees) page, which asks the message's policy. The policy avo-ai ships has it. <VersionReq package="avo-ai" version="4.5.2" /> A `MessagePolicy` of your own needs it from `avo` `4.5.4` on, or that page answers with a 404.
 
 ## Who can delete a chat
 

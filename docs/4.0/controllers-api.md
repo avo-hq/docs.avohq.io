@@ -322,7 +322,7 @@ end
 - **Default behavior:** calls the resource's [`save_record`](./resources-api.html#save_record), which runs `@record.save!`. Exceptions raised here are caught, logged, and added to the record's errors, which triggers the fail action and message.
 
 :::info
-Override this when the change belongs to one controller. When it belongs to the resource under every controller, such as the admin panel, the [REST API](./rest-api.html) and your own controllers, define [`save_record(record)`](./resources-api.html#save_record) on the resource instead. <VersionReq package="avo" version="4.3.0" />
+Override this when the change belongs to one controller. When it belongs to the resource on every surface, such as the admin panel, the [API](./api.html), MCP and the AI assistant, define [`save_record(record)`](./resources-api.html#save_record) on the resource instead. <VersionReq package="avo" version="4.3.0" />
 :::
 
 </Option>
@@ -337,10 +337,10 @@ def destroy_record_action
 end
 ```
 
-- **Default behavior:** calls the resource's [`destroy_record`](./resources-api.html#destroy_record), which runs `@record.destroy!`. Exceptions raised here (a foreign key constraint, for example) are caught, logged, and added to the record's errors, which triggers the fail action and message. Override it to soft-delete or archive instead.
+- **Default behavior:** calls the resource's [`destroy_record`](./resources-api.html#destroy_record), which runs `@record.destroy!`. Exceptions raised here (a foreign key constraint, for example) are caught, logged, and added to the record's errors, which triggers the fail action and message.
 
 :::info
-Override this when the delete belongs to one controller. When it belongs to the resource under every controller, define [`destroy_record(record)`](./resources-api.html#destroy_record) on the resource instead. <VersionReq package="avo" version="4.3.0" />
+Override this when the delete belongs to one controller. To soft-delete or archive, define [`destroy_record(record)`](./resources-api.html#destroy_record) on the resource instead: MCP, the AI assistant and the other surfaces outside this controller call the resource's method and never this one. <VersionReq package="avo" version="4.3.0" />
 :::
 
 </Option>
@@ -362,6 +362,7 @@ end
 
 - **Default behavior:** finds the parent from `params[:via_record_id]` with the parent resource's [`find_record_method`](./resources-api.html#self.find_record_method) on first use, then keeps it in `@via_record`. Returns `nil` when the request has no parent.
 - **In actions:** `new`, `show`, and `edit` load it before they return, so `@via_record` is set after `super`. In other hooks, call `via_record`.
+- **On create:** the new record is attached to this parent only when the parent's resource has a panel for it and the user may [create from that panel](./authorization.html#authorize-association-controls). A `has_one` panel counts only while it is [visible](./field-options-api.html#visible) and empty. A link you build yourself to a parent with no such panel still works when the record's own `belongs_to` field is editable, because the form posts it. Over a join table (`has_many :through`, `has_and_belongs_to_many`) the link has to carry the same `via_relation` as the panel's own. <VersionReq package="avo" version="4.5.3" />
 
 </Option>
 
