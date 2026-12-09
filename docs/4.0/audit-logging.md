@@ -1,15 +1,16 @@
 ---
 license: enterprise
 outline: [2, 3]
+demo: https://audit-logging.avodemo.com
 ---
 
 # Audit Logging
 
-Avo's Audit Logging feature provides a seamless way to track and visualize user activity and changes within your applications. It integrates with a versioning backend — either [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) (recommended) or [`audited`](https://github.com/collectiveidea/audited) — offering flexible installation and customization options.
+Audit logging answers "who did what, and when" for the records in your app. It records the visits, changes and action runs your team makes in Avo, the writes that come in through the [API](./api.html), the [MCP server](./mcp.html) and [Avo AI](./ai.html), and, once a model has PaperTrail, the [changes made outside Avo](#log-changes-made-outside-avo) by your jobs, rake tasks, console sessions and your own controllers. Each entry says [where it came from](#where-an-activity-came-from).
 
-Captures user activities on Avo resources and actions, recording details such as the author and the performed event.
+Your team reads it where they work. A record shows its history in a sidebar card, each entry opens a page with the changeset and an **Undo change** button, and the [**Audit log**](#show-an-overview-of-all-activities) lists every entry in one place.
 
-The installation process will automatically generate the necessary migrations, resources, and controllers that power activity tracking. Additionally [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) will be installed if it is not already present in your project.
+It runs on a versioning backend, either [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) (recommended) or [`audited`](https://github.com/collectiveidea/audited). The installer generates the migrations, resources, and controllers that power activity tracking, and installs [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) if it is not already present in your project.
 
 :::info Choosing a versioning backend
 Activity tracking works with either `paper_trail` or `audited`, but you must have **exactly one** of them — with both installed (or neither) the associations aren't registered and nothing is tracked. `paper_trail` is the recommended default and the one the installer sets up; the change-log diff and the [revert action](#enable-change-logs-and-revert-changes) are `paper_trail`-only.
@@ -17,7 +18,7 @@ Activity tracking works with either `paper_trail` or `audited`, but you must hav
 
 ## Requirements
 
-- An [Avo Enterprise](https://savvycal.com/avo-hq/discovery-call-ent) license — audit logging is an Enterprise feature
+- An [Avo Enterprise](https://avohq.io/audit-logging) license, since audit logging is an Enterprise feature
 - [Custom controls](./custom-controls) — the generated activity resources use `show_controls` and `index_controls`
 - [Authorization](./authorization) — the generated activity models use the authorization helpers (`authorizable_ransackable_attributes` / `authorizable_ransackable_associations`)
 - [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) is installed automatically if not already present
@@ -351,6 +352,8 @@ end
 
 Once enabled, the changelog will be visible, along with an action to revert changes.
 
+<VersionReq package="avo-audit_logging" version="4.5.2" /> **Undo change** saves the restored record through its resource's [`save_record`](./resources-api.html#save_record), the same way the panel saves it, so a `save_record` you defined runs on an undo too. If it raises or returns `false` or `nil`, the undo fails and nothing is put back.
+
 <VersionReq package="avo-audit_logging" version="4.4.1" /> When the save you undo also changed other records, such as through a callback, the confirmation lists them under **Also put back**. Tick the ones to restore along with it. Each takes the same permission as undoing it on its own, and they all go back together or not at all.
 
 With [authorization](./authorization.html) enabled, reverting asks the record's policy: [`update?`](./authorization-api.html#update) on the record, found through its policy scope, or [`create?`](./authorization-api.html#create) to bring back a destroyed record. Users the policy refuses don't see the revert action. The changeset diff and the payload leave out fields the user's [field policy](./authorization.html#hide-fields-from-a-user) withholds.
@@ -396,7 +399,7 @@ We've covered how to view activities for specific records and how to view all ac
 # config/initializers/avo.rb
 Avo.configure do |config|
   config.main_menu = -> {
-    section "AuditLogging", icon: "presentation-chart-bar" do # [!code ++]
+    section "Audit Logging", icon: "presentation-chart-bar" do # [!code ++]
       resource :avo_activity # [!code ++]
     end # [!code ++]
   }
@@ -807,6 +810,8 @@ end
 
 The second policy covers the **Impacted records** list and follows the first, so that's the only one you edit. `user` is whoever your `config.current_user_method` returns, so this works whatever your app calls its people.
 
+The scope matches `author_id` and `author_type` instead of `where(author: user)` because the log stores the author's own class name. For an STI user, such as an `Admin < User`, the polymorphic lookup asks for the base class and misses those entries.
+
 To let admins see everything, change `show?` and `resolve`. `admin?` stands for whatever your app checks:
 
 ```ruby
@@ -898,8 +903,6 @@ The default value for `actions` is:
 }
 ```
 
-## Conclusion
+## See it running
 
-With Avo's Audit Logging, you gain a powerful tool to track and visualize user actions and record changes seamlessly across your application. By carefully following the setup steps and configuring logging to fit your needs, you can establish a robust and transparent audit system, enhancing accountability and preserving data integrity.
-
-Happy auditing!
+The [audit logging demo](https://audit-logging.avodemo.com) is a warehouse app whose log already holds changes from every origin: the panel, MCP clients, API tokens, the AI chat, background jobs, a rake task and the console. Sign in with your name and a guided tour walks you through the **Audit log**, its **Origin** filter, an activity's changeset, **Undo change**, and everything one user, one MCP connection and one API token did. Its [source is on GitHub](https://github.com/avo-hq/audit-logging.avodemo.com).
