@@ -2,7 +2,6 @@
 license: addon
 addon_link: https://avohq.io/addons/mcp
 addon: avo-mcp_server
-betaStatus: "Beta"
 outline: [2, 3]
 guide: ./mcp.html
 prev:
@@ -60,6 +59,30 @@ Tokens are bound to the address they were minted under. After a change, every li
 
 </Option>
 
+<Option name="`issuer_path`" headingSize="3">
+
+<VersionReq package="avo-mcp_server" version="4.4.1" />
+
+Makes the MCP endpoint's URL the OAuth issuer instead of the bare origin, for apps whose own OAuth server already owns `/.well-known/oauth-authorization-server`. The authorization server metadata moves to the RFC 8414 path-inserted URL, and the bare path is not drawn.
+
+```ruby
+config.mcp_server.issuer_path = true
+```
+
+| Value   | Issuer                                | Authorization server metadata at                            |
+| ------- | ------------------------------------- | ----------------------------------------------------------- |
+| `false` | `https://app.example.com`             | `/.well-known/oauth-authorization-server`                   |
+| `true`  | `https://app.example.com/avo/mcp`     | `/.well-known/oauth-authorization-server/avo/mcp`           |
+
+- **Type:** `Boolean`
+- **Default:** `false`
+
+:::info
+Dynamic Client Registrations are kept per issuer, so a client registered before the switch registers again on its next connection.
+:::
+
+</Option>
+
 <Option name="`tool_calls_per_minute`" headingSize="3">
 
 How many JSON-RPC requests one connection may make in a minute before the endpoint answers `429` with a `Retry-After` header. The counter runs through `Rails.cache`: on `:null_store` nothing is counted, and on a per-process store each worker keeps its own count.
@@ -103,15 +126,88 @@ config.mcp_server.connection_log_size = 2_000
 
 <Option name="`extra_tools`" headingSize="3">
 
-Tools of the app's own, served beside the ten. Each entry is a class name — never a constant, since the initializer runs before the app's classes are loadable — or a Hash whose `tool:` key names the class and whose other keys are passed to the tool's initializer. The class is either an `Avo::McpServer::Tool`, which the `avo:mcp_server:tool` generator scaffolds, or a `RubyLLM::Tool` written for [Avo AI](./ai.html#bring-your-own-tool) that declares `def self.capability`; the second is served through an adapter. Names are resolved on every request, and an entry that can't be served is dropped with a log line naming the reason. See [Add tools of your own](./mcp.html#add-tools-of-your-own).
+Tools of the app's own, served beside the ten. Each entry is a class name — never a constant, since the initializer runs before the app's classes are loadable — or a Hash whose `tool:` key names the class. The class is either an `Avo::McpServer::Tool`, which the `avo:mcp_server:tool` generator scaffolds, or a `RubyLLM::Tool` written for [Avo AI](./ai.html#bring-your-own-tool) that declares `def self.capability`; the second is served through an adapter. Either shape names the resources it touches (`resources "Ticket", "Project"`, or `def self.resources` on a `RubyLLM::Tool`), which a connection narrowed to named resources must all grant; a call that names none is refused on such a connection. Names are resolved on every request, and an entry that can't be served is dropped with a log line naming the reason while the rest keep serving. See [Add tools of your own](./mcp.html#add-tools-of-your-own).
+
+A Hash entry's remaining keys are passed to the tool's initializer, so the Hash form is for a `RubyLLM::Tool`. An `Avo::McpServer::Tool` runs as class methods and is never instantiated; an entry naming one and carrying settings is dropped rather than served without them.
 
 ```ruby
-config.mcp_server.extra_tools = ["IssueInvoiceTool", {tool: "CrmTool", api_key: ENV["CRM_API_KEY"]}]
+config.mcp_server.extra_tools = [
+  "IssueInvoiceTool",                            # an Avo::McpServer::Tool takes no settings
+  {tool: "CrmTool", api_key: ENV["CRM_API_KEY"]} # a RubyLLM::Tool receives them in its initializer
+]
 ```
 
-- **Type:** `Array` of `String` or `Hash`
+`user:` is reserved: the key is dropped from an entry, and the admin the connection was authorized by is passed instead to a tool whose initializer accepts one.
+
+| Entry dropped because                                                                                   | Applies to             |
+| ------------------------------------------------------------------------------------------------------- | ---------------------- |
+| The class name doesn't resolve                                                                          | both                   |
+| The class is neither an `Avo::McpServer::Tool` nor a `RubyLLM::Tool`                                    | both                   |
+| It declares no `capability`, or one that isn't `avo:read`, `avo:write`, `avo:actions` or one of [`app_capabilities`](#app_capabilities) | both |
+| Its tool name is already taken by a shipped tool or by an earlier entry                                 | both                   |
+| The entry carries keys besides `tool:`                                                                  | `Avo::McpServer::Tool` |
+| It overrides `call`, where the capability gate runs                                                     | `Avo::McpServer::Tool` |
+| Reading its capability, name, description, resources or argument schema raised                          | `RubyLLM::Tool`        |
+| Its argument schema doesn't resolve to an object                                                        | `RubyLLM::Tool`        |
+
+- **Type:** `Array` of `String` or `Hash` with a String `tool:` key
 - **Default:** `[]`
-- **Validation:** raises `ArgumentError` at boot for an entry that is neither a String nor a Hash with a String `tool:` key
+- **Validation:** raises `ArgumentError` at boot for an entry that is neither a String nor a Hash with a String `tool:` key. Everything else is checked per request, and a failure drops that entry alone.
+
+</Option>
+
+<Option name="`app_capabilities`" headingSize="3">
+
+<VersionReq package="avo-mcp_server" version="4.5.6" />
+
+Capabilities of the app's own, for [tools of your own](#extra_tools) that reach outside the panel. Each is a checkbox of its own on the authorize page and the connection's Entitlements card, next to **Run actions**, and a tool is unlocked by it when it declares `capability "app:<name>"`. See [Give a tool a capability of its own](./mcp.html#give-a-tool-a-capability-of-its-own).
+
+```ruby
+config.mcp_server.app_capabilities = {
+  "app:mail_send" => {label: "Send email from the company mailbox"},
+  "app:seo_read" => {label: "Read SEO and analytics data", default: true}
+}
+```
+
+| Key        | Type      | Meaning                                                            |
+| ---------- | --------- | ------------------------------------------------------------------ |
+| `label`    | `String`  | Required. The checkbox's title on the authorize page and in the panel. |
+| `default`  | `Boolean` | Ticked when the authorize page opens. Defaults to `false`.         |
+
+- **Type:** `Hash` of scope string to options
+- **Default:** `{}`
+- **Validation:** raises `ArgumentError` at boot for a key that isn't `app:` followed by a snake_case name, or an entry without a `label`.
+
+</Option>
+
+<Option name="`upstream_servers`" headingSize="3">
+
+<VersionReq package="avo-mcp_server" version="4.5.7" />
+
+Other MCP servers whose tools are served on this one. Each entry is a Hash. The server's listed tools are served as `<name>_<tool>`, behind the entry's capability, and called with its headers. See [Pass through another MCP server's tools](./mcp.html#pass-through-another-mcp-server-s-tools).
+
+| Key          | Required | Value                                                                                                                               |
+| ------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `name`       | yes      | The prefix of the server's tools. Letters, digits, `_` and `-`.                                                                     |
+| `url`        | yes      | The server's MCP endpoint.                                                                                                          |
+| `capability` | yes      | `avo:read`, `avo:write`, `avo:actions`, or one of [`app_capabilities`](#app_capabilities). Unlocks every listed tool of the server. |
+| `tools`      | yes      | The server's tool names to serve. Any other tool it has is never served.                                                            |
+| `headers`    | no       | A Hash, or a lambda returning one, sent to this server only. A lambda runs per request.                                             |
+
+| Dropped, with a line in the log                                                                           | What is dropped          |
+| --------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `url` is blank                                                                                            | the server               |
+| `capability` isn't `avo:read`, `avo:write`, `avo:actions` or one of `app_capabilities`                    | the server               |
+| Listing the server's tools failed (unreachable, refused, timed out)                                       | the server, for a minute |
+| A listed tool isn't among the server's tools                                                              | that tool                |
+| The server's argument schema for a tool isn't valid JSON Schema                                           | that tool                |
+| The tool takes an argument named `identity` or `server_context`                                           | that tool                |
+| The prefixed name is over 128 characters, or has a character other than letters, digits, `_`, `-` and `.` | that tool                |
+| The prefixed name is already taken by another tool                                                        | that tool                |
+
+- **Type:** `Array` of `Hash`
+- **Default:** `[]`
+- **Validation:** raises `ArgumentError` at boot for an entry that isn't a Hash, has a key outside the five above, a `name` outside letters, digits, `_` and `-`, a missing or empty `tools`, or `headers` that is neither a Hash nor a lambda. The message names the entry by its `name`, never by its headers. A blank `url` drops the server with a warning instead, so an environment that doesn't set the variable still boots.
 
 </Option>
 
@@ -130,7 +226,7 @@ mount_avo_mcp_server at: "/admin/mcp"   # moved
 | Endpoint                       | Path                                                      | Authentication |
 | ------------------------------ | --------------------------------------------------------- | -------------- |
 | Protected resource metadata    | `/.well-known/oauth-protected-resource` (origin root)     | None           |
-| Authorization server metadata  | `/.well-known/oauth-authorization-server` (origin root)   | None           |
+| Authorization server metadata  | `/.well-known/oauth-authorization-server` (origin root), or with the mount path appended under [`issuer_path`](#issuer_path) | None |
 | Token endpoint                 | `<mount path>/token`                                      | None           |
 | Client registration (RFC 7591) | `<mount path>/register`                                   | None           |
 | Token revocation (RFC 7009)    | `<mount path>/revoke`                                     | None           |
@@ -180,7 +276,7 @@ Writes `app/tools/issue_invoice_tool.rb`, defining `IssueInvoiceTool`, called `i
 
 ## Tools
 
-The ten tools a connection can call, each gated by the capability it declares. Tools the app registers through [`extra_tools`](#extra_tools) are served beside them, gated the same way by the capability each declares. Tool names are what a client prints in its transcript and are never translated.
+The ten tools a connection can call, each gated by the capability it declares. Tools the app registers through [`extra_tools`](#extra_tools) are served beside them, gated the same way by the capability each declares, and by the [`resources`](./mcp.html#add-tools-of-your-own) each declares. Tools of [`upstream_servers`](#upstream_servers) are served as `<name>_<tool>`, gated by their server's capability. Tool names are what a client prints in its transcript and are never translated.
 
 | Tool             | Capability    | Does                                              |
 | ---------------- | ------------- | ------------------------------------------------- |
@@ -214,7 +310,8 @@ The ten tools a connection can call, each gated by the capability it declares. T
 - Paging is 1-based. `per_page` defaults to `25` and is capped at `100`; `search_records`' `limit` behaves the same way, per resource searched.
 - `sort_by` must name a column the resource exposes to the connecting admin, or `created_at`, which the panel sorts by even when no field declares it; anything else is refused with `sortableColumns`. `sort_direction` is `asc` or `desc`. Left out, the resource's default sorting applies, falling back to `created_at` and then the primary key, as the panel does.
 - `attributes` maps the names the resource's edit form takes to values: a field name (as `list_resources` reports it) or the param the form submits. A `belongs_to` is written as `user` or `user_id`, a polymorphic one as `commentable_type` and `commentable_id` together. The record is filled through the resource's fields (`fill_record`), so `update_using`, a `belongs_to`'s finder and attach scope, and a key-value field's locks all apply. A column a field writes under another name (a money field's `price_cents`) and a field the form doesn't render (a badge) are refused, and so are `id`, `created_at`, `updated_at`, and names matching `password`, `token`, `secret`, or `digest`. Values are JSON types: an object for a key-value field, `{option: true}` for a boolean group, ISO 8601 with an offset for a date-time. A refused attribute fails the call with `fields` naming it. `update_record` changes only the attributes passed.
-- `run_action` takes the `action` id from `list_actions` (the class name) and `fields` keyed by the input names it reports. A standalone action takes no `record_ids` and is refused if given any; every other action needs at least one. Every id is authorized individually, so a partly-allowed batch is refused rather than partly run. An action whose `self.visible` or `self.authorize` block hides it from the admin, as the panel would, is left out of `list_actions` and refused by `run_action`.
+- `create_record` starts from the resource's [`new_record`](./resources-api.html#new_record), `create_record` and `update_record` save with its [`save_record`](./resources-api.html#save_record), and `delete_record` removes with its [`destroy_record`](./resources-api.html#destroy_record), as the panel does. A resource that archives a record in `destroy_record` archives it here too. <VersionReq package="avo-mcp_server" version="4.5.4" />
+- `run_action` takes the `action` id from `list_actions` (the class name) and `fields` keyed by the input names it reports. A standalone action takes no `record_ids` and is refused if given any; every other action needs at least one. Every id is authorized individually, so a partly-allowed batch is refused rather than partly run. An action whose `self.visible` or `self.authorize` block hides it from the admin, as the panel would, is left out of `list_actions` and refused by `run_action`. A block that raises in `list_actions` for want of a record (it reads `resource.record`, say) leaves the action listed unless `authorize` refuses it, and `run_action` asks again with the record.
 - `count_records` returns `{resource, count}` and nothing else. The count is `list_records`' `total` for the same connection: the resource's `index_query` narrowed by the admin's policy scope, with no default filter or scope from the index screen applied.
 - Every id a tool returns is a `to_param`: a record's, a `belongs_to`'s, and a `has_many`'s. `show_record` returns a `belongs_to` as the record's id and title, a `has_one` as the record's id and title read through the associated resource's policy scope (`null` when the scope hides it), and a `has_many` as a count plus up to 25 ids, narrowed by the associated resource's policy scope. An association the record's policy refuses with [`view_<association>?`](./authorization-api.html#view_association) is left out, as its panel is on the show page.
 - `search_records` runs each resource's own `self.search` block. A resource without one is an error when named directly and is listed under `unsearchable` in an all-resource search; it never falls back to listing the resource's records.
@@ -229,8 +326,9 @@ The scope strings a grant is stored as. Write carries read; a per-resource grant
 | Read         | `avo:read`    | `avo:read:Post`   | Yes                 |
 | Read & write | `avo:write`   | `avo:write:Post`  | No                  |
 | Run actions  | `avo:actions` | —                 | No                  |
+| Your app's   | `app:<name>`  | —                 | With `default: true` |
 
-Run actions has no per-resource form: over a narrowed read it applies to the resources the read grant names. A connection's capabilities are set at consent and changed later from the connection's [Entitlements card](./mcp.html#see-and-change-what-a-connection-may-reach), by whoever the policy's `edit_entitlements?` allows; the change binds the connection's next tool call on the tokens the client already holds.
+Run actions has no per-resource form: over a narrowed read it applies to the resources the read grant names. Neither has a capability declared in [`app_capabilities`](#app_capabilities). It grants no records: a tool behind one reads only the resources it declares that the records grant allows, and one that declares no resource isn't refused on a narrowed read. A connection's capabilities are set at consent and changed later from the connection's [Entitlements card](./mcp.html#see-and-change-what-a-connection-may-reach), by whoever the policy's `edit_entitlements?` allows; the change binds the connection's next tool call on the tokens the client already holds.
 
 ## Error codes
 
@@ -287,7 +385,7 @@ The first six are the add-on's own, in the `-32000` to `-32019` band the MCP spe
 }
 ```
 
-A record outside the admin's policy scope reports as `-32602`, identical to an id that never existed. A resource they may not list reports as `-32001`. A successful result carries `"resultType": "complete"`.
+A record outside the admin's policy scope reports as `-32602`, identical to an id that never existed. A resource they may not list reports as `-32001`. A successful result on the `2026-07-28` revision carries `"resultType": "complete"`. Results on the classic `initialize` lifecycle leave it out, because those revisions define no such field.
 
 ## Connection log
 
@@ -302,7 +400,7 @@ One row per request a connection makes, shown on the connection's page as the Lo
 | `rate_limited` | The connection was over [`tool_calls_per_minute`](#tool_calls_per_minute)                  |
 | `rejected`     | The token no longer authenticates — expired, revoked, or on a revoked connection           |
 
-A tool call's arguments are stored after the app's `filter_parameters` and capped at 4 KB; over that, only the keys and the size are kept. Requests that resolve to no connection — `server/discover`, or a token that names nothing — are not recorded.
+A tool call's arguments are stored after the app's `filter_parameters` and capped at 4 KB; over that, only the keys and the size are kept. Requests that resolve to no connection — a request with no token, or a token that names nothing — are not recorded.
 
 ## Panel classes
 
@@ -318,12 +416,13 @@ A tool call's arguments are stored after the app's `filter_parameters` and cappe
 
 | Method           | Decides                                                                                                   |
 | ---------------- | --------------------------------------------------------------------------------------------------------- |
+| `use?`           | **Required.** Whether the admin gets the server at all: every call, code exchange and refresh, the consent screen, the connect page and its buttons. Never revocation or the list. A policy without it refuses every admin. See [Turn MCP on or off per admin](./mcp.html#turn-mcp-on-or-off-per-admin) |
 | `Scope#resolve`  | Which connections are listed and findable                                                                 |
 | `index?`         | Whether the resource appears at all under `explicit_authorization`                                        |
 | `show?`          | A connection's page — and every card on it that the three methods below do not claim                      |
 | `act_on?`        | The Revoke action. Asked once with the class, then per selected connection                                |
 | `view_log?`      | Optional. The Log card and its poll endpoint, in place of `show?`                                         |
-| `view_audit_trail?` | Optional. The Audit trail table **and** the endpoint that fills it, in place of `show?`             |
+| `view_audit_trail?` | Optional. The Audit log table **and** the endpoint that fills it, in place of `show?`             |
 | `view_entitlements?` | Optional. The Entitlements card, in place of `show?`                                                  |
 | `view_tools?`    | Optional. The Tools card, in place of `show?`                                                             |
 | `edit_entitlements?` | Optional. Changing the grant from the Entitlements card, and the request Apply sends. Denied — or undefined in a policy — the card renders read-only; it does not fall back to `show?`. Editing implies `view_entitlements?` |

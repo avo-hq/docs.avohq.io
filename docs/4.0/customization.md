@@ -63,6 +63,29 @@ Avo.configure do |config|
 end
 ```
 
+## Date and time formats
+
+`date`, `date_time` and `time` fields format their values on the Index and Show pages with [Luxon tokens](https://moment.github.io/luxon/#/formatting?id=table-of-tokens). To use one format across the whole app, set it once in the initializer instead of passing `format:` to every field. <VersionReq package="avo" version="4.4.4" />
+
+```ruby
+# config/initializers/avo.rb
+Avo.configure do |config|
+  config.date_format = "dd.LL.yyyy"
+  config.date_time_format = "dd.LL.yyyy HH:mm"
+  config.time_format = "HH:mm"
+end
+```
+
+Each field type reads its own option, so a `time` field uses [`time_format`](./customization-api.html#time_format) and never [`date_time_format`](./customization-api.html#date_time_format). A field that sets its own `format:` keeps it.
+
+```ruby
+# app/avo/resources/post.rb
+field :created_at, as: :date_time # shows 10.02.2026 16:22
+field :published_at, as: :date_time, format: "LLL d, yyyy" # shows Feb 10, 2026
+```
+
+The options change Index and Show only. The picker on New and Edit uses [flatpickr tokens](https://flatpickr.js.org/formatting) instead, so set its [`picker_format`](./fields/date-api.html#picker_format) on each field.
+
 ## Resource Index view
 
 There are a few customization options to change how resources are displayed in the **Index** view.
@@ -136,6 +159,8 @@ end
 ### Click a row to view the record
 
 By default, clicking anywhere on a row navigates to that record's <Show /> view. If you'd rather reserve navigation for the explicit controls, disable [`click_row_to_view_record`](./customization-api.html#click_row_to_view_record).
+
+The row behaves like a link. <VersionReq package="avo" version="4.3.6" /> A middle-click or a Cmd/Ctrl-click opens the record in a new tab, selecting text inside a row does not navigate, Shift-click is left to row selection, and a link, button or form control in a cell keeps its own behavior.
 
 ```ruby
 # config/initializers/avo.rb
@@ -495,7 +520,7 @@ Avo.configure do |config|
 end
 ```
 
-If you want some of that state to keep resetting, turn its key off next to the driver. Everything you leave out stays on. <VersionReq version="4.3.11" />
+If you want some of that state to keep resetting, turn its key off next to the driver. Everything you leave out stays on. <VersionReq package="avo" version="4.3.11" />
 
 ```ruby
 # config/initializers/avo.rb
@@ -594,7 +619,7 @@ Avo.configure do |config|
 
     file_logger.datetime_format = "%Y-%m-%d %H:%M:%S"
     file_logger.formatter = proc do |severity, time, progname, msg|
-      "[Avo] #{time}: #{msg}\n".tap do |i|
+      "[Avo->] #{time}: #{msg}\n".tap do |i|
         puts i
       end
     end
@@ -623,7 +648,7 @@ The report contains:
 
 - **Versions:** Avo, Rails, Ruby, and the Rails environment.
 - **App identity:** the application name, the host and port, your license key (if any), and an anonymous install ID derived one-way from `secret_key_base`.
-- **Counts:** resources, dashboards, fields and fields per resource, field types, actions, filters, boards, tools, forms, and pages.
+- **Counts:** resources, dashboards, fields and fields per resource, field types, actions, filters, scopes and scopes per resource, how many resources remove the `All` scope, boards, tools, forms, and pages.
 - **Setup:** the Avo gems you have installed and their versions, whether the main and profile menus are configured, the cache store class and whether it works, and `root_path`.
 
 It never contains your records, database contents, source code, the names of your resources or fields, or your visitors' IP addresses. Custom field types are sent as `custom_1`, `custom_2`, and so on, not by name. Avo reads the counts by parsing the files in `app/avo` without running them, so collecting the report never touches your database. On Ruby versions before 3.3 the counts are skipped.

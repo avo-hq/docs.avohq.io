@@ -79,21 +79,68 @@ end
 
 <Option name="`avo_boot`">
 
-The `avo_boot` hook is called when the parent Rails application boots up. This is where you can register your scripts and stylesheets and also add your functionality to Avo.
+The `avo_boot` hook runs once the parent Rails application has initialized, and again each time the app's code reloads in development. This is where you can register your scripts and stylesheets and also add your functionality to Avo.
 
-We use it heavily to add our own concerns to the `Avo::BaseResource` and `Avo::BaseController` classes and even extend the `Avo::ApplicationController` class.
+We use it heavily to add our own concerns to Avo's resource and field classes, like `Avo::Resources::Base` and `Avo::Fields::BelongsToField`. Avo's controllers and components are extended from somewhere else; see [Boot hooks must not load app classes](#boot-hooks-must-not-load-app-classes).
 
 </Option>
 
 <Option name="`avo_init`">
 
-The `avo_init` hook is called on every request done inside Avo. You can use this hook to attach some code to the `Avo::App.context` object or do other things.
+The `avo_init` hook is called on every request done inside Avo. You can use this hook to attach some code to the `Avo::Current.context` object or do other things.
 
 :::info
 We don't use it as much in our plugins as we do in the `avo_boot` hook.
 :::
 
 </Option>
+
+## Boot hooks must not load app classes
+
+`avo_boot` runs while the parent app is still starting up, and referencing a class is enough to load it. Avo's controllers load Action Controller, its components load Action View, and a model loads Active Record, and Rails 8.2 flags a framework loaded while the app initializes ([rails/rails#57224](https://github.com/rails/rails/issues/57224)). A plugin that prepends a module to `Avo::BaseController` from the hook trips that check on every boot.
+
+| Class                                                  | Where to extend it                              |
+| ------------------------------------------------------ | ----------------------------------------------- |
+| Avo's `lib/` classes: resources, fields, the managers  | In the `avo_boot` hook                          |
+| Avo's `app/` classes: controllers, components, helpers | From an autoloader hook, when Zeitwerk loads it |
+| Models, Avo's or the app's                             | From `ActiveSupport.on_load(:active_record)`    |
+
+Wait for the class to load and extend it then. Zeitwerk takes a hook per constant name, and runs it every time that constant is loaded, reloads in development included:
+
+```ruby
+# lib/avo/feed_view/engine.rb
+module Avo
+  module FeedView
+    class Engine < ::Rails::Engine
+      isolate_namespace Avo::FeedView
+
+      initializer "avo-feed-view.init" do
+        # Avo's lib classes: extend them in the hook.
+        ActiveSupport.on_load(:avo_boot) do
+          Avo.plugin_manager.register :feed_view
+          Avo::Resources::Base.prepend Avo::FeedView::Concerns::ResourceExtensions
+        end
+
+        # Controllers, components and helpers: extend them whenever Zeitwerk loads them.
+        Rails.autoloaders.main.on_load("Avo::BaseController") do |controller, _abspath|
+          controller.prepend Avo::FeedView::Concerns::ControllerExtensions
+        end
+
+        # Models: wait for Active Record.
+        ActiveSupport.on_load(:active_record) do
+          Avo::FeedView::ModelTracking.install
+        end
+      end
+    end
+  end
+end
+```
+
+:::info
+Nothing about this is specific to Rails 8.2: these hooks work on every version Avo supports, and they are how Avo's own add-ons are written. Rails 8.2 only made the old shape loud.
+:::
+
+Registering anything by its class has the same constraint. That is why [`register_view_type`](./custom-view-types.html#_2-register-the-view-type) takes the component's name as a string: a string is constantized at render time, so the hook loads nothing.
 
 ## Registration API
 
@@ -240,9 +287,43 @@ Register the configuration from an engine initializer ordered `before: :load_con
 
 Namespaces are exclusive. `register_configuration` raises an `ArgumentError` if the name collides with a method `Avo::Configuration` defines itself, or with a namespace another plugin took first. Re-registering the same name with the same class is fine, so a boot that happens more than once is harmless.
 
-Only Avo's own options count as collisions. Gems that mix helpers into every object don't reserve a namespace: `amazing_print` defines `Kernel#ai`, so `Avo::Configuration` responds to `ai` in any app that bundles it, but the name is still yours to take — shadowing a global helper on the configuration object is harmless. <VersionReq version="4.1.9" />
+Only Avo's own options count as collisions. Gems that mix helpers into every object don't reserve a namespace: `amazing_print` defines `Kernel#ai`, so `Avo::Configuration` responds to `ai` in any app that bundles it, but the name is still yours to take — shadowing a global helper on the configuration object is harmless. <VersionReq package="avo" version="4.1.9" />
 
 Instances are memoized per configuration object, which means replacing `Avo.configuration` resets your plugin's config along with everything else — useful when you need a clean slate in tests.
+
+## Report your settings to telemetry
+
+Avo sends anonymous installation metadata to HQ with the [license check](./licensing.html#phone-home-mechanism). `collect_telemetry` adds your plugin's own entry to that payload, so you learn which of your options apps actually reach for. Call it on the object `register` returns, from the same `avo_boot` hook:
+
+```ruby
+# lib/avo/feed_view/engine.rb
+Avo.plugin_manager.register(:feed_view).collect_telemetry do
+  config = Avo.configuration.feed_view
+
+  {
+    items_per_page: config.items_per_page,
+    api_key_present: config.api_key.present?
+  }
+end
+```
+
+The block runs when the report is built, after the app's initializers, so it reads the configuration the app ended up with rather than your defaults. What it returns lands under `avo_metadata[:addons]`, keyed by the gem your plugin ships in:
+
+```ruby
+avo_metadata: {
+  addons: {
+    "avo-feed_view" => {items_per_page: 50, api_key_present: true}
+  }
+}
+```
+
+Core calls the block and forwards the hash without reading it, so what you return is what leaves the app.
+
+:::warning
+Return counts, booleans, and values from a fixed set you define — never record data, user input, API keys, hostnames, file paths, or anything else that identifies the app or its users.
+:::
+
+A block that raises is dropped from the payload instead of taking the rest of the report with it, and one that returns `nil` or an empty hash adds no entry. <VersionReq package="avo" version="4.4.0" />
 
 ## Add asset files
 

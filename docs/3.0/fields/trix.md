@@ -1,7 +1,7 @@
 ---
 version: '1.0'
 license: community
-demo: https://trix.avodemo.com/
+demo: https://main.avodemo.com/avo/resources/posts/new
 ---
 
 # Trix
@@ -105,7 +105,7 @@ Trix integrates seamlessly with Action Text. It will automatically work with Act
 
 ## Demo app
 
-We prepared a [demo](https://trix.avodemo.com/) to showcase Trix's abilities to work with Action Text and Active Storage.
+The [main demo](https://main.avodemo.com/avo/resources/posts/new) has a Trix field on posts, backed by Action Text, with uploads stored in Active Storage.
 
 ## Javascript Alert Messages
 

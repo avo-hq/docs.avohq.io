@@ -67,13 +67,23 @@ end
 
 The sidebar footer shows a small profile widget displaying three pieces of information about the current user — `name`, `photo`, and `title` — all read from the object returned by your [`current_user_method`](#customize-the-current-user-method).
 
+Clicking the widget opens the [profile menu](./menu-editor.html#profile-menu), which spans the sidebar's width. <VersionReq package="avo" version="4.4.2" />
+
 - **Name:** Avo calls the `name` method. If the object doesn't respond to it, it tries `email`, then falls back to `Avo user`.
 - **Photo:** the `avatar` method, used as the `src` of the photo.
 - **Title:** the `avo_title` method, displayed under the name.
 
 ## Customize the sign-out link
 
-If your app responds to `destroy_user_session_path`, a sign-out menu item will be added on the bottom sidebar (when you click the three dots). If your app does not respond to this method, the link will be hidden unless you provide a custom sign-out path. There are two ways to customize the sign-out path.
+A sign-out item is added to the profile menu (click the profile widget in the sidebar footer to open it). Avo picks the route helper behind it in this order:
+
+| Order | Route helper | When |
+| ----- | ------------ | ---- |
+| 1 | [`sign_out_path_name`](./customization-api.html#sign_out_path_name) | You set it. It always wins. |
+| 2 | `session_path` | Your app uses Rails' [authentication generator](./guides/rails-authentication-scaffold). Avo recognizes the generated `Authentication` concern, so there is nothing to configure. |
+| 3 | `destroy_<current_user_resource_name>_session_path` | Neither of the above applies. With the default [`current_user_resource_name`](./customization-api.html#current_user_resource_name) that is `destroy_user_session_path`, the helper Devise provides. |
+
+The item is submitted with `DELETE`, and it renders only when your app actually routes the helper Avo picked. If it doesn't, the link is hidden until you point Avo at the right one. There are two ways to do that.
 
 ### Customize the current user resource name
 
@@ -107,6 +117,21 @@ end
 ```
 
 If both `current_user_resource_name` and `sign_out_path_name` are set, `sign_out_path_name` takes precedence.
+
+### What signing out clears in the browser
+
+<VersionReq package="avo" version="4.4.6" />
+
+Browsers keep whole pages in memory so the Back button can show them at once. After a sign-out, those pages would put the admin back on screen. So before it signs the user out, the sign-out menu item does two things:
+
+- It empties the page it is on. If the browser brings that page back, it loads again and the visitor lands on your sign-in page.
+- It asks the browser to drop the pages opened earlier, with the [`Clear-Site-Data: "cache"`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Clear-Site-Data) response header.
+
+:::info
+That header also clears the files the browser cached for your domain, so your CSS, JavaScript and images download once more after a sign-out. Browsers honor it over HTTPS and on `localhost` only.
+:::
+
+Only this menu item does it. A sign-out link of your own, a session that expires, or a sign-out in another tab leave those pages in the browser until it drops them on its own.
 
 ## Filter out requests
 
@@ -170,7 +195,7 @@ You can do that check yourself using the `Avo::Current.user_is_admin?`.
 
 #### When does Avo check if the use is an admin (`is_admin?`)
 
-Admin users can access the private **Avo Status** page at `/status` (under your Avo mount path) and see the status link in the sidebar on production.
+Admin users can access the private **Avo Status** page at `/status` (under your Avo mount path) and see the **Avo Status** item in the sidebar profile menu on production, with a colored status badge on the profile widget. <VersionReq package="avo" version="4.4.2" />
 
 </Option>
 
@@ -189,7 +214,7 @@ You can do that check yourself using the `Avo::Current.user_is_developer?`.
 Avo uses this role to display long backtraces on non-validation errors.
 Ex: on record save, you might call an API which by some reason errors out. Instead of just getting a generic "Something went wrong" error, the developer user will see the error message and backtrace
 
-Developer users can also access the private **Avo Status** page and see the status link in the sidebar on production (same access as [admin users](#1-admin-user)). In development, the status link is visible to everyone.
+Developer users can also access the private **Avo Status** page and see its profile menu item on production (same access as [admin users](#1-admin-user)). In development, the item is visible to everyone.
 
 <Image src="/assets/img/4_0/authentication/backtrace.webp" dark-src="/assets/img/4_0/authentication/backtrace-dark.webp" alt="Backtrace alert" width="1060" height="484" />
 
@@ -200,12 +225,20 @@ Developer users can also access the private **Avo Status** page and see the stat
 You may customize the methods that Avo uses to assign roles in the initializer.
 
 ```ruby
-# config/avo.rb
+# config/initializers/avo.rb
 Avo.configure do |config|
   config.is_admin_method = :is_admin?
   config.is_developer_method = :is_developer?
 end
 ```
+
+:::warning Name a method your user object responds to
+Avo calls [`is_admin_method`](./customization-api.html#is_admin_method) and
+[`is_developer_method`](./customization-api.html#is_developer_method) only when `current_user` responds to them, and
+treats a user that doesn't as neither admin nor developer. A typo, or a name missing the question mark
+(`:is_admin` where the model defines `is_admin?`), raises nothing: every user silently loses the role, and the
+**Avo Status** page stays hidden in production.
+:::
 
 ## Authorization
 

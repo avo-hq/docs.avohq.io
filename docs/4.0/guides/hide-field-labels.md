@@ -4,7 +4,7 @@ One common use case for the [`file`](./../fields/file), [`files`](./../fields/fi
 
 You can hide that label using CSS in your [asset pipeline](./../asset-handling.html), or in an ejected [`_head` partial](./../eject-views#prepared-templates).
 
-Avo is littered with great `data` selec˛tors so you can pick and choose any element you'd like. If it doesn't have it, we'll add it.
+Avo is littered with great `data` selectors so you can pick and choose any element you'd like. If it doesn't have it, we'll add it.
 
 Here's an example on how to remove the label on an `external_image` field for the `Team` resource (try it [here](https://main.avodemo.com/avo/resources/teams/4)).
 

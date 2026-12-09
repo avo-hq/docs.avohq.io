@@ -1,7 +1,6 @@
 ---
 license: addon
 addon_link: https://avohq.io/addons/ai
-betaStatus: Beta
 outline: [2, 3]
 ---
 
@@ -146,7 +145,7 @@ Every executed write is recorded, so undo doesn't depend on the change still bei
 | "Undo that bulk update"                  | One card listing every record in the batch; hover a record to see what it restores |
 | "Undo the batch, but only for Orbit"     | The same card, narrowed to the records you name           |
 
-Undoing a create deletes the record it made; undoing an update restores the values it overwrote; undoing a delete re-creates the record. A write can only be undone once, and a change that left nothing behind to restore is reported as not undoable rather than attempted.
+Undoing a create deletes the record it made; undoing an update restores the values it overwrote; undoing a delete re-creates the record. Every write and undo saves with the resource's [`save_record`](./resources-api.html#save_record) and deletes with its [`destroy_record`](./resources-api.html#destroy_record), as the panel does, so a resource that archives in `destroy_record` keeps the row, and undoing that delete puts the archived row back. <VersionReq package="avo-ai" version="4.5.4" /> If someone changed that row after the delete, the undo is refused so their change stays. <VersionReq package="avo-ai" version="4.5.5" /> A write can only be undone once, and a change that left nothing behind to restore is reported as not undoable rather than attempted.
 
 Undoing a batch is one **Undo** click for every record in it. Each record is checked again when you click: one you may no longer edit, or one someone changed after the batch, is skipped and named on the card, and the rest are restored. An undo card that's already waiting is not proposed twice. If you ask again, the assistant points you at the card on screen.
 
@@ -258,6 +257,13 @@ If your app lets you connect MCP servers, type `/mcp` and a server's address to 
 
 - **"Rename this conversation to 'Q3 invoices'"** — your exact wording, applied everywhere the title shows.
 - **"Rename this conversation"** — with no name given, a fresh title is generated from where the conversation actually went.
+- **"Close this chat"** — takes the conversation's tab off the chat bar and closes its window.
+- **"Close the other chats"** — keeps this conversation's tab and clears the rest from the bar.
+- **"Clear my open chats"** — empties the bar, this conversation included.
+- **"Close the first and the last tab"** or **"close the third one"** — by position on the bar, counted from the left.
+- **"Close all the tabs except the fifth"** — keeps the tabs you name and closes the rest.
+
+The assistant can't see your tabs, so it counts positions as they are when it acts. Closing a tab doesn't delete anything: the conversations stay in the recent-chats menu, one click from reopening.
 
 New conversations title themselves after your first message. See [Renaming conversations](./ai-agents-and-tools.html#renaming-conversations).
 

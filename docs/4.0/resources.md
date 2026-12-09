@@ -400,9 +400,34 @@ end
 
 If you use `devise` and update users without passing a password, stop the validation error with [`self.devise_password_optional`](./resources-api.html#self.devise_password_optional).
 
+## Change how records are saved or destroyed
+
+Avo saves a record with `save!` and removes it with `destroy!`. To use something else, such as a service object, a soft delete or extra bookkeeping, define [`save_record`](./resources-api.html#save_record) or [`destroy_record`](./resources-api.html#destroy_record) on the resource. <VersionReq package="avo" version="4.3.0" />
+
+```ruby
+# app/avo/resources/course.rb
+class Avo::Resources::Course < Avo::BaseResource
+  def destroy_record(record)
+    record.archive!
+  end
+end
+```
+
+Both report success through their return value, so return something truthy, or raise to fail: the exception is caught and added to the record's errors, which surfaces in the fail flash.
+
+Every surface that writes the record goes through them, so one definition covers them all:
+
+- the admin panel, the [API](./api.html) and your own controllers
+- the [MCP server](./mcp-api.html)'s `create_record`, `update_record` and `delete_record` <VersionReq package="avo-mcp_server" version="4.5.4" />
+- the [AI assistant](./ai.html)'s creates, updates, deletes, imports and undos <VersionReq package="avo-ai" version="4.5.4" />
+- a card moved to another column on a [Kanban board](./kanban-boards.html#move-items-between-columns) <VersionReq package="avo-kanban" version="4.5.1" />
+- **Undo change** in the [audit log](./audit-logging.html#enable-change-logs-and-revert-changes) <VersionReq package="avo-audit_logging" version="4.5.2" />
+
+So a soft delete or an archive belongs in `destroy_record`, where an AI client deleting the record runs it too. It is also what makes an [array resource](./array-resource.html#create-edit-and-delete) writable or changes the requests an [HTTP resource](./http-resource.html#customize-create-update-and-destroy) sends. For a change that belongs to a single controller, override [`save_record_action`](./controllers-api.html#save_record_action) or [`destroy_record_action`](./controllers-api.html#destroy_record_action) there instead. That override runs for its controller only, never for MCP, the assistant, a Kanban move or an undo.
+
 ## Warn before deleting dependent records
 
-<VersionReq version="4.3.8" />
+<VersionReq package="avo" version="4.3.8" />
 
 When a model removes other records on destroy, the delete confirmation says so. Avo reads the model's `dependent:` associations and adds a line under "Are you sure?":
 
@@ -470,6 +495,27 @@ end
 Search, filters, sorting, pagination, and view switches then stay asynchronous inside that frame while the URL keeps in sync. Loading stays eager on association indexes and on resources with a custom index component.
 
 To add a summary or notice around the existing index UI, declare [`index_slot`](./resources-api.html#index_slot) on the resource. See [Slots](./slots.html) for partial rendering, loaded-record summaries, and custom component support.
+
+## Keep the Index up to date
+
+<VersionReq package="avo" version="4.5.6" />
+
+If people keep an `Index` open while its records change, such as orders coming in or jobs changing status, reload the records on a timer with [`self.index_refresh_every`](./resources-api.html#self.index_refresh_every):
+
+```ruby
+# app/avo/resources/order.rb
+class Avo::Resources::Order < Avo::BaseResource
+  self.index_refresh_every = 30.seconds
+end
+```
+
+Only the records of the table and grid views reload. The search, filters, scope, sorting, and page the user picked stay as they are, and association panels that list the resource refresh too. To refresh only the resource's own `Index`, return the interval from a block that checks `parent_record`:
+
+```ruby
+self.index_refresh_every = -> { 30.seconds if parent_record.nil? }
+```
+
+A reload waits for the next turn while the list isn't visible, while rows are selected or a menu in the list is open, while a row is picked with the arrow keys or being dragged, and while text in the list is selected.
 
 ## Record previews
 

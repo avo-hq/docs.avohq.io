@@ -55,7 +55,7 @@ function titleHtml(element: HTMLElement) {
   // line breaks, component markup) is unwrapped so it can't hijack the click
   // or break the single-line row.
   for (const el of [...clone.querySelectorAll('*')].reverse()) {
-    if (el.tagName === 'CODE' || el.classList.contains('hidden')) continue
+    if (el.tagName === 'CODE' || el.classList.contains('hidden') || el.classList.contains('tl-date')) continue
     el.replaceWith(...(el.tagName === 'BR' ? [' '] : el.childNodes))
   }
   for (const el of clone.querySelectorAll('*')) {
@@ -100,6 +100,9 @@ function titleHtml(element: HTMLElement) {
   overflow: hidden;
   text-overflow: ellipsis;
   transition: color 0.5s;
+  /* Upstream sets these so the outline can scroll the active heading into view. */
+  scroll-margin-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + var(--vp-doc-top-height, 0px) + 2rem);
+  scroll-margin-bottom: 3rem;
 }
 
 .outline-link:hover,

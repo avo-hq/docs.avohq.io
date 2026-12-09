@@ -31,17 +31,20 @@ Policy methods go in the policy class for the resource's model, for example `app
 The client Avo uses to answer authorization checks.
 
 ```ruby
-config.authorization_client = "Avo::ActionPolicyAuthorizationClient"
+config.authorization_client = :action_policy
 ```
 
 | Value | Behavior |
 | --- | --- |
 | `:pundit` | Uses the built-in Pundit client. Requires `gem "pundit"` in the `Gemfile`. |
+| `:action_policy` | Uses the built-in Action Policy client. Requires `gem "action_policy"` in the `Gemfile`. <VersionReq package="avo-authorization" version="4.4.1" /> |
+| `:cancancan` | Uses the built-in CanCanCan client, which asks your `Ability`. Requires `gem "cancancan"` in the `Gemfile`. See [Use CanCanCan](./authorization.html#use-cancancan). <VersionReq package="avo-authorization" version="4.4.1" /> |
 | `nil` | Uses the built-in nil client, which applies no policies. |
-| `String` | The class name of a custom client that implements the [client contract](#client-contract). |
+| `String` | The class name of a custom client that implements the [client contract](#client-contract), or of a subclass of a built-in client. |
 
 - **Type:** `Symbol`, `String`, or `nil`
 - **Default:** `:pundit` (the generated initializer sets it to `nil`)
+- **Validation:** `:pundit`, `:action_policy` and `:cancancan` raise `Avo::MissingGemError` when their gem isn't loaded.
 - **Without the add-on on your license:** a client set in the initializer refuses every resource, and no policy runs. Left unset or `nil`, policies are skipped. See [When the license lapses](./authorization.html#when-the-license-lapses).
 
 </Option>
@@ -126,6 +129,8 @@ end
 
 - **Type:** `Class`
 - **Default:** `nil`
+- **CanCanCan:** under the [`:cancancan`](#authorization_client) client, the Ability class the resource asks instead of `Ability`.
+- **Plain policy class:** under the [`:action_policy`](#authorization_client) and [`:cancancan`](#authorization_client) clients, it can also name a plain Ruby policy written Pundit-style, such as the ones [avo-ai](./ai.html) ships. Avo builds it with `new(user, record)`, asks each rule as a method, and scopes records with its `Scope` class. See [Use Action Policy](./authorization.html#use-action-policy) and [Use a different Ability for a resource](./authorization.html#use-a-different-ability-for-a-resource).
 
 </Option>
 
@@ -135,7 +140,7 @@ Called with the current `user` and the `record` (or the model class when there i
 
 <Option name="`index?`" headingSize="3">
 
-Controls the resource's sidebar entry in the auto-generated menu and access to the <Index /> view.
+Controls the resource's sidebar entry in the auto-generated menu and access to the <Index /> view. A [`summarizable`](./field-options-api.html#summarizable) column's distribution chart asks it too, or the parent's [`view_{association}?`](#view_association) for a column on an association panel. <VersionReq package="avo" version="4.3.8" />
 
 - **Type:** `Boolean`
 
@@ -187,9 +192,10 @@ Controls the edit button on the resource row and access to the <Edit /> view.
 
 <Option name="`update?`" headingSize="3">
 
-Controls whether changes to a record can be saved. `record` holds the submitted form values.
+Controls whether changes to a record can be saved. Asked twice on a save <VersionReq package="avo" version="4.3.8" />: once on the record as loaded from the database, then again once the submitted form values are filled in. Both have to allow the write.
 
 - **Type:** `Boolean`
+- **`record`:** the stored record on the first check, the record carrying the submitted values on the second
 
 <Image src="/assets/img/4_0/authorization/policy-update.webp" dark-src="/assets/img/4_0/authorization/policy-update-dark.webp" width="1960" height="722" alt="The Avo resource edit form with the Save button highlighted, illustrating the Pundit update? policy that controls whether a user can save changes." prompt="Save button highlighted on the resource edit form" />
 
@@ -262,10 +268,14 @@ Defined on the **parent** resource's policy. `{association}` is the association 
 
 <Option name="`view_{association}?`" headingSize="3">
 
-Controls whether the association panel is displayed on the parent record.
+Controls whether the association panel is displayed on the parent record. It also answers the requests behind the panel:
+
+- **The association's show route** (`/resources/:resource/:id/:related_name/:related_id`), where a `has_one` panel loads its frame from. That route also asks the related record's own [`show?`](#show), and looks a `has_many` row up inside the related resource's [policy scope](#policy-scope). <VersionReq package="avo" version="4.3.4" />
+- **The requests that list the association:** the panel's rows, its search, a [`summarizable`](./field-options-api.html#summarizable) column's chart, and [scope](./scopes.html) counts. Each has to name the resource the field lists with, its [`use_resource`](./associations/has_many.html#use_resource) when the field sets one. <VersionReq package="avo" version="4.3.8" />
 
 - **Type:** `Boolean`
 - **`record`:** the parent record
+- **Refusal:** `Avo::NotAuthorizedError`. A list requested under a resource the association field does not list with answers `ActiveRecord::RecordNotFound` (`404`)
 
 </Option>
 
@@ -294,6 +304,8 @@ Controls the detach button on each associated row.
 <Option name="`create_{association}?`" headingSize="3">
 
 Controls the `Create new {model}` button on the association panel. It also controls adding new rows to a [nested form](./associations/has_many.html#nested-in-forms): the form hides its "Add" button, and a save with a new row is refused.
+
+A record saved from that button is attached to the parent only when this method allows it. When it denies, the record is saved from its own fields. <VersionReq package="avo" version="4.5.3" />
 
 - **Type:** `Boolean`
 - **`record`:** the parent record
@@ -390,7 +402,7 @@ end
 | `detach_comments?` | `CommentPolicy#detach?` |
 | `view_comments?` | `CommentPolicy#index?` |
 
-Each delegate is called as `CommentPolicy.new(user, record)`. A method defined in the policy after the call overrides the generated one.
+Inside a Pundit policy, each delegate is called as `CommentPolicy.new(user, record)`. Inside an Action Policy policy, it's asked through `allowed_to?` with `with: CommentPolicy`, so `CommentPolicy`'s aliases and pre-checks apply. A method defined in the policy after the call overrides the generated one.
 
 - **Arguments:** `association_name` (`Symbol`), `policy_class` (`Class`)
 
@@ -442,6 +454,8 @@ end
 
 - **Type:** `Class` with a `resolve` method returning a relation
 - **Applies to:** the resource's own views, and the rows of `has_many` and `has_and_belongs_to_many` panels that list this resource. The association field's [`scope` option](./associations/has_many.html#add-scopes-to-associations) runs after it, on the narrowed query.
+- **Action Policy:** under the [`:action_policy`](#authorization_client) client, the policy's `relation_scope` takes this place. See [Scope records with `relation_scope`](./authorization.html#scope-records-with-relation-scope).
+- **CanCanCan:** under the [`:cancancan`](#authorization_client) client, `accessible_by(ability, :index)` takes this place. See [Scope records with `:index` rules](./authorization.html#scope-records-with-index-rules).
 
 </Option>
 
@@ -488,7 +502,7 @@ The surface the current request came through. Readable in field list methods and
 | Value | Set by |
 | --- | --- |
 | `:ui` | The admin panel |
-| `:api` | [`avo-api`](./rest-api.html) |
+| `:api` | [`avo-api`](./api.html) |
 | `:ai` | [`avo-ai`](./ai.html) |
 | `:mcp` | [`avo-mcp_server`](./mcp.html) |
 
@@ -508,7 +522,7 @@ A list that can't be resolved raises rather than falling back to no restriction.
 
 ## Client contract
 
-Methods a custom [`authorization_client`](#authorization_client) implements. The built-in `:pundit` client follows the same contract.
+Methods a custom [`authorization_client`](#authorization_client) implements. The built-in `:pundit` and `:action_policy` clients implement all of them. The `:cancancan` client implements all of them except `policy` and `policy!`, since an Ability is not a per-record policy object.
 
 Every method must accept keyword arguments it doesn't use, usually through `**`. Avo passes keys such as `policy_class:`, `raise_exception:` and `resource_class:`, and a method that doesn't accept them raises `ArgumentError`, which a UI check can swallow as a denial.
 

@@ -70,10 +70,41 @@ end
 
 Anyone who isn't a developer then has no Media Library at all — no menu item, no button in the editors, and a 404 on every Media Library URL.
 
-`visible` defaults to `true`, so an enabled Media Library is available to everyone who can sign in to Avo. Leave it there only if every Avo user may browse, rename and delete every uploaded asset.
+`visible` defaults to `true`, so an enabled Media Library is available to everyone who can sign in to Avo. What each of them finds in it follows your record policies, as [Which files a user sees](#which-files-a-user-sees) explains. In an app with no [authorization](./authorization) client, every one of them can browse, rename and delete every uploaded asset.
 
 :::warning
 Before Avo 4.1.7, `visible` hid the menu item but left the routes reachable by URL, so any authenticated Avo user could browse, rename and delete every asset. See [GHSA-cff8-4h3c-9r4q](https://github.com/avo-hq/avo/security/advisories/GHSA-cff8-4h3c-9r4q).
+:::
+
+## Which files a user sees
+
+<VersionReq package="avo" version="4.5.4" />
+
+`visible` decides who gets a Media Library. The files they find in it are decided by the [policies](./authorization) of the records those files are attached to, the same ones your resource pages ask.
+
+| In the Media Library                 | What it asks                                                                                 |
+| ------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Listing a file, in the picker too    | The file is attached to no record, or to one inside the user's [policy scope](./authorization.html#limit-which-records-a-user-sees) that also passes what opening it asks |
+| Opening a file                       | `show?` and `download_<field>?` on at least one record it is attached to, or `show?` alone where it is embedded in rich text |
+| Renaming it or editing its details   | `update?` on every record it is attached to                                                  |
+| Deleting it                          | `delete_<field>?` on every record it is attached to, or `update?` where it is embedded in rich text |
+
+A file the user may not open answers with a 404, like one that doesn't exist.
+
+The Media Library hands out the file itself, so it asks the same [`download_<field>?`](./authorization.html#authorize-file-attachments) as the Download button on the record's file field. A policy that has no such method answers as it does for the Download button. With Pundit that is a refusal, whether [`explicit_authorization`](./authorization-api.html#explicit_authorization) is on or off, and the files of that field stay out of the Media Library until you add the method.
+
+The policy scope narrows the list in the database, and `show?` and `download_<field>?` are then asked for each file on the page. A page can therefore show fewer files than its count says.
+
+- **A file attached to no record is shared.** A file uploaded straight to the Media Library belongs to nothing, so everyone the library is `visible` to can see it, rename it and delete it. That is what lets it be reused in the rich text editors.
+- **A file embedded in a rich text field** follows the record the field belongs to.
+- **A file attached to several records** opens when one of them allows it. **Attached to** names only the records the user can open and lists the others as "A record you can't open". Renaming and deleting need every record to agree.
+- **A file with no policy to ask is hidden.** That is a file on a model with no Avo resource, or one whose record was removed with `delete` or `delete_all`. Nobody can open, rename or delete it from the Media Library.
+- **A file on a single table inheritance record** follows the resource of the record's own class, or the one of its base class. <VersionReq package="avo" version="4.5.5" /> Before that, it needed a resource for the base class, or an entry for it in [`model_resource_mapping`](./customization-api.html#model_resource_mapping).
+
+Without an authorization client nothing is asked, here as everywhere else in Avo: everyone the library is `visible` to sees and manages every file.
+
+:::warning
+Before Avo 4.5.4, the Media Library asked no record policy to list, open or rename a file. Everyone it was `visible` to could do all three with every uploaded file. See [GHSA-vjc2-887v-jr32](https://github.com/avo-hq/avo/security/advisories/GHSA-vjc2-887v-jr32).
 :::
 
 ## Add it to the menu editor
@@ -106,6 +137,12 @@ Markdown files are shown as source, not rendered.
 A CSV table loads up to 1,000 rows at a time, and never more than 1 MB of the file per read — whichever limit it reaches first, so very wide rows arrive in smaller pages. Use **Load more rows** at the bottom of the table to load the next page, **View raw** to see the file as plain text instead, and **View as table** to come back.
 
 Plain text previews show the first 1 MB of the file. **Download** always gives you the whole file.
+
+The details next to the preview list every record the file is **Attached to**. Each one links to the record's <Show /> page when the record still exists and its model has an Avo resource. Anything else is listed as plain text, the model name and the id, such as `Post #12`. That covers a record deleted with `delete` or `delete_all`, which skip Active Storage's purge callbacks and leave the attachment behind, and a model with no resource, such as the `ActionText::RichText` an image embedded in a rich text field is attached to. <VersionReq package="avo" version="4.2.8" />
+
+With an authorization client, a record the user can't open is listed as "A record you can't open". See [Which files a user sees](#which-files-a-user-sees).
+
+**Delete** removes the file from your storage service along with its record in the database. When the file is attached to records, the confirmation names them, and deleting the file removes it from those records too. Each record is checked the same way as the delete button on its own file field: its `delete_<field>?` policy method has to allow it, and the record has to stay valid without the file. A file embedded in a rich text field asks `update?` on the record that field belongs to. If any record refuses, nothing is deleted and Avo tells you which record and why. <VersionReq package="avo" version="4.3.14" />
 
 :::info
 Text previews are read from your storage service by the server, so they work the same on local disk, S3, and the other Active Storage services. No extra configuration is needed.

@@ -1,3 +1,229 @@
+# Clean-URL twins of existing .html redirects (Netlify matches the path as requested)
+[[redirects]]
+from = "/4.0/editor"
+to = "/4.0/agentic-engineering.html#code-editors-and-llm-setup"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/customizable-controls"
+to = "/4.0/custom-controls.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/http-resources"
+to = "/4.0/http-resource.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/rest"
+to = "/4.0/api.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/3.0/actions"
+to = "/3.0/actions/overview.html"
+status = 301
+force = false
+
+# 4.0 pages folded into other pages
+[[redirects]]
+from = "/4.0/views-performance.html"
+to = "/4.0/performance.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/views-performance"
+to = "/4.0/performance.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/cache.html"
+to = "/4.0/performance.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/cache"
+to = "/4.0/performance.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/custom-asset-pipeline.html"
+to = "/4.0/asset-handling.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/custom-asset-pipeline"
+to = "/4.0/asset-handling.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/header-menu.html"
+to = "/4.0/menu-editor.html#header-menu"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/header-menu"
+to = "/4.0/menu-editor.html#header-menu"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/resource-cards.html"
+to = "/4.0/cards.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/resource-cards"
+to = "/4.0/cards.html"
+status = 301
+force = false
+
+# actions/ and forms-and-pages/ sub-pages merged into one guide each
+[[redirects]]
+from = "/4.0/actions/generate.html"
+to = "/4.0/actions.html#generate-an-action"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/actions/generate"
+to = "/4.0/actions.html#generate-an-action"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/actions/execution.html"
+to = "/4.0/actions.html#what-happens-when-an-action-runs"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/actions/execution"
+to = "/4.0/actions.html#what-happens-when-an-action-runs"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/forms-and-pages/generator.html"
+to = "/4.0/forms-and-pages.html#generate-forms-and-pages"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/forms-and-pages/generator"
+to = "/4.0/forms-and-pages.html#generate-forms-and-pages"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/forms-and-pages/guides-and-tutorials.html"
+to = "/4.0/forms-and-pages.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/forms-and-pages/guides-and-tutorials"
+to = "/4.0/forms-and-pages.html"
+status = 301
+force = false
+
+# audit-logging/ became one page; relative links on it resolved under /4.0/audit-logging/
+[[redirects]]
+from = "/4.0/audit-logging/overview.html"
+to = "/4.0/audit-logging.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/audit-logging/overview"
+to = "/4.0/audit-logging.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/audit-logging/rest-api.html"
+to = "/4.0/api.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/audit-logging/rest-api"
+to = "/4.0/api.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/3.0/audit-logging/overview.html"
+to = "/3.0/audit-logging/"
+status = 301
+force = false
+
+[[redirects]]
+from = "/3.0/audit-logging/overview"
+to = "/3.0/audit-logging/"
+status = 301
+force = false
+
+# old recipe name
+[[redirects]]
+from = "/2.0/recipes/use-own-helpers-in-resource-configuration.html"
+to = "/2.0/recipes/use-own-helpers-in-resource-files.html"
+status = 301
+force = false
+
+# v1 moved this under recipes/ (must sit above the /1.0/* rule)
+[[redirects]]
+from = "/1.0/rest-api-integration.html"
+to = "https://v1-docs.avohq.io/1.0/recipes/rest-api-integration.html"
+status = 301
+force = false
+
+# unversioned page that only exists under another name in 4.0
+[[redirects]]
+from = "/rest-api.html"
+to = "/4.0/api.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/rest-api"
+to = "/4.0/api.html"
+status = 301
+force = false
+
+
+# back-button.html was an empty [WIP] stub; the back button is documented as a control
+[[redirects]]
+from = "/4.0/back-button.html"
+to = "/4.0/custom-controls-api.html#back_button"
+status = 301
+force = false
+
+# Windsurf became Devin Desktop; keep existing Avo 4 setup links working.
+[[redirects]]
+from = "/4.0/llm-support/windsurf.html"
+to = "/4.0/llm-support/devin.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/llm-support/windsurf"
+to = "/4.0/llm-support/devin.html"
+status = 301
+force = false
+
 # the avo-intelligence add-on was renamed to avo-ai
 [[redirects]]
 from = "/4.0/intelligence.html"
@@ -84,7 +310,7 @@ force = false
 # 4.0 layout pages consolidated into fields-layout + fields-layout-api
 [[redirects]]
 from = "/4.0/resource-header.html"
-to = "/4.0/fields-layout.html#place-the-header"
+to = "/4.0/fields-layout.html#header"
 status = 301
 force = false
 
@@ -195,7 +421,7 @@ force = false
 
 [[redirects]]
 from = "/3.0/localization-scope.html"
-to = "/3.0/multi-language-urls.html"
+to = "/3.0/guides/multi-language-urls.html"
 status = 301
 force = false
 
@@ -273,7 +499,7 @@ force = false
 
 [[redirects]]
 from = "/search.html"
-to = "/4.0/search/resource-search.html"
+to = "/4.0/search.html"
 status = 301
 force = false
 
@@ -443,33 +669,165 @@ to = "/4.0/audit-logging.html"
 status = 301
 force = false
 
+# The REST API add-on is now called API, matching its name on avohq.io/pricing
+[[redirects]]
+from = "/4.0/rest-api.html"
+to = "/4.0/api.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/rest-api"
+to = "/4.0/api.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/rest-api.md"
+to = "/4.0/api.md"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/rest-api-api.html"
+to = "/4.0/api-api.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/rest-api-api"
+to = "/4.0/api-api.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/rest-api-api.md"
+to = "/4.0/api-api.md"
+status = 301
+force = false
+
 # REST API directory (overview + mount/generators/csrf/authentication) merged into a single page
 [[redirects]]
 from = "/4.0/rest-api/"
-to = "/4.0/rest-api.html"
+to = "/4.0/api.html"
 status = 301
 force = false
 
 [[redirects]]
 from = "/4.0/rest-api/mount.html"
-to = "/4.0/rest-api.html#mount-the-api"
+to = "/4.0/api.html#mount-the-api"
 status = 301
 force = false
 
 [[redirects]]
 from = "/4.0/rest-api/generators.html"
-to = "/4.0/rest-api.html#custom-controllers"
+to = "/4.0/api.html#custom-controllers"
 status = 301
 force = false
 
 [[redirects]]
 from = "/4.0/rest-api/csrf-protection.html"
-to = "/4.0/rest-api.html#csrf-protection"
+to = "/4.0/api-api.html#self.setup_csrf_protection"
 status = 301
 force = false
 
 [[redirects]]
 from = "/4.0/rest-api/authentication.html"
-to = "/4.0/rest-api.html#authentication"
+to = "/4.0/api.html#authentication"
+status = 301
+force = false
+
+# Splats last, so the specific rules above win. force = false: a real file always wins.
+# Relative links on /4.0/audit-logging/ (served with a trailing slash) resolve here
+[[redirects]]
+from = "/4.0/audit-logging/*"
+to = "/4.0/:splat"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/actions/*"
+to = "/4.0/actions.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/forms-and-pages/*"
+to = "/4.0/forms-and-pages.html"
+status = 301
+force = false
+
+# Unversioned URLs go to the current version
+[[redirects]]
+from = "/associations/*"
+to = "/4.0/associations/:splat"
+status = 301
+force = false
+
+[[redirects]]
+from = "/guides/*"
+to = "/4.0/guides/:splat"
+status = 301
+force = false
+
+[[redirects]]
+from = "/fields/*"
+to = "/4.0/fields/:splat"
+status = 301
+force = false
+
+[[redirects]]
+from = "/:page"
+to = "/4.0/:page"
+status = 301
+force = false
+
+# Avo 3 URL shapes under /4.0/
+# -------------------------
+# Tutorials, blog posts and READMEs written against Avo 3 keep these paths and only
+# swap the version segment. avo-hq/avo#5035 fixed two of them in Avo's own README.
+
+# the actions directory became one guide; actions.html links its API page
+[[redirects]]
+from = "/4.0/actions/*"
+to = "/4.0/actions.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/custom-asset-pipeline.html"
+to = "/4.0/asset-handling.html"
+status = 301
+force = false
+
+# cache and views-performance merged into performance.html
+[[redirects]]
+from = "/4.0/cache.html"
+to = "/4.0/performance.html#cache-store-selection"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/views-performance.html"
+to = "/4.0/performance.html#log-viewcomponent-loading-times-and-allocations"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/cover-and-profile-photos.html"
+to = "/4.0/cover-and-avatar.html"
+status = 301
+force = false
+
+[[redirects]]
+from = "/4.0/stimulus-integration.html"
+to = "/4.0/javascript.html"
+status = 301
+force = false
+
+# cluster and its alias row are gone in Avo 4; the upgrade guide names the replacement
+[[redirects]]
+from = "/4.0/resource-clusters.html"
+to = "/4.0/avo-3-avo-4-upgrade.html#removed-cluster-and-its-alias-row-in-favor-of-width"
 status = 301
 force = false

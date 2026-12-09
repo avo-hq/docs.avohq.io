@@ -64,8 +64,8 @@ Avo.configure do |config|
 end
 ```
 
-:::info Pundit alternative
-If you'd rather use another library, such as Action Policy, see [Use a different authorization library](#use-a-different-authorization-library).
+:::info Action Policy, CanCanCan and other libraries
+If your app authorizes with Action Policy or CanCanCan, Avo has a built-in client for each. See [Use Action Policy](#use-action-policy) and [Use CanCanCan](#use-cancancan). For another library, see [Use a different authorization library](#use-a-different-authorization-library).
 :::
 
 ## Write a policy
@@ -141,7 +141,9 @@ class PostPolicy < ApplicationPolicy
 end
 ```
 
-`create?` and `update?` run when the form is saved, so `record` already holds the submitted values. Use that if the answer depends on what the user typed.
+`create?` runs when the form is saved, so `record` already holds the submitted values. Use that if the answer depends on what the user typed.
+
+`update?` runs twice on a save. <VersionReq package="avo" version="4.3.8" /> Avo asks it on the record as loaded from the database, then again with the submitted values filled in, and both have to allow the write. A rule like `record.user_id == user.id` has to hold for the record as it exists, so submitting a new `user_id` can't make a record pass its own check. A [`react_on`](./field-options-api.html#react_on) re-render of an open edit form asks `edit?` the same way.
 
 If you use the [menu editor](./menu-editor.html), `index?` doesn't hide its items. Add the check to the item's [`visible`](./menu-editor.html#item-visibility) block instead.
 
@@ -198,7 +200,14 @@ Methods for panel-level controls (`view_`, `create_`, `attach_`, `act_on_`) get 
 
 If you want to hide the whole comments panel, use `view_comments?`. If you want to hide only the view button on each row, use `show_comments?`.
 
-These methods only control buttons. Access to the comment's own pages is still decided by `CommentPolicy`, so if `CommentPolicy#edit?` allows it, a user can reach the edit page by URL even when `edit_comments?` hides the button. Likewise, running an action from the comments panel also needs `CommentPolicy#act_on?` for each selected comment, whatever `act_on_comments?` allows.
+Most of these methods only control buttons. Access to the comment's own pages is still decided by `CommentPolicy`, so if `CommentPolicy#edit?` allows it, a user can reach the edit page by URL even when `edit_comments?` hides the button. Likewise, running an action from the comments panel also needs `CommentPolicy#act_on?` for each selected comment, whatever `act_on_comments?` allows.
+
+`view_comments?` is the exception: it also answers the requests behind the panel.
+
+- **The association's show route.** <VersionReq package="avo" version="4.3.4" /> `/resources/posts/:id/comments/:comment_id` renders one comment's show page. A `has_one` panel loads its frame from it, and for a `has_many` it is reachable by URL. It asks `view_comments?`, then `CommentPolicy#show?` for the comment, and looks a `has_many` row up inside `CommentPolicy::Scope`, so a comment the scope doesn't hold is not found. Before that, anyone who could see the post could open any of its comments ([GHSA-x65r-p6hf-94hv](https://github.com/avo-hq/avo/security/advisories/GHSA-x65r-p6hf-94hv)).
+- **The requests that list the association.** <VersionReq package="avo" version="4.3.8" /> The panel's rows, its search, a [`summarizable`](./field-options-api.html#summarizable) column's chart, and [scope](./scopes.html) counts all ask `view_comments?`. Each has to name the resource the association field lists with, its [`use_resource`](./associations/has_many.html#use_resource) when the field sets one, and answers `404` otherwise ([GHSA-5qcq-2vq9-62hj](https://github.com/avo-hq/avo/security/advisories/GHSA-5qcq-2vq9-62hj)).
+
+`create_comments?` guards a request too. <VersionReq package="avo" version="4.5.3" /> The form behind the panel's `Create new` button names the post in its `via_*` params, and Avo attaches the new comment to that post only when the post's resource has a comments panel over that association and the user passes `view_comments?` and `create_comments?`. Any other request is saved from the comment's own fields, so a [`disabled`](./field-options-api.html#disabled) `post` field, or one the resource doesn't declare, stays empty. `CommentPolicy#create?` is then asked again with the post set, so it can read `record.post` ([GHSA-588g-rm6g-9xrw](https://github.com/avo-hq/avo/security/advisories/GHSA-588g-rm6g-9xrw)).
 
 ### Reuse another policy for an association
 
@@ -234,6 +243,8 @@ class PostPolicy < ApplicationPolicy
   end
 end
 ```
+
+In an [Action Policy](#use-action-policy) policy, ask `allowed_to?(:edit?, record, with: CommentPolicy)` instead.
 
 Keeping the two sets of rules separate is sometimes what you want. If `ContractPolicy#edit?` lets admins edit any contract, `UserPolicy#edit_contracts?` can still hide the edit button when those contracts are listed on a user.
 
@@ -275,6 +286,8 @@ end
 
 The same methods authorize file fields in [actions](./actions.html) that run on the resource. An action on `Avo::Resources::Post` with `field :cover_photo, as: :file` checks `PostPolicy#upload_cover_photo?`.
 
+The [Media Library](./media-library.html#which-files-a-user-sees) asks the record's policy too. It lists and opens a file only when the file is attached to a record inside the user's policy scope that allows `show?` and `download_{FIELD_ID}?`, and it asks `update?` to rename the file and `delete_{FIELD_ID}?` to delete it. <VersionReq package="avo" version="4.5.4" />
+
 ## Limit which records a user sees
 
 Add a [`Scope`](./authorization-api.html#Scope) to the policy to filter the records on the <Index />, <Show />, and <Edit /> views:
@@ -311,7 +324,7 @@ class PostPolicy < ApplicationPolicy
 end
 ```
 
-A non-admin never sees `budget` on the index table, the show page, the edit form, in global search, in a `record_link`, through the [REST API](./rest-api.html), in the [AI chat](./ai.html), or over [MCP](./mcp.html). They can't set it with a hand-built form submission either, because it's gone from the permitted params too.
+A non-admin never sees `budget` on the index table, the show page, the edit form, in global search, in a `record_link`, through the [API](./api.html), in the [AI chat](./ai.html), or over [MCP](./mcp.html). They can't set it with a hand-built form submission either, because it's gone from the permitted params too.
 
 ### Allow or deny fields
 
@@ -342,6 +355,12 @@ If a list can't be resolved, Avo raises instead of showing everything. See the [
 
 A policy that declares neither list restricts nothing, whatever `explicit_authorization` says.
 
+:::info A policy that refuses a nil user
+Some policies raise in their constructor when there is no current user (`raise Pundit::NotAuthorizedError, "must be logged in" if user.nil?`), and a resource built in a job, a mailer, a rake task or a model spec has no user. When the policy declares neither list there is nothing to read from it, so `avo-authorization` swallows that error and the answer is "no restriction". <VersionReq package="avo-authorization" version="4.2.2" />
+
+Declare a list and the error propagates, because resolution never falls open. Hand those call sites a user, or let the constructor accept a nil user and have the list answer restrictively for it. The list's own body never runs when the constructor raises first.
+:::
+
 ### What a withheld field is withheld from
 
 Denied means invisible and unsettable, from one list. A withheld field is:
@@ -349,7 +368,7 @@ Denied means invisible and unsettable, from one list. A withheld field is:
 - Not rendered on the <Index />, <Show /> and <Edit /> views, including inside a `panel`, `tabs` or `sidebar` block, and not offered as a dynamic filter.
 - Not in the permitted params, so a form post naming it doesn't set it. Nested forms inherit this.
 - Not used as a record's title. Global search results, breadcrumbs, `record_link` fields and association pickers name the record by its id when its title attribute is withheld.
-- Not in the [REST API](./rest-api.html)'s responses, and not settable through it.
+- Not in the [API](./api.html)'s responses, and not settable through it.
 - Not returned, named or written by the [AI assistant](./ai.html)'s tools or over the [MCP server](./mcp.html). Columns with no declared field are never exposed to those surfaces either.
 - Not in the changeset an [audit trail](./audit-logging.html) row previews. The stored row is unchanged.
 - Not writable by dragging a card on a [kanban board](./kanban-boards.html) grouped by it.
@@ -382,7 +401,6 @@ The policy removes fields first, then any `visible:` block narrows what's left. 
 - **A column no field declares can't be governed.** To govern a column, declare a field for it.
 - **"May see but may not write"** isn't expressible in one list. See [Let a user see a field but not change it](#let-a-user-see-a-field-but-not-change-it).
 - **Kanban's read side.** The column a card sits in discloses the value of the board's grouping property. A drag that would write a withheld field is refused, but the board still renders.
-- **avo-query doesn't participate.** It generates SQL from the schema and can't resolve a policy's lists.
 
 ## Let a user see a field but not change it
 
@@ -484,6 +502,12 @@ That covers a lapsed or downgraded license, and a development, test or CI enviro
 
 If your initializer has no `authorization_client` line (Avo then uses `:pundit`), or sets it to `nil`, an unlicensed app skips your policies instead, and anyone who can sign in to Avo can reach everything.
 
+### When the license can't be validated
+
+A license Avo can't confirm is a different case from one without the add-on. Once the [grace period](./licensing.html#when-the-license-can-t-be-validated) ends, or when no valid answer was ever held, Avo pauses the whole admin with a "Temporarily unavailable" page. No policy is skipped, because no page is served. <VersionReq package="avo-licensing" version="4.4.0" />
+
+If you set [`run_community_admin_without_valid_license`](./customization-api.html#run_community_admin_without_valid_license) to `true`, the admin keeps running instead, and your policies are not applied. Anyone who can sign in to Avo can reach everything, so turn it on only if that is acceptable for your app. A valid license that lacks `avo-authorization` still fails closed when your initializer sets a client, with the setting on or off.
+
 :::tip
 If every resource is refused at once, check the license before the policies.
 :::
@@ -506,85 +530,313 @@ In production, the entry names only the policy and the action:
 web     | [Avo->] Unauthorized action 'act_on?' for 'UserPolicy'
 ```
 
-## Use a different authorization library
+## Use Action Policy
 
-Write a small client class that adapts your library to Avo, and point [`authorization_client`](./authorization-api.html#authorization_client) at it:
+<VersionReq package="avo-authorization" version="4.4.1" />
+
+If your app authorizes with [Action Policy](https://github.com/palkan/action_policy), set [`authorization_client`](./authorization-api.html#authorization_client) to `:action_policy`. Avo ships the client, so you don't write an adapter.
+
+```ruby
+# Gemfile
+gem "action_policy"
+```
 
 ```ruby
 # config/initializers/avo.rb
 Avo.configure do |config|
-  config.authorization_client = "Avo::ActionPolicyAuthorizationClient"
+  config.authorization_client = :action_policy
 end
 ```
 
-The client implements `authorize`, `policy`, `policy!` and `apply_policy`, and raises `Avo::NotAuthorizedError` on denial rather than returning `false`. The [client contract](./authorization-api.html#client-contract) has the signatures and rules. Here's a complete [Action Policy](https://github.com/palkan/action_policy) client:
+:::warning Beta
+The Action Policy client is a beta feature of `avo-authorization`, tested with `action_policy` `0.7.8`.
+:::
+
+If Action Policy is new to the app, run `bin/rails g action_policy:install` to generate `ApplicationPolicy`, and `bin/rails g action_policy:policy Post` for each model Avo shows. If the `action_policy` gem isn't in the bundle, Avo raises `Avo::MissingGemError`.
+
+Avo looks policies up at the top level, as it does with Pundit, so `Post` gets `PostPolicy`. It asks them the same [resource](#write-a-policy), [association](#authorize-association-controls) and [file](#authorize-file-attachments) rules. [`explicit_authorization`](./authorization-api.html#explicit_authorization), [`raise_error_on_missing_policy`](./authorization-api.html#raise_error_on_missing_policy) and a resource's [`authorization_policy`](./authorization-api.html#authorization_policy) work as they do with Pundit. The sections below cover what an Action Policy policy writes differently.
+
+A plain Ruby policy written Pundit-style, without `ActionPolicy::Base`, works too, such as the ones [avo-ai](./ai.html) ships. Avo builds it with `new(user, record)`, asks each rule as a method, and scopes records with its `Scope` class. Give it a `Scope`, or a page that lists its model raises, as it does for a policy without `relation_scope`.
+
+### Scope records with `relation_scope`
+
+Where a Pundit policy has a `Scope` class, an Action Policy policy has a `relation_scope`. Avo uses it wherever it would use the Pundit `Scope`, as [Limit which records a user sees](#limit-which-records-a-user-sees) describes.
 
 ```ruby
-# app/services/avo/action_policy_authorization_client.rb
-module Avo
-  class ActionPolicyAuthorizationClient
-    include ::ActionPolicy::Behaviour
+# app/policies/post_policy.rb
+class PostPolicy < ApplicationPolicy
+  relation_scope do |relation|
+    next relation if user.admin?
 
-    authorize :user
-    attr_accessor :user
-
-    def authorize(user, record, action, policy_class: nil, **)
-      self.user = user
-      authorize!(record, to: action.to_sym, with: policy_class)
-    rescue ActionPolicy::Unauthorized => error
-      raise Avo::NotAuthorizedError, error.message
-    end
-
-    def policy(user, record, **)
-      policy!(user, record)
-    rescue Avo::NoPolicyError
-      nil
-    end
-
-    def policy!(user, record, **)
-      self.user = user
-      policy_for(record:)
-    rescue ActionPolicy::NotFound => error
-      raise Avo::NoPolicyError, error.message
-    end
-
-    def apply_policy(user, model, policy_class: nil, **)
-      policy = if policy_class.present?
-        policy_class.new(model, user:)
-      else
-        policy!(user, model)
-      end
-
-      policy.apply_scope(model, type: :active_record_relation)
-    end
+    relation.where(published: true)
   end
 end
 ```
 
-Avo passes `action` as a String (`"index?"`), and Action Policy looks up `alias_rule` and `default_rule` by Symbol. Without `to_sym`, an aliased rule skips its alias and is denied.
+A policy without a `relation_scope` makes every page that lists that model raise `ActionPolicy::UnknownScopeType`, rather than list every row. `bin/rails g action_policy:policy` leaves the scope commented out, so write one, or `relation_scope { |relation| relation }` to list every record on purpose. A model with no policy at all behaves as it does with Pundit: Avo doesn't filter its records, or raises `Avo::NoPolicyError` when `raise_error_on_missing_policy` is on.
 
-Place policies under the `Avo` namespace, or configure Action Policy's lookup to match your app:
+### Field lists and inherited association rules
+
+[`whitelisted_fields`](./authorization-api.html#whitelisted_fields) and [`blacklisted_fields`](./authorization-api.html#blacklisted_fields) work the same on an Action Policy policy, and so does [`inherit_association_from_policy`](./authorization-api.html#inherit_association_from_policy). Include the helpers in `ApplicationPolicy` as you would with Pundit:
 
 ```ruby
-# app/policies/avo/equipment_policy.rb
-module Avo
-  class EquipmentPolicy < ApplicationPolicy
-    def index?
-      true
-    end
+# app/policies/application_policy.rb
+class ApplicationPolicy < ActionPolicy::Base
+  include Avo::Authorization::Concerns::PolicyHelpers
 
-    def new?
-      user.admin?
-    end
-
-    def create?
-      user.admin?
-    end
+  def blacklisted_fields
+    [:api_secret]
   end
 end
 ```
 
-If you also want [field lists](#hide-fields-from-a-user), add the two optional [field methods](./authorization-api.html#permitted_field_ids) to the client. More community examples are in [this issue](https://github.com/avo-hq/avo/issues/1922).
+```ruby
+# app/policies/post_policy.rb
+class PostPolicy < ApplicationPolicy
+  inherit_association_from_policy :comments, CommentPolicy
+end
+```
+
+The inherited rules go through Action Policy, so `CommentPolicy`'s aliases and pre-checks apply to them.
+
+### Authorize association controls with `alias_rule`
+
+A rule you name in `alias_rule` counts as defined for `explicit_authorization`, the same as a method.
+
+Avo checks an association rule (`view_comments?`, `attach_comments?`, `detach_comments?`, `create_comments?`, `act_on_comments?` and the rest) only when the policy defines it as a method or names it in `alias_rule`. Action Policy's `default_rule` (`manage?`) and `pre_check` never make a missing association rule exist. With `explicit_authorization = true`, a control whose rule is missing is hidden. With `false`, it's allowed, whatever `manage?` says. A `has_one` field's Create and Attach buttons are the exception, with either library: they show unless `create_{association}?` or `attach_{association}?` denies.
+
+Resource and file rules are different. Avo asks the policy for them directly, so Action Policy resolves them as it does anywhere else in your app, `default_rule` and pre-checks included.
+
+To send association rules through `manage?` and your pre-checks too, alias them:
+
+```ruby
+# app/policies/post_policy.rb
+class PostPolicy < ApplicationPolicy
+  alias_rule :view_comments?, :attach_comments?, to: :manage?
+end
+```
+
+### Authorize without a signed-in user
+
+`ActionPolicy::Base` declares `authorize :user` without `allow_nil`, so a check with no user fails with `ActionPolicy::AuthorizationContextMissing`. If your app authorizes without a user, for example in an API request or a background job, allow a nil user in `ApplicationPolicy` and handle it in your rules:
+
+```ruby
+# app/policies/application_policy.rb
+class ApplicationPolicy < ActionPolicy::Base
+  authorize :user, allow_nil: true
+end
+```
+
+Field lists treat that error the way they treat a Pundit policy that refuses a nil user. See [Allow or deny fields](#allow-or-deny-fields).
+
+### Keep policies under the `Avo` namespace
+
+Avo looks up `PostPolicy`, not `Avo::PostPolicy`. If your Avo policies live under `Avo::`, as earlier versions of this page advised, subclass the client and point Action Policy's namespace lookup at `Avo`:
+
+```ruby
+# app/services/namespaced_action_policy_client.rb
+class NamespacedActionPolicyClient < Avo::Authorization::Clients::ActionPolicyClient
+  def authorization_namespace
+    ::Avo
+  end
+
+  def authorization_strict_namespace
+    true
+  end
+end
+```
+
+```ruby
+# config/initializers/avo.rb
+Avo.configure do |config|
+  config.authorization_client = "NamespacedActionPolicyClient"
+end
+```
+
+Avo now uses `Avo::PostPolicy` for `Post`. Because `authorization_strict_namespace` returns `true`, Action Policy doesn't fall back to a top-level `PostPolicy` when `Avo::PostPolicy` is missing, so a model with no `Avo::` policy counts as having none, and under `explicit_authorization = false` it's allowed everything.
+
+The adapter earlier versions of this page showed looked policies up at the top level. If you copied it, your `Avo::` policies may never have run, and this subclass turns them on. Check which policies answered before you switch.
+
+### Pass more context than the user
+
+The client hands each policy the `user`. If your policies need more, such as the current account, subclass the client and declare it with `authorize`:
+
+```ruby
+# app/services/account_action_policy_client.rb
+class AccountActionPolicyClient < Avo::Authorization::Clients::ActionPolicyClient
+  authorize :account, through: :current_account
+
+  def current_account
+    Current.account
+  end
+end
+```
+
+```ruby
+# app/policies/application_policy.rb
+class ApplicationPolicy < ActionPolicy::Base
+  authorize :account
+end
+```
+
+Then set `config.authorization_client = "AccountActionPolicyClient"`. `current_account` runs in the client, not in a controller. Avo's controllers don't inherit your `ApplicationController`, so a `before_action` there that sets `Current.account` doesn't run on Avo's pages, and every check raises `ActionPolicy::AuthorizationContextMissing`. Set the account in a concern you [include in `Avo::ApplicationController`](./avo-application-controller.html#responsibly-extending-the-applicationcontroller), or derive it from the user, such as `Avo::Current.user&.account`.
+
+## Use CanCanCan
+
+<VersionReq package="avo-authorization" version="4.4.1" />
+
+If your app authorizes with [CanCanCan](https://github.com/CanCanCommunity/cancancan), set [`authorization_client`](./authorization-api.html#authorization_client) to `:cancancan`. Avo asks your `Ability` the questions it asks a Pundit policy, so you write no adapter and no policy classes.
+
+```ruby
+# Gemfile
+gem "cancancan"
+```
+
+```ruby
+# config/initializers/avo.rb
+Avo.configure do |config|
+  config.authorization_client = :cancancan
+end
+```
+
+:::warning Beta
+The CanCanCan client is a beta feature of `avo-authorization`, tested with `cancancan` `3.7.0`.
+:::
+
+Avo builds `Ability.new(user)` with the current user and asks it each rule by name, without the question mark: `index?` becomes `:index` and `view_comments?` becomes `:view_comments`. A rule the Ability doesn't grant is denied, on a model it names no rule for too, so [`raise_error_on_missing_policy`](./authorization-api.html#raise_error_on_missing_policy) never raises under this client. If the `cancancan` gem isn't in the bundle, Avo raises `Avo::MissingGemError`.
+
+CanCanCan's own aliases cover part of what Avo asks: `:read` covers `index` and `show`, `:create` covers `new`, and `:update` covers `edit`. Avo also asks `search`, `preview`, `act_on` and `reorder`, and the [association](#authorize-association-controls) and [file](#authorize-file-attachments) rules, which no alias covers. Grant them, or alias them to a rule you already write:
+
+```ruby
+# app/models/ability.rb
+class Ability
+  include CanCan::Ability
+
+  def initialize(user)
+    alias_action :search, :preview, to: :read
+    return if user.nil?
+
+    can :read, Post
+    can :manage, :all if user.admin?
+  end
+end
+```
+
+If you rename the methods with [`authorization_methods`](./authorization-api.html#authorization_methods), Avo asks the new names: `search: "avo_search?"` asks `:avo_search`.
+
+Avo looks for a class named `Ability` and passes it the user alone. If yours has another name, subclass the client and point `authorization_client` at it:
+
+```ruby
+# app/services/admin_ability_client.rb
+class AdminAbilityClient < Avo::Authorization::Clients::CancancanClient
+  def find_policy_class(_record)
+    AdminAbility
+  end
+end
+```
+
+```ruby
+# config/initializers/avo.rb
+Avo.configure do |config|
+  config.authorization_client = "AdminAbilityClient"
+end
+```
+
+If the Ability needs more than the user, such as the current account, read it from your app's `Current` attributes, set in a concern you [include in `Avo::ApplicationController`](./avo-application-controller.html#responsibly-extending-the-applicationcontroller).
+
+### Scope records with `:index` rules
+
+Where a Pundit policy has a `Scope` class, Avo asks for `accessible_by(ability, :index)`. The conditions on the rules that cover `:index` (`:read` and `:manage` do) decide which records a user sees, everywhere [Limit which records a user sees](#limit-which-records-a-user-sees) describes:
+
+```ruby
+# app/models/ability.rb
+can :read, Post, published: true
+can :read, Post, user_id: user.id
+```
+
+Avo finds the record for the <Show /> and <Edit /> views through the same scope, so a user who can't `:index` a record can't open it either, even with `can :show`.
+
+A rule that covers `:index` with only a block has no SQL, so a page that lists that model raises `CanCan::Error` instead of listing every row. Give the rule hash conditions.
+
+### Name association rules on the record Avo asks about
+
+Avo asks an [association rule](#authorize-association-controls) about the parent record for the panel's own controls, `view_`, `create_`, `attach_` and `act_on_`, and about each associated record for its row controls, `show_`, `edit_`, `destroy_`, `detach_` and `reorder_`. On a post's comments panel:
+
+```ruby
+# app/models/ability.rb
+can %i[view_comments create_comments attach_comments], Post
+can :show_comments, Comment
+can %i[edit_comments destroy_comments], Comment, user_id: user.id
+```
+
+To answer a row rule with a rule the Ability already has, alias it. Then `can :update, Comment, user_id: user.id` decides `edit_comments` too, as [`inherit_association_from_policy`](./authorization-api.html#inherit_association_from_policy) does for a Pundit policy:
+
+```ruby
+# app/models/ability.rb
+alias_action :edit_comments, to: :update
+alias_action :destroy_comments, to: :destroy
+```
+
+An association rule counts as defined for [`explicit_authorization`](./authorization-api.html#explicit_authorization) when a `can` or `cannot` rule covers it on the model Avo asks about: the parent for the panel's controls, the associated model for row controls. `:manage` and `:all` count, so `can :manage, Comment` covers `edit_comments`, but `can :manage, Post` doesn't. When no rule covers it, `explicit_authorization` decides as it does with Pundit: `false` shows the control and `true`, the default, hides it. A `has_one` field's Create and Attach buttons are the exception, as with the other clients: they show unless their rule denies.
+
+### Hide fields with `:read` rules
+
+Instead of `whitelisted_fields` and `blacklisted_fields`, list attributes on the rules that cover `:index` or `:show`, which `:read`, `:manage` and your own aliases of either do. Avo reads them as the same two lists, so a field they withhold is withheld everywhere [Hide fields from a user](#hide-fields-from-a-user) describes:
+
+```ruby
+# app/models/ability.rb
+can :read, Post
+cannot :read, Post, [:budget, :internal_notes] unless user.admin?
+
+can :read, User, [:id, :name, :email]
+```
+
+- A `cannot` with attributes is the denylist. It withholds those fields whatever order the rules are in.
+- A `can` with attributes is the allowlist. A `can` with none allows every field. Once an allowlist exists, a record no `can` covers gets no field.
+- With no rule that lists attributes, Avo restricts no field.
+- Name field ids, not columns, as in the lists: `:author` covers `author_id` for a `belongs_to`.
+- A rule with conditions counts only for the records that meet them. Each row of an index is checked against its own record.
+- Where Avo has no record to check, such as an audit trail preview, or conditions Ruby can't check, such as raw SQL, it reads rules strictly. A `cannot` withholds its fields, and a `can` allows none unless it has no conditions and names the model itself, not a subclass. Give the fields every user may see a rule without conditions, such as `can :read, User, [:id, :name]` beside `can :read, User, [:email], id: user.id`.
+- Attribute rules on other actions aren't read. A list decides both whether a user sees a field and whether they can set it, so `cannot :update, User, [:role]` doesn't stop an edit. To show a field a user can't change, see [Let a user see a field but not change it](#let-a-user-see-a-field-but-not-change-it).
+
+### Use a different Ability for a resource
+
+A resource's [`authorization_policy`](./authorization-api.html#authorization_policy) names the Ability class it asks instead of `Ability`:
+
+```ruby
+# app/avo/resources/photo_comment.rb
+class Avo::Resources::PhotoComment < Avo::BaseResource
+  self.model_class = "Comment"
+  self.authorization_policy = PhotoCommentAbility
+end
+```
+
+It can also name a plain Ruby policy written Pundit-style, such as the ones [avo-ai](./ai.html) ships. Avo builds it with `new(user, record)`, asks each rule as a method, and scopes records with its `Scope` class, so that resource follows its policy instead of your `Ability`. Without a `Scope`, its records come from your Ability's `:index` rules.
+
+### Handle a nil user
+
+Where there is no user, such as an API request or a background job, Avo builds `Ability.new(nil)`, so write the Ability to handle a nil user. An Ability that returns early for a nil user, as the one above does, grants it nothing, so it reads no record and its field rules don't matter. If a nil user may read records, put its `cannot :read` lists before the return.
+
+An Ability that raises for a nil user makes field lists raise instead of restricting nothing, as a Pundit policy that refuses a nil user does. See [Allow or deny fields](#allow-or-deny-fields).
+
+## Use a different authorization library
+
+Avo has built-in clients for Pundit, [Action Policy](#use-action-policy) and [CanCanCan](#use-cancancan). For any other library, write a class that adapts it and point [`authorization_client`](./authorization-api.html#authorization_client) at its name:
+
+```ruby
+# config/initializers/avo.rb
+Avo.configure do |config|
+  config.authorization_client = "CustomAuthorizationClient"
+end
+```
+
+The client implements `authorize`, `policy`, `policy!` and `apply_policy`. The [client contract](./authorization-api.html#client-contract) has the signatures. Three rules keep it working:
+
+- `authorize` raises `Avo::NotAuthorizedError` on denial. Avo ignores its return value, so a client that returns `false` allows the action.
+- Every method accepts keyword arguments it doesn't use, through `**`. Avo passes keys such as `policy_class:` and `raise_exception:`.
+- Avo passes the rule as a String, such as `"index?"`. Convert it if your library looks rules up by Symbol.
+
+If you also want [field lists](#hide-fields-from-a-user), add the two optional [field methods](./authorization-api.html#permitted_field_ids) to the client.
 
 ## Manage roles with Rolify
 

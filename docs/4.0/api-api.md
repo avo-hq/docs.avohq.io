@@ -2,16 +2,16 @@
 license: addon
 addon_link: https://avohq.io/addons/api
 outline: [2, 3]
-guide: ./rest-api.html
+guide: ./api.html
 prev:
-  text: "REST API"
-  link: "./rest-api.html"
+  text: "API"
+  link: "./api.html"
 next: false
 ---
 
-# REST API reference
+# API reference
 
-Per-item reference for the `avo-api` add-on's public surface. For task-oriented documentation and worked examples, see the [REST API guide](./rest-api.html).
+Per-item reference for the `avo-api` add-on's public surface. For task-oriented documentation and worked examples, see the [API guide](./api.html).
 
 The add-on has no initializer configuration — no `Avo::Api.configure` block, environment variable, or credential. Its surface is a route helper, the generators, the controller hooks, and two public methods, all listed below.
 
@@ -123,7 +123,7 @@ Both hooks live on your app's `BaseResourcesController` (`app/controllers/avo/ap
 
 <Option name="`setup_authentication`">
 
-Instance-level `before_action` that authenticates every request. The default implementation accepts a request carrying a valid [API token](./rest-api.html#authentication) and rejects everything else. Override it to [bring your own scheme](./rest-api.html#bring-your-own-authentication); in an override, `super` accepts valid tokens alongside yours, and omitting `super` opts out of tokens entirely.
+Instance-level `before_action` that authenticates every request. The default implementation accepts a request carrying a valid [API token](./api.html#authentication) and rejects everything else. Override it to [bring your own scheme](./api.html#bring-your-own-authentication); in an override, `super` accepts valid tokens alongside yours, and omitting `super` opts out of tokens entirely.
 
 ```ruby
 # app/controllers/avo/api/resources/v1/base_resources_controller.rb
@@ -166,15 +166,15 @@ Beyond the two hooks, `BaseResourcesController` exposes these methods to overrid
 | Actions | `index`, `show`, `create`, `update`, `destroy` |
 | Result callbacks | `create_success_action`, `create_fail_action`, `update_success_action`, `update_fail_action`, `destroy_success_action`, `destroy_fail_action` |
 | Serialization | `serialize_records(resources, view)`, `serialize_record(resource, view)`, `serialize_field_value(field)` |
-| Saving | `save_record_action`, `destroy_record_action`: both call the resource's `save_record` and `destroy_record`, which is where an [array resource](./rest-api.html#array-resources) defines its writes |
+| Saving | `save_record_action`, `destroy_record_action`: both call the resource's `save_record` and `destroy_record`, which is where an [array resource](./api.html#array-resources) defines its writes |
 
-The guide has a [worked example](./rest-api.html#custom-controllers).
+The guide has a [worked example](./api.html#custom-controllers).
 
 ## Public API
 
 <Option name="`Avo::Api.token_request?`">
 
-`true` while a valid API token is authenticating the request in flight, `false` otherwise. This is the supported guard for a [`config.authenticate_with`](./rest-api.html#your-apps-own-authentication-still-runs) block that can't be satisfied for token traffic — guard on it rather than on anything inside the gem's controllers.
+`true` while a valid API token is authenticating the request in flight, `false` otherwise. This is the supported guard for a [`config.authenticate_with`](./api.html#your-app-s-own-authentication-still-runs) block that can't be satisfied for token traffic — guard on it rather than on anything inside the gem's controllers.
 
 ```ruby
 # config/initializers/avo.rb
@@ -205,8 +205,8 @@ raise Avo::Api::AuthenticationError if @api_user.nil?
 | --- | --- |
 | `200` | Success |
 | `201` | Created |
-| `401` | Authentication failed or missing — an absent, malformed, unknown, expired, revoked, or orphaned token all look the same ([why](./rest-api.html#token-lifecycle)) |
-| `403` | Refused on permission. `reason` says which: `token_entitlement` (outside the token's [grants](./rest-api.html#entitle-a-token)) or `policy` (a policy method denied it) — see [the three refusals](./rest-api.html#tell-the-three-refusals-apart) |
+| `401` | Authentication failed or missing — an absent, malformed, unknown, expired, revoked, or orphaned token all look the same ([why](./api.html#token-lifecycle)) |
+| `403` | Refused on permission. `reason` says which: `token_entitlement` (outside the token's [grants](./api.html#entitle-a-token)) or `policy` (a policy method denied it) — see [the three refusals](./api.html#tell-the-three-refusals-apart) |
 | `404` | Record not found, out of policy scope, or the `avo-api` feature isn't enabled on your license |
-| `422` | Validation errors, a `belongs_to` id that matches no record it may attach (named in `errors` under that field), a write to an [array resource](./rest-api.html#array-resources) that defines no `save_record` or `destroy_record`, or a write the remote API of an [HTTP resource](./rest-api.html#http-resources) did not accept |
-| `502` | The remote API of an [HTTP resource](./rest-api.html#http-resources) failed on a read. `message` carries the error |
+| `422` | Validation errors, a `belongs_to` id that matches no record it may attach (named in `errors` under that field), a write to an [array resource](./api.html#array-resources) that defines no `save_record` or `destroy_record`, or a write the remote API of an [HTTP resource](./api.html#http-resources) did not accept |
+| `502` | The remote API of an [HTTP resource](./api.html#http-resources) failed on a read. `message` carries the error |

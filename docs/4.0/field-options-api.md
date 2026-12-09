@@ -55,13 +55,19 @@ field :is_available, as: :boolean, translation_key: "avo.field_translations.avai
 
 <Option name="`help`" headingSize="3">
 
-Extra text displayed below the input on the form views (<New /> and <Edit />). Accepts HTML. Use [`label_help`](#label_help) to show text on every view instead.
+Extra text displayed below the input on the form views (<New /> and <Edit />). Use [`label_help`](#label_help) to show text on every view instead.
 
 ```ruby
-field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'
+field :custom_css, as: :code, help: "This enables you to edit the user's custom styles."
 ```
 
-- **Type:** String (HTML allowed) or Proc
+Renders as text unless the value is a safe string <VersionReq package="avo" version="4.5.1" />, such as the result of `link_to` or a string you marked with `.html_safe`. A block receives `record`, `resource`, and `view`. See [HTML in help text](./field-options.html#html-in-help-text).
+
+```ruby
+field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'.html_safe
+```
+
+- **Type:** String or Proc
 - **Default:** `nil`
 - **i18n key:** `avo.field_translations.<field_id>.help` — used when defined
 
@@ -69,26 +75,26 @@ field :password, as: :password, help: 'Verify the password strength <a href="htt
 
 <Option name="`label_help`" headingSize="3">
 
-Help text displayed below the field's label on every view. Accepts HTML.
+Help text displayed below the field's label on every view. Renders as text unless the value is a safe string, the same as [`help`](#help).
 
 ```ruby
 field :custom_css, as: :code, label_help: "This enables you to edit the user's custom styles."
 ```
 
-- **Type:** String (HTML allowed) or Proc
+- **Type:** String or Proc
 - **Default:** `nil`
 
 </Option>
 
 <Option name="`tooltip`" headingSize="3">
 
-Text shown in a bubble when the user hovers the field's value — the rendered value on <Index /> and <Show />, the input on <New /> and <Edit />. Accepts HTML. A block receives `record`, `resource`, `view`, and `field`; return `nil` to render no tooltip.
+Text shown in a bubble when the user hovers the field's value — the rendered value on <Index /> and <Show />, the input on <New /> and <Edit />. Renders as text unless the value is a safe string, such as `tag.strong(record.name)` or the result of `sanitize`. A block receives `record`, `resource`, `view`, and `field`; return `nil` to render no tooltip.
 
 ```ruby
 field :status, as: :badge, tooltip: -> { "Revoked at #{record.revoked_at}" if record.revoked_at? }
 ```
 
-- **Type:** String (HTML allowed) or Proc
+- **Type:** String or Proc
 - **Default:** `nil`
 - **i18n key:** `avo.field_translations.<field_id>.tooltip` — used when defined
 
@@ -96,13 +102,13 @@ field :status, as: :badge, tooltip: -> { "Revoked at #{record.revoked_at}" if re
 
 <Option name="`label_tooltip`" headingSize="3">
 
-Text shown in a bubble when the user hovers the field's label, on every view and on the <Index /> table header. An info icon next to the label marks it as hoverable. Accepts HTML. A block receives `resource`, `view`, and `field`; `record` is `nil` on the <Index /> header.
+Text shown in a bubble when the user hovers the field's label, on every view and on the <Index /> table header. An info icon next to the label marks it as hoverable. Renders as text unless the value is a safe string, such as `tag.strong(record.name)` or the result of `sanitize`. A block receives `resource`, `view`, and `field`; `record` is `nil` on the <Index /> header.
 
 ```ruby
 field :mrr, as: :number, label_tooltip: "Monthly recurring revenue, net of refunds"
 ```
 
-- **Type:** String (HTML allowed) or Proc
+- **Type:** String or Proc
 - **Default:** `nil`
 - **i18n key:** `avo.field_translations.<field_id>.label_tooltip` — used when defined
 
@@ -214,7 +220,7 @@ On form submissions, the `visible` block is evaluated in the `create` and `updat
 
 <Option name="`hide_if_blank`" headingSize="3">
 
-<VersionReq version="4.2.11" />
+<VersionReq package="avo" version="4.2.11" />
 
 Hides the field on the given views when its value is blank. It applies on top of the other visibility options: the field shows only when it passes all of them.
 
@@ -311,7 +317,7 @@ field :metadata,
 
 <Option name="`required`" headingSize="3">
 
-Adds an asterisk to the field's label, marking it as mandatory. Purely cosmetic — add the actual validation to your model (`validates :name, presence: true`). The block is executed in `Avo::ExecutionContext` with access to `view`, `record`, `resource`, `params`, `context`, `view_context`, and `current_user`.
+Adds an asterisk to the field's label, marking it as mandatory. On resource forms it's purely cosmetic — add the actual validation to your model (`validates :name, presence: true`). In an action's modal an explicit `required` also keeps the action from running until the field has a value ([Require a value](./actions.html#require-a-value)). The block is executed in `Avo::ExecutionContext` with access to `view`, `record`, `resource`, `params`, `context`, `view_context`, and `current_user`.
 
 ```ruby
 field :name, as: :text, required: -> { view == :new }
@@ -407,7 +413,7 @@ field :one_time_password, as: :text, autocomplete: "one-time-code"
 
 <Option name="`autofocus`" headingSize="3">
 
-<VersionReq version="4.3.1" />
+<VersionReq package="avo" version="4.3.1" />
 
 Adds the HTML `autofocus` attribute to the field's input on the <New /> and <Edit /> views and in [action](./actions.html) modals, so the cursor starts there when the form opens. The block is executed in [`Avo::ExecutionContext`](./execution-context.html) with access to `record`, `resource`, and `view`, plus the usual defaults (`context`, `params`, `view_context`, `current_user`). A falsy result leaves the input alone.
 
@@ -464,6 +470,7 @@ field :status, as: :select, summarizable: true
 
 - **Type:** Boolean
 - **Default:** `false`
+- **Authorization:** the chart asks the resource's [`index?`](./authorization-api.html#index), or on an association panel the parent's [`view_{association}?`](./authorization-api.html#view_association). <VersionReq package="avo" version="4.3.8" /> It never asks a `distribution_chart?` method
 
 </Option>
 
@@ -616,7 +623,7 @@ field :status, as: :custom_status, meta: {foo: :bar}
 
 <Option name="`react_on`" headingSize="3">
 
-Re-evaluates the field when other fields change in the form, refreshing `@record` with the latest form values. Requires the **`avo-reactive_fields`** add-on gem (see the [Avo 4 upgrade guide](./avo-3-avo-4-upgrade.html#gems) for the `packager.dev` source).
+Re-evaluates the field when other fields change in the form, refreshing `@record` with the latest form values. Requires the **`avo-reactive_fields`** add-on gem (see the [Avo 4 upgrade guide](./avo-3-avo-4-upgrade.html#upgrade-your-gems) for the `packager.dev` source).
 
 ```ruby
 field :city,
@@ -629,6 +636,6 @@ field :city,
 - **Default:** `nil`
 - **Values:** a single field (`:field_one`), multiple fields (`[:field_one, :field_two]`), or `:all` (react to every field in the form)
 
-Updates run when a watched field's value is committed — the `change` event. For selects, checkboxes, and radios that's on selection; for text inputs and textareas it's when the input loses focus. To read a field's original value inside a block, use the [`*_was`](https://api.rubyonrails.org/classes/ActiveModel/Dirty.html#method-i-2A_was) methods.
+Updates run when a watched field changes. Selects, checkboxes and radios react on selection (the `change` event). Text inputs and textareas react 300 ms after typing pauses (a debounced `input` event), and again on blur if the value changed. To read a field's original value inside a block, use the [`*_was`](https://api.rubyonrails.org/classes/ActiveModel/Dirty.html#method-i-2A_was) methods.
 
 </Option>

@@ -1,7 +1,6 @@
 ---
 license: addon
 addon_link: https://avohq.io/addons/ai
-betaStatus: Beta
 outline: [2, 3]
 ---
 
@@ -21,7 +20,7 @@ The feature and docs are both work in progress.
 
 - Avo 4
 - An API key for an LLM provider supported by [RubyLLM](https://rubyllm.com) (OpenAI, Anthropic, Gemini, and others)
-- RubyLLM 2, installed for you as a dependency.
+- RubyLLM 2.1 or newer within the 2.x line, installed for you as a dependency.
 - PostgreSQL
 
 ## Installation
@@ -47,7 +46,7 @@ bin/rails generate avo:ai install
 bin/rails db:migrate
 ```
 
-This creates the `avo_ai_*` tables — plus RubyLLM 2.0's internal `ruby_llm_*` tables (model registry, tool calls, usage ledger, batches, MCP credentials), unless the app already has them — and writes `config/initializers/ruby_llm.rb` (skipped if it already exists). It also appends every AI setting — commented out, at its default — to the end of `config/initializers/avo.rb`, so the options are in the file waiting to be uncommented rather than in terminal output that scrolls away. If the file already configures `config.ai`, it's left untouched.
+This creates the `avo_ai_*` tables — plus RubyLLM's internal `ruby_llm_*` tables (model registry, tool calls, usage ledger, batches, MCP credentials), unless the app already has them — and writes `config/initializers/ruby_llm.rb` (skipped if it already exists). It also appends every AI setting — commented out, at its default — to the end of `config/initializers/avo.rb`, so the options are in the file waiting to be uncommented rather than in terminal output that scrolls away. If the file already configures `config.ai`, it's left untouched.
 
 ### 3. Set your provider API key
 
@@ -55,7 +54,7 @@ The generated `config/initializers/ruby_llm.rb` reads `OPENAI_API_KEY` by defaul
 
 ```ruby
 RubyLLM.configure do |config|
-  config.openai_api_key = ENV.fetch("OPENAI_API_KEY", nil) # [!code focus]
+  config.openai_api_key = ENV.fetch("OPENAI_API_KEY", nil) # [!code highlight]
   # config.anthropic_api_key = ENV.fetch("ANTHROPIC_API_KEY", nil)
   # config.gemini_api_key = ENV.fetch("GEMINI_API_KEY", nil)
 end
@@ -259,7 +258,7 @@ Every message you send starts a fresh turn against the provider, built from thre
 
 **Writes go through your fields.** A create or update is saved the way the edit form saves it, so each field's save rules run: [`update_using`](./field-options-api.html#update_using), a `belongs_to` found through its resource's own finder and attach scope (a slug resolves), a key-value field's locks. The assistant writes the names the form takes — a field's id, or the param the form submits (`user_id`, a polymorphic field's `commentable_type` and `commentable_id` together). A column a field writes under another name (`tag_list`, `price_cents`) is refused, never silently dropped. Undo is the exception: it puts back the stored copy of the row.
 
-**Confirming a card — click or type.** Every card that waits on you — an update, a delete, an undo, an action run, an attach-by-URL, an import — settles the same two ways: click its button (**Confirm**, or **Run** on an action, **Attach** on a file), or just tell the assistant to go ahead in the composer — "do it", "go for it", "run it", "commit", "apply it", "yes". A typed confirmation is *your* word, so it counts exactly as the click does and the card flips in place; the assistant still can't confirm on its own, and it can't talk its way past a Cancel. It only reads as a confirmation when that's all you say — "run it, but change the reason to budget cut" carries a fresh instruction, so the assistant re-proposes with your change instead of running the old card. An answer sent from a question card is never a confirmation either, however it reads — see [Answering the assistant's questions](#answering-the-assistant-s-questions). A typed confirmation reaches the latest card while nothing else has happened since: if an earlier "go ahead" of yours reached the assistant and it only reminded you to confirm, the next "do it" still confirms the card. Once you ask about something else, or the assistant looks something up or asks you a question, click the card's button instead. When one reply shows several cards, typing confirms none of them, because it can't know which one you mean; click each card you want. Typing never approves a call to a connected MCP server: that card takes a click, because what the server sends back is text an outside system wrote. See [Approve a call](#approve-a-call).
+**Confirming a card — click or type.** Every card that waits on you — an update, a delete, an undo, an action run, an attach-by-URL, an import — settles the same two ways: click its button (**Confirm**, or **Run** on an action, **Attach** on a file), or just tell the assistant to go ahead in the composer — "do it", "go for it", "run it", "commit", "apply it", "yes". A typed confirmation is *your* word, so it counts exactly as the click does; the assistant still can't confirm on its own, and it can't talk its way past a Cancel. The two read differently in the transcript: a click settles the card where it sits, while what you typed is saved as your message, the card above it settles reading **Confirmed**, and the outcome arrives as a new card under your words. Either way, the card reads **Working…** while the write runs and its buttons come off, so a slow action can't look like nothing happened and get confirmed a second time. It only reads as a confirmation when that's all you say — "run it, but change the reason to budget cut" carries a fresh instruction, so the assistant re-proposes with your change instead of running the old card. An answer sent from a question card is never a confirmation either, however it reads — see [Answering the assistant's questions](#answering-the-assistant-s-questions). A typed confirmation reaches the latest card while nothing else has happened since: if an earlier "go ahead" of yours reached the assistant and it only reminded you to confirm, the next "do it" still confirms the card. Once you ask about something else, or the assistant looks something up or asks you a question, click the card's button instead. When one reply shows several cards, typing confirms none of them, because it can't know which one you mean; click each card you want. Typing never approves a call to a connected MCP server: that card takes a click, because what the server sends back is text an outside system wrote. See [Approve a call](#approve-a-call).
 
 **Running your actions.** The assistant can also run the [actions](./actions.html) a resource registers, not just write columns — see [Your actions, from the chat](#your-actions-from-the-chat).
 
@@ -345,6 +344,8 @@ It composes with the other response methods: `reload` together with `close_chat_
 
 [Actions that run without records](./actions.html#run-an-action-without-records) work too — the assistant runs them with no record at all.
 
+**It runs on the view it would have been started from.** [`view`](./actions.html#control-visibility-and-authorization) is `show` when the run targets one record and `index` for a bulk run or one that takes no records — the page you would have clicked the action from, never `new`. The action's `visible` and `authorize` blocks, its `fields`, and `handle` all read that value, so an action that branches on `view.show?` or `view.index?` behaves in the chat as it does on a click. A display-only field the action declares, such as a badge or a key-value, shows read-only on the card beside the inputs, the way Avo's own modal renders it.
+
 ### Finding an action without naming its resource
 
 People ask in verbs. "Refresh the models", "send the welcome email", "export everything" — none of those name a resource, and none of them need to. The assistant can list every action registered across the application, each beside the resource that owns it, pick the one that matches what you asked, and run it from there.
@@ -362,7 +363,7 @@ Naming the action alone is enough when one resource registers it. When two do, t
 Two gates, both yours, both checked when the run is proposed and again when you confirm it:
 
 - **`act_on?` on the record**, the same policy method that decides whether the Actions dropdown appears in the UI. It's checked per record, so an owner-gated policy behaves in the chat exactly as it does on the page.
-- **The action's own `self.visible` and `self.authorize` blocks**, evaluated with the record in place. An action the panel would hide from the signed-in user is left out of the assistant's lists too.
+- **The action's own `self.visible` and `self.authorize` blocks**, evaluated with the record in place when the run targets one record, and with no current record for a bulk run, as in the panel. An action the panel would hide from the signed-in user is left out of the assistant's lists too. A block that raises there for want of a record (it reads `resource.record`, say) leaves the action listed unless `authorize` refuses it.
 
 :::warning A policy with no `act_on?` refuses every action
 `act_on?` fails closed. If a resource has a policy that doesn't define it, the assistant can't run that resource's actions — the same way Avo hides the Actions dropdown. Add `act_on?` to the policy to allow it.
@@ -422,6 +423,8 @@ It can also attach and detach files on a record — "attach blob 42 to this post
 Attach and detach apply immediately rather than through the confirmation card that record writes use. Detaching only unlinks the file — the blob stays in the Media Library and the assistant can re-attach it with the same id. Purging a file is never something the assistant can do; deleting the file itself stays a manual action.
 
 Both respect your policies: file reports only count blobs attached to resources you are allowed to list, and attaching or detaching goes through the same `upload_<name>?` and `delete_<name>?` policy methods the Avo UI checks. The file itself is judged by who owns it, not by what the Media Library shows: the library lists every blob, but a file already attached to a record you're not allowed to read can't be attached from the chat — otherwise anyone could lift another user's private upload onto a record of their own and read it there.
+
+A file on a single table inheritance record follows the resource of the record's own class, or the one of its base class. <VersionReq package="avo-ai" version="4.5.3" /> Before that, the assistant reached it only through a resource for the base class that you were allowed to list.
 
 ### Getting new files in
 
@@ -638,7 +641,7 @@ Set neither and the assistant gets every tool the gem ships. The roster is assem
 config.ai.excluded_tools = [:delete_record, :update_record]
 ```
 
-The names are **wire names** — what the model sees, and what every call is stored under on the message that made it (the **Tool calls** field on a message's show page). [The tools table](./ai-agents-and-tools.html#the-tools) is the full list — `ask_user`, `schema_inspector`, `resource_inspector`, `active_record_query`, `count_records`, `active_storage_insights`, `active_storage_attachment`, `read_file`, `create_skill`, `create_record`, `update_record`, `update_records`, `delete_record`, `run_action`, `import_records`, `write_history`, `rename_conversation`; symbols and strings are both accepted.
+The names are **wire names** — what the model sees, and what every call is stored under on the message that made it (the **Tool calls** field on a message's show page). [The tools table](./ai-agents-and-tools.html#the-tools) is the full list — `ask_user`, `schema_inspector`, `resource_inspector`, `active_record_query`, `count_records`, `active_storage_insights`, `active_storage_attachment`, `read_file`, `create_skill`, `create_record`, `update_record`, `update_records`, `delete_record`, `run_action`, `import_records`, `write_history`, `rename_conversation`, `close_chat_tabs`; symbols and strings are both accepted.
 
 `update_record` and `update_records` are separate names, so excluding the first leaves the second attached. An app that excludes `update_record` to stop the assistant writing columns wants both.
 
@@ -745,12 +748,13 @@ Everything `execute` returns is sent to the provider on that turn and on every l
 
 ### Serve the same tool over MCP
 
-Running the [MCP Server](./mcp.html) too? The class you just wrote can answer connected MCP clients as well. Declare which consent capability unlocks it — `avo:read`, `avo:write` or `avo:actions` — and register it with that gem beside this one:
+Running the [MCP Server](./mcp.html) too? The class you just wrote can answer connected MCP clients as well. Declare which consent capability unlocks it — `avo:read`, `avo:write` or `avo:actions` — and the resources it touches, and register it with that gem beside this one:
 
 ```ruby
 # app/tools/crm_tool.rb
 class CrmTool < RubyLLM::Tool
-  def self.capability = "avo:read" # [!code focus]
+  def self.capability = "avo:read" # [!code highlight]
+  def self.resources = %w[Ticket Project] # [!code highlight]
   # ...
 end
 ```
@@ -758,10 +762,10 @@ end
 ```ruby
 # config/initializers/avo.rb
 config.ai.extra_tools = ["CrmTool"]
-config.mcp_server.extra_tools = ["CrmTool"] # [!code focus]
+config.mcp_server.extra_tools = ["CrmTool"] # [!code highlight]
 ```
 
-The chat ignores `capability`. Over MCP the server injects the connecting admin as `user:` the way the chat does, runs the capability gate first, and serves a Hash as structured content, a String as text, and an `{error: "..."}` Hash as a tool error. `chat` and `inspection_tracker` are never set there, so a tool that can run over MCP mustn't depend on either. See [Share a tool with Avo AI](./mcp.html#share-a-tool-with-avo-ai) for the details.
+The chat ignores both. A connection [narrowed to named resources](./mcp.html#add-tools-of-your-own) must grant everything `resources` lists, and refuses a call that names no resource. A tool that takes a `resource:` argument, like the `execute` above, is checked on the resource each call names, so list in `resources` only what it reads on every call. Over MCP the server injects the connecting admin as `user:` the way the chat does, runs the capability gate first, and serves a Hash as structured content, a String as text, and an `{error: "..."}` Hash as a tool error. `chat` and `inspection_tracker` are never set there, so a tool that can run over MCP mustn't depend on either. See [Share a tool with Avo AI](./mcp.html#share-a-tool-with-avo-ai) for the details.
 
 :::info This is MCP in the other direction
 Here your app is the MCP *server*, and outside clients connect to it. To have the assistant call somebody else's MCP server from a chat, see [Connect other tools with MCP](#connect-other-tools-with-mcp).
@@ -804,7 +808,19 @@ Open a chat in the **Chats** resource and read its **Agent tools** field: it's c
 
 ## Replace the assistant's icon
 
-The avocado is a single partial, rendered everywhere the assistant appears: the **Agent** button, the collapsed bar, the empty state on new and full-page chats, and the *Open in assistant bar* button on a chat's record page. Create the same path in your application and all of them change at once:
+The assistant's mark is two partials:
+
+| Partial                       | Rendered on                                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `avo/ai/_pit_core_icon`       | The **Agent** button, the round button the dock collapses to when you hide the toolbar, and the full-page new-chat page   |
+| `avo/ai/_avocado_icon`        | The greeting above a chat with no messages yet, the empty chat list, and the *Open in assistant bar* button on a chat's record page |
+
+Create the same paths in your application and every place that renders them changes at once. Override both to rebrand the assistant everywhere:
+
+```erb
+<%# app/views/avo/ai/_pit_core_icon.html.erb %>
+<%= svg "tabler/outline/robot", class: local_assigns[:classes] %>
+```
 
 ```erb
 <%# app/views/avo/ai/_avocado_icon.html.erb %>
@@ -818,7 +834,7 @@ An image file works the same way:
 <%= image_tag "assistant-mark.svg", class: local_assigns.fetch(:classes, "size-4") %>
 ```
 
-Each place that renders the icon passes a `classes` local, because the sizes differ — `size-4` in the bar, `size-6` on the empty states. Pass it through to whatever you render, as both examples do, or the icon comes out the wrong size in half of them.
+Each place that renders an icon passes a `classes` local, because the sizes differ: `size-5` on the **Agent** button and `size-7` on the new-chat page for `_pit_core_icon`, `size-6` on the empty states and `size-4` on the record page for `_avocado_icon`. Pass it through to whatever you render, as the examples do, or the icon comes out the wrong size in half of them. Don't add a size utility of your own to `_pit_core_icon`: on the collapsed dock's button the stylesheet sizes the mark as a share of the button so it grows with it, and a size class in your markup outranks that rule.
 
 The icon on the chat pages' breadcrumb isn't part of the partial and stays an avocado.
 
@@ -846,7 +862,7 @@ It is one ribbon with one ✕: "what is this about" and "where was I" are not tw
 
 Dismiss the ribbon with the ✕ at its end, or press <kbd>Backspace</kbd> in an empty composer, and the chat starts without it. Press <kbd>Backspace</kbd> again and the subject is attached back. Holding the key down to clear a message never reaches the ribbon — only a fresh press in an already-empty composer counts. The button next to send is the same switch, and lights up whenever the subject is attached, so the ribbon and the button always agree about what the chat will carry. Every fresh compose view offers the subject again: the ✕ applies to the chat you're writing, not to the feature.
 
-It respects your policies, on every message. Only references are kept — a resource name and a record id, a blob id, a title and a path — never a field value, and never the labels you see in the ribbon. That reference is resolved again on each turn, through the same authorization the page itself applies — `index?` plus your Pundit scope for a record, Media Library access for a file — and the label is read fresh at that moment. So a subject the user loses access to, or that gets deleted mid-conversation, simply drops out of the prompt instead of lingering as a stale copy of something they can no longer see. A checked row that was never theirs to read is not attached at all — the chat carries the subset they could have selected in the UI, never the set the browser asked for. The attachment is only a starting point either way — every read and write the assistant then performs is authorized on its own.
+It respects your policies, on every message. Only references are kept — a resource name and a record id, a blob id, a title and a path — never a field value, and never the labels you see in the ribbon. That reference is resolved again on each turn, through the same authorization the page itself applies — `index?` plus your policy scope for a record, Media Library access for a file — and the label is read fresh at that moment. So a subject the user loses access to, or that gets deleted mid-conversation, simply drops out of the prompt instead of lingering as a stale copy of something they can no longer see. A checked row that was never theirs to read is not attached at all — the chat carries the subset they could have selected in the UI, never the set the browser asked for. The attachment is only a starting point either way — every read and write the assistant then performs is authorized on its own.
 
 ### Starting from a Media Library file
 
@@ -913,9 +929,15 @@ repeats from it. The tools accept either.
 
 The chat bar sits at the bottom of every Avo page. **Cmd+J** on macOS (**Ctrl+J** elsewhere) opens it from anywhere, including from inside a field you're typing in — that's the point, so you can pull the assistant up mid-edit without losing your place. Clicking **Agent** does the same.
 
+On smaller screens, opening the sidebar temporarily hides the chat bar so the profile menu stays reachable. Closing the sidebar restores the bar without clearing your conversation or draft.
+
 Every chat you open becomes a pill in the dock, newest first, so several conversations can stay open at once and you can switch between them without losing any. Drag a pill to reorder them. The chat window lines its end edge up with the pill it was opened from and slides across when you switch, so it's always clear which conversation you're looking at. The chevron at the bar's end collapses the whole dock down to that one button when you want the page to yourself; click it again to bring the bar back. The open chats, their order, and the collapsed state are all remembered per device.
 
 Clicking the window's own title bar minimizes it — the conversation stays in the dock, it just gets out of your way. The **×** in the title bar does the same thing: it closes the window, not the conversation. To take a chat out of the dock, use the × on its own pill; the conversation itself is kept either way, and it's still on your [chat list](#full-page-chats).
+
+**The window sizes itself to the screen, and remembers what you drag it to.** Its default size is a share of the viewport rather than a fixed box: floored so a laptop still gets a usable panel, capped so a large monitor doesn't hand the chat half the page. Drag its top edge, its start edge, or the corner between them to resize it. The size you land on is kept per device and restored on your next page load, shrunk to fit if you come back on a smaller screen. The window never reaches under Avo's top navbar, however far you drag.
+
+**Dock the window beside the page.** <VersionReq package="avo-ai" version="4.5.8" /> The **Dock to the side** button in the title bar pins the window to the side of the screen, from under the navbar down to the dock, and narrows the page to fit beside it. The chat stops covering the records it is working on. The docked window takes about a third of the screen, and never so much that the page beside it gets cramped. Minimizing it gives the page its full width back, and the next chat you open docks again. Click the button again to bring back the floating window at the size you left it. The choice is kept per device. The button only shows on wide screens, where the sidebar sits beside the page. On smaller screens the window floats as usual.
 
 To clear the dock in one go, open the history menu (the clock button next to **Agent**) and pick **Clear open chats** at the bottom. It does what every pill's × does, all at once, and closes the chat window: the pills go, and every conversation stays in the history list right above the button, one click from reopening. The entry only shows when there's at least one pill to close.
 
@@ -1134,7 +1156,7 @@ Give the panel the server's address and click **Connect**. The address must star
 
 A server that offers a sign-in Avo can't use, for example one that needs a client registered with it ahead of time, gets the token field instead, with the reason.
 
-Nothing is saved until the server accepts the connection. A rejected token, a sign-in that fails or that you abandon, or a server that doesn't answer within 15 seconds leaves no connection behind. When it works, the panel says so, the chat you connected from gets a line naming the server and how many tools it offers, and the assistant can use them from your next message.
+Nothing is saved until the server accepts the connection. A rejected token, a sign-in that fails or that you abandon, or a server that doesn't answer within 15 seconds leaves no connection behind. When it works, the panel says so (after a sign-in, an alert does, and the panel stays closed), the chat you connected from gets a line naming the server and how many tools it offers, and the assistant can use them from your next message.
 
 You have one connection per server address. Typing `/mcp` with the address of a server you already connected points you to **Reconnect** instead of adding a second one.
 
@@ -1209,7 +1231,7 @@ Only the owner can reconnect. **Reconnect** in the `/mcp` panel signs in again, 
 
 The microphone in every composer — the bar, the new-chat page, and open conversations — transcribes speech into the message box: click to start, click to stop. Pauses don't end the session, and the text lands on top of whatever draft is already there, so you can type half a message and speak the rest.
 
-Minimizing the chat window ends an open session, so the mic never keeps listening behind a closed window.
+An open session ends the moment you stop needing it: sending the message stops the mic, and so does minimizing the window or switching to another chat in the dock, so nothing keeps listening behind a window you've left.
 
 It dictates in your admin's language: the recognizer follows the page's `lang` attribute, falling back to the browser's own language setting.
 
@@ -1231,7 +1253,11 @@ In Chrome and Edge, dictating means uploading admin-panel audio to Google. If th
 
 ## While the assistant is replying
 
-Your message lands on the transcript the moment you send it, with a **Thinking** indicator underneath — it's saved as part of the send, not by the background job, so it never blinks out for the second or two the queue takes. Starting a fresh conversation keeps the composer you typed into on screen until the conversation is ready, then trades one for the other, so there's no empty panel in between. A second **Enter** while that's happening doesn't start a second chat.
+Your message lands on the transcript the moment you send it, with a **Thinking** indicator underneath. The browser puts it there as the request leaves, and the saved message replaces that copy when it arrives, so the turn is on screen for the whole round trip and never blinks out for the second or two the queue takes.
+
+Starting a fresh conversation does the same with the whole opening turn: your prompt and the **Thinking** indicator take the place of the greeting and its suggestions, and the real conversation replaces them once it's ready, so there's no empty panel in between. A second **Enter** while that's happening doesn't start a second chat.
+
+If the send fails, the prompt comes back out of the transcript, the greeting returns, and what you typed is back in the composer to retry.
 
 When answering takes real work — a lookup, an inspection, a write — the assistant leaves short progress hints while it works: *Inspecting the schema*, *Checking today's signups*. They render small and muted, alongside the reasoning trace, so they read as status rather than replies — and they name the goal in your terms, never the tool it reaches for. It's what you read while the work happens instead of watching an empty panel.
 
@@ -1259,7 +1285,8 @@ The row carries one sentence, chosen by what went wrong:
 | The chat's model isn't in the registry                                    | Names the provider; pick another model or refresh the models   | Yes       |
 | The conversation is longer than the model's context window                | Start a new chat                                               | No        |
 | The provider called the request invalid, or refused an attachment type    | Names the provider; start a new chat, or resend without the attachment | No |
-| Anything else                                                             | Something went wrong                                           | Yes       |
+| The chat was [turned off for this user](#turn-the-chat-on-or-off-per-user) while a reply was queued | Says the assistant is turned off for their account | No |
+| Anything else                                                             | Something went wrong                                           | Yes                                       |
 
 **Try again** starts a new run for the message that went unanswered. It adds nothing to the transcript. The button only shows on the last row of the conversation, and only when running the same conversation again can work: a rejected API key gets one because someone can fix the key, a conversation that is too long doesn't. Sending a new message works too. The assistant then answers both.
 
@@ -1277,7 +1304,7 @@ A failed run is handled inside the job, so it does **not** raise. Your queue won
 # config/initializers/error_subscriber.rb
 class AiFailureSubscriber
   def report(error, handled:, severity:, context:, source: nil)
-    return unless context[:chat_id] # [!code focus]
+    return unless context[:chat_id] # [!code highlight]
 
     Rails.logger.error("AI chat #{context[:chat_id]} failed: #{error.class}")
   end
@@ -1339,7 +1366,7 @@ section "AI", icon: "heroicons/outline/sparkles" do
   resource "avo_ai/messages"
   resource "avo_ai/models"
   resource "avo_ai/skills"
-  resource "avo_ai/feedbacks" # [!code focus]
+  resource "avo_ai/feedbacks" # [!code highlight]
 end
 ```
 
@@ -1455,6 +1482,8 @@ Give your `Avo::Ai::ChatPolicy` an `#available_models` method to curate a shortl
 ```ruby
 # app/policies/avo/ai/chat_policy.rb
 class Avo::Ai::ChatPolicy < ApplicationPolicy
+  def use? = user.present?
+
   def available_models
     return nil if user.admin? # every model in the registry
 
@@ -1503,7 +1532,7 @@ Leave it off and the id still resolves, just not to a provider you chose: RubyLL
 def available_models
   [
     "gpt-4o-mini", # whichever provider RubyLLM prefers for this id
-    {model: "gemini-2.5-flash", provider: :vertexai} # [!code focus] VertexAI's, not Gemini's
+    {model: "gemini-2.5-flash", provider: :vertexai} # VertexAI's, not Gemini's [!code highlight]
   ]
 end
 ```
@@ -1540,7 +1569,7 @@ section "AI", icon: "heroicons/outline/sparkles" do
   resource "avo_ai/chats"
   resource "avo_ai/messages"
   resource "avo_ai/models"
-  resource "avo_ai/skills" # [!code focus]
+  resource "avo_ai/skills" # [!code highlight]
 end
 ```
 
@@ -1733,6 +1762,8 @@ Keep the `enabled?` check in every method and the early return in `Scope#resolve
 
 `Scope#resolve` decides what each person can use, in the chat and on the Connectors pages alike. Checking the owner's `create?` for shared connections is what stops a shared connection for everyone when its owner loses the permission.
 
+The tools table on a connection's page lists `Avo::Ai::ConnectorTool` records, which have no policy of their own. Under CanCanCan, grant them in your `Ability`, or the table stays empty: `can %i[read update], Avo::Ai::ConnectorTool`. Which tools a user sees and may change still follows this policy.
+
 :::warning Answer from `user`, never from a current-user global
 `Scope#resolve` asks `create?` about the owner of somebody else's connection. A policy that reads `Current.user` answers about the wrong person and keeps sharing a connection whose owner should no longer have one.
 :::
@@ -1753,6 +1784,43 @@ Weigh these before you grant `create?` and `share?`:
 - **A remote action takes one more step.** The assistant searches a connection's stored tools before it calls one. Until it does, nothing about the connections goes to your model provider beyond two tools and a line per connection in its instructions. A search returns at most five tools, with their arguments.
 - **Remote results go to your model provider.** Like any tool result, what a server returns is sent to the provider and stored on the tool call. A result over 100 KB is cut short.
 
+## Turn the chat on or off per user
+
+`use?` on your `Avo::Ai::ChatPolicy` decides whether a user can use the chat. Key it off a role, a plan, or a feature flag:
+
+```ruby
+# app/policies/avo/ai/chat_policy.rb
+class Avo::Ai::ChatPolicy < ApplicationPolicy
+  def use? = user.admin? || user.support? # [!code highlight]
+
+  # ...the rest of the policy
+end
+```
+
+Its record is always the `Avo::Ai::Chat` class, so key it off `user`. The chat bar asks it on every panel page, so keep it cheap: read a column or a memoized flag. It also runs in background jobs, so don't read a tenant or other request state from it. If it raises, the chat reads as off for that user, and nothing is logged. A user it refuses:
+
+- sees no chat bar, and Cmd+J / Ctrl+J opens nothing;
+- is told they're not authorized on every chat page, and on every request behind them, sending a message included;
+- gets no reply to a message still queued when you turned the chat off. The queued reply doesn't call the model. It posts an [error row](#when-a-reply-fails), *The assistant is turned off for your account, so this message wasn't answered.*, with no **Try again**, and no title is generated for it. A reply already running finishes.
+
+`use?` only decides whether they can use the chat. Beyond the chat's own controls, including the composer and the open-in-bar button on a chat's resource page, it doesn't hide anything: the **Chats**, **Messages**, **Models**, **Skills**, **Feedback** and **Connectors** menu entries and pages keep following their own policy methods, so a super admin can still review conversations there. To take an entry away, refuse `index?` for the same users.
+
+If your menu links to the chats, hide the link for the same users with `visible: -> { Avo::Ai::Chat.usable_by?(current_user) }`.
+
+`use?` needs an authorization client. With `config.authorization_client = nil` no policy runs, so nobody is blocked.
+
+With `avo-permissions` as the client, permissions answer `use?`, the shipped policy's included: a role needs a `use?` permission on `Avo::Resources::AvoAi::Chat`, or the chat is off for it. The permissions screen doesn't offer it yet, so add it from a console as the [upgrade guide](./upgrade.html#avo-ai-4-3-0-beta-10) shows.
+
+:::warning Your own `ChatPolicy` needs `use?`
+The chat asks `use?` the way Avo asks any policy method, so a `ChatPolicy` of your own without it **turns the chat off for every user**. That is on purpose: a typo in a switch that guards access should refuse, not allow. If you already have a `ChatPolicy`, add `def use? = user.present?` when you upgrade to keep the chat on for everyone. The policy avo-ai ships, used when you have none, answers `true` for every signed-in user.
+:::
+
+:::info Under Action Policy and CanCanCan
+<VersionReq package="avo-ai" version="4.4.1" />
+
+avo-ai's resources name the policies it ships, so those answer under every [authorization client](./authorization-api.html#authorization_client): `:pundit`, `:action_policy` and `:cancancan`. A copy of your own replaces the gem's under each of them. Under Action Policy and CanCanCan, write it as a plain class with `initialize(user, record)` and a `Scope`, like the [`FeedbackPolicy` example](#choose-who-can-review-feedback), not on your `ApplicationPolicy`: avo-ai builds some of its policies itself with `new(user, record)`. With CanCanCan, these resources follow their policies, not your `Ability`, so a copy of the policy is how you change who may use them.
+:::
+
 ## Who can see a chat
 
 The chat UI only ever loads the signed-in user's own conversations, and the **Chats** and **Messages** admin resources list only theirs. Those resources still open any record by id, though, so close them with policies that scope to the owner:
@@ -1760,6 +1828,7 @@ The chat UI only ever loads the signed-in user's own conversations, and the **Ch
 ```ruby
 # app/policies/avo/ai/chat_policy.rb
 class Avo::Ai::ChatPolicy < ApplicationPolicy
+  def use? = user.present?
   def index? = user.present?
   def show? = owner?
   def create? = user.present?
@@ -1782,6 +1851,7 @@ class Avo::Ai::MessagePolicy < ApplicationPolicy
   def create? = false
   def update? = owner?
   def destroy? = owner?
+  def download_attachments? = owner?
 
   private
 
@@ -1795,6 +1865,8 @@ end
 
 A chat or message outside the scope is a 404, admins included. `create?` is closed on messages because they are written by the chat; the admin form would let someone append to another person's conversation.
 
+`download_attachments?` is what lets the owner open a text file they dropped into a chat. Its chip links to the file's [Media Library](./media-library.html#which-files-a-user-sees) page, which asks the message's policy. The policy avo-ai ships has it. <VersionReq package="avo-ai" version="4.5.2" /> A `MessagePolicy` of your own needs it from `avo` `4.5.4` on, or that page answers with a 404.
+
 ## Who can delete a chat
 
 Chats are owner-scoped already — nobody sees anyone else's — so by default a person can delete their own. Give your `Avo::Ai::ChatPolicy` a `#destroy?` method to take that away:
@@ -1802,6 +1874,8 @@ Chats are owner-scoped already — nobody sees anyone else's — so by default a
 ```ruby
 # app/policies/avo/ai/chat_policy.rb
 class Avo::Ai::ChatPolicy < ApplicationPolicy
+  def use? = user.present?
+
   def destroy?
     user.admin?
   end
@@ -1836,6 +1910,8 @@ The level is decided by your app's policy for `Avo::Ai::Chat`. It's never stored
 ```ruby
 # app/policies/avo/ai/chat_policy.rb
 class Avo::Ai::ChatPolicy < ApplicationPolicy
+  def use? = user.present?
+
   def debug_level
     user.admin? ? :tools : :off
   end

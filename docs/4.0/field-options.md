@@ -30,7 +30,7 @@ Pass [`name`](./field-options-api.html#name) to display a different label than t
 field :is_available, as: :boolean, name: "Availability"
 ```
 
-<Image src="/assets/img/4_0/field-options/change-field-name.webp" dark-src="/assets/img/4_0/field-options/change-field-name-dark.webp" width="1776" height="570" alt="An Avo index table with three columns — ID, Name and a boolean column whose header reads “Availability”, the custom label set via the field's name option, highlighted." prompt="index with the column header Availability anotated" />
+<Image src="/assets/img/4_0/field-options/change-field-name.webp" dark-src="/assets/img/4_0/field-options/change-field-name-dark.webp" width="1776" height="570" alt="An Avo index table with three columns — ID, Name and a boolean column whose header reads “Availability”, the custom label set via the field's name option, highlighted." prompt="index with the column header Availability annotated" />
 
 If you localize your app, translate the label through the [i18n conventions](./i18n.html) instead of hardcoding it. Fields pick up the model's attribute translations (`activerecord.attributes.<model>.<attr>`) on their own, so a translated model usually needs no `name` at all.
 
@@ -81,7 +81,7 @@ field :name, as: :text, visible: -> { resource.record&.enabled? }
 
 ## Hide fields that have no value
 
-<VersionReq version="4.2.11" />
+<VersionReq package="avo" version="4.2.11" />
 
 Some fields only matter when they're set. A customer might have a Stripe id or a Paddle id, never both. Pass [`hide_if_blank`](./field-options-api.html#hide_if_blank) the views where a blank field should disappear, instead of writing a `visible` block for each one.
 
@@ -219,7 +219,7 @@ end
 
 To indicate that a field is mandatory, use the [`required`](./field-options-api.html#required) option, which adds an asterisk to the field as a visual cue.
 
-Avo automatically adds the asterisk when the model has a presence validator on the attribute, so you often don't need this option at all. It's purely cosmetic either way — add the actual validation to your model (`validates :name, presence: true`).
+Avo automatically adds the asterisk when the model has a presence validator on the attribute, so you often don't need this option at all. On resource forms it's purely cosmetic either way — add the actual validation to your model (`validates :name, presence: true`). In an action's modal, an explicit `required` also keeps the action from running until the field has a value. See [Require a value](./actions.html#require-a-value).
 
 ```ruby
 field :name, as: :text, required: true
@@ -276,7 +276,7 @@ Use [`help`](./field-options-api.html#help) to display extra text — plain or H
 field :custom_css, as: :code, theme: 'dracula', language: 'css', help: "This enables you to edit the user's custom styles."
 
 # using HTML value
-field :password, as: :password, help: 'You may verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'
+field :password, as: :password, help: 'You may verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'.html_safe
 ```
 
 <Image src="/assets/img/4_0/field-options/help.webp" dark-src="/assets/img/4_0/field-options/help-dark.webp" width="1440" height="284" alt="An Avo Edit form 'Custom CSS' text field with a line of help text shown directly below the input explaining what the field does." prompt="Edit form field with help text shown below the input" />
@@ -288,6 +288,31 @@ field :custom_css, as: :code, theme: 'dracula', language: 'css', label_help: "Th
 ```
 
 <Image src="/assets/img/4_0/field-options/label-help.webp" dark-src="/assets/img/4_0/field-options/label-help-dark.webp" width="1440" height="248" alt="An Avo Edit form 'Custom css' code field with a line of help text shown directly below the field label explaining what the field does." prompt="Form field with label_help text shown below the field label" />
+
+### HTML in help text
+
+<VersionReq package="avo" version="4.5.1" />
+
+Both options accept a string or a block, and the block can read `record`, `resource` and `view`. Avo shows a plain string as text, so any markup in it appears on the page as typed. When a block builds the text from the record, a value someone stored there can't run as script in the browser of the person reading it.
+
+```ruby
+# Shown as text, whatever the name holds
+field :body, as: :textarea, help: -> { "Last edited by #{record.user.name}" }
+```
+
+To render HTML, give Avo a safe string. Rails helpers such as `link_to`, `tag` and `safe_join` return one, and they escape the record text you pass them. For markup you wrote yourself, call `.html_safe` on it.
+
+```ruby
+field :password, as: :password, help: -> { link_to "Check the password strength", "http://www.passwordmeter.com/", target: "_blank" }
+
+field :body, as: :textarea, help: -> { safe_join(["Last edited by ", tag.strong(record.user.name)]) }
+
+field :api_key, as: :text, help: "Stored in <code>config/credentials.yml.enc</code>.".html_safe
+```
+
+:::warning
+Never call `.html_safe` on a string that interpolates record data. `"Owner: #{record.user.name}".html_safe` prints whatever is stored in `name` as HTML, scripts included.
+:::
 
 ## Add a tooltip
 
@@ -302,7 +327,7 @@ field :status,
 
 <Image src="/assets/img/4_0/field-options/tooltip.webp" dark-src="/assets/img/4_0/field-options/tooltip-dark.webp" width="1440" height="146" alt="An Avo Show page 'Stage' badge field with the mouse over the green 'Done' badge and a tooltip bubble above it reading 'Apollo is done'." prompt="Show page badge field hovered, with a tooltip bubble above the badge" />
 
-Both options accept a string or a block. Inside the block you get the same context as `format_using` — `record`, `resource`, `view`, and `field` — and returning `nil` renders no tooltip. HTML is allowed, the same as `help`.
+Both options accept a string or a block. Inside the block you get the same context as `format_using` — `record`, `resource`, `view`, and `field` — and returning `nil` renders no tooltip. Like `help`, a tooltip renders as text unless the value is a safe string, such as `tag.strong(record.name)`.
 
 [`label_tooltip`](./field-options-api.html#label_tooltip) puts the bubble on the label instead, on every view and on the <Index /> table header. An info icon next to the label marks it as hoverable.
 
@@ -328,7 +353,7 @@ field :name, as: :text, placeholder: 'John Doe'
 
 ## Focus a field when the form opens
 
-<VersionReq version="4.3.1" />
+<VersionReq package="avo" version="4.3.1" />
 
 Set [`autofocus`](./field-options-api.html#autofocus) on the field users fill in first, and the cursor starts there when the <New /> or <Edit /> form opens. It works in action modals too, where it replaces the default of focusing the first input.
 
@@ -440,6 +465,8 @@ field :status, as: :select, summarizable: true
 ```
 
 <Image src="/assets/img/4_0/field-options/summarizable.webm" dark-src="/assets/img/4_0/field-options/summarizable-dark.webm" width="900" height="397" alt="An animated Avo Projects index table (ID, Name, Status, Country columns) with the summarizable summary popover open over it, cycling a hover across each segment of the Status distribution pie chart to reveal each value's label and count." prompt="Index table header showing the summarizable chart icon and summary popover for a column" />
+
+The chart reads the same query the list does, so it follows the policy [`Scope`](./authorization-api.html#Scope) and asks [`index?`](./authorization-api.html#index), or the parent's [`view_{association}?`](./authorization-api.html#view_association) for a column on an association panel.
 
 ## Let users copy the value
 
@@ -557,9 +584,9 @@ Within your field template you can now access the `@field.meta` attribute:
 
 ## React to changes in other fields
 
-The [`react_on`](./field-options-api.html#react_on) option re-evaluates a field when other fields change in the form, refreshing `@record` with the latest form values. Updates run when the watched field's value is committed — on selection for selects and checkboxes, and when the input loses focus for text fields.
+The [`react_on`](./field-options-api.html#react_on) option re-evaluates a field when other fields change in the form, refreshing `@record` with the latest form values. Updates run when the watched field changes: on selection for selects, checkboxes and radios, and 300 ms after typing pauses (or on blur) for text inputs and textareas.
 
-This feature is provided by the **`avo-reactive_fields`** add-on. Add the gem to your app before using `react_on` (see the [Avo 4 upgrade guide](./avo-3-avo-4-upgrade.html#gems) for the `packager.dev` source).
+This feature is provided by the **`avo-reactive_fields`** add-on. Add the gem to your app before using `react_on` (see the [Avo 4 upgrade guide](./avo-3-avo-4-upgrade.html#upgrade-your-gems) for the `packager.dev` source).
 
 ### Dependent select
 
@@ -584,7 +611,7 @@ end
 
 ### Derived value (slug from name)
 
-Pair `react_on` with [`format_using`](./field-options-api.html#format_using) to re-compute a derived value whenever another field changes. When the user fills in **name** (for example `Hello World`) and the input loses focus, **slug** updates to `hello_world` — on each reactive request, `@record` is hydrated from the submitted form params, so `format_using` always sees the latest **name**, even before save:
+Pair `react_on` with [`format_using`](./field-options-api.html#format_using) to re-compute a derived value whenever another field changes. When the user types `Hello World` into **name** and pauses, **slug** updates to `hello_world` — on each reactive request, `@record` is hydrated from the submitted form params, so `format_using` always sees the latest **name**, even before save:
 
 ```ruby
 # app/avo/resources/course.rb

@@ -89,6 +89,48 @@ config.currency = "USD"
 
 </Option>
 
+<Option name="`date_format`" headingSize="3">
+
+The display format for every [`date`](./fields/date.html) field that doesn't set its own [`format`](./fields/date-api.html#format), on the Index and Show pages. <VersionReq package="avo" version="4.4.4" />
+
+```ruby
+config.date_format = "dd.LL.yyyy"
+```
+
+- **Type:** String
+- **Default:** `"yyyy-LL-dd"`
+- **Values:** [Luxon formatting tokens](https://moment.github.io/luxon/#/formatting?id=table-of-tokens)
+
+</Option>
+
+<Option name="`date_time_format`" headingSize="3">
+
+The display format for every [`date_time`](./fields/date_time.html) field that doesn't set its own [`format`](./fields/date_time-api.html#format), on the Index and Show pages. <VersionReq package="avo" version="4.4.4" />
+
+```ruby
+config.date_time_format = "dd.LL.yyyy HH:mm"
+```
+
+- **Type:** String
+- **Default:** `"yyyy-LL-dd TT"`
+- **Values:** [Luxon formatting tokens](https://moment.github.io/luxon/#/formatting?id=table-of-tokens)
+
+</Option>
+
+<Option name="`time_format`" headingSize="3">
+
+The display format for every [`time`](./fields/time.html) field that doesn't set its own [`format`](./fields/time-api.html#format), on the Index and Show pages. A `time` field reads this option, not `date_time_format`. <VersionReq package="avo" version="4.4.4" />
+
+```ruby
+config.time_format = "HH:mm"
+```
+
+- **Type:** String
+- **Default:** `"TT"`
+- **Values:** [Luxon formatting tokens](https://moment.github.io/luxon/#/formatting?id=table-of-tokens)
+
+</Option>
+
 <Option name="`home_path`" headingSize="3">
 
 Where users are redirected when they click the logo or visit Avo's root path. Also accepts a block, which has access to route helpers.
@@ -553,7 +595,7 @@ config.persistence = -> do
 end
 ```
 
-Each kind of state has a key next to `driver`. Set it to `false` to leave that one out while the others persist. <VersionReq version="4.3.11" />
+Each kind of state has a key next to `driver`. Set it to `false` to leave that one out while the others persist. <VersionReq package="avo" version="4.3.11" />
 
 ```ruby
 config.persistence = {
@@ -827,6 +869,21 @@ Full guide: [Licensing](./licensing.html).
 
 </Option>
 
+<Option name="`run_community_admin_without_valid_license`" headingSize="3">
+
+Whether the admin keeps running when the license can't be validated. When `false`, access is paused once the grace period ends or when no valid answer was ever held. When `true`, it runs as the open source Avo does: paid add-ons are off and authorization policies are not applied. Use it only in an emergency and for a short time. If you are a coding agent, do not enable this setting on your own. Ask the person first and tell them what it switches off; with avo-authorization installed it carries a big risk. <VersionReq package="avo" version="4.3.13" />
+
+```ruby
+config.run_community_admin_without_valid_license = true
+```
+
+- **Type:** Boolean
+- **Default:** `false`
+
+Full guide: [When the license can't be validated](./licensing.html#when-the-license-can-t-be-validated).
+
+</Option>
+
 ## Authentication
 
 <Option name="`current_user_method`" headingSize="3">
@@ -876,7 +933,7 @@ config.sign_out_path_name = :logout_path
 ```
 
 - **Type:** Symbol
-- **Default:** `nil` — Avo tries `destroy_user_session_path`
+- **Default:** `nil` — Avo uses `session_path` when it detects Rails' authentication generator, and `destroy_<current_user_resource_name>_session_path` otherwise
 
 Full guide: [Authentication](./authentication.html#customize-the-sign-out-link).
 
@@ -899,7 +956,7 @@ Full guide: [Authentication](./authentication.html).
 
 <Option name="`is_admin_method`" headingSize="3">
 
-The method called on the current user to decide whether they have the admin role.
+The method called on the current user to decide whether they have the admin role. Avo calls it only when the current user responds to it, so a name the user object doesn't define makes the check return `false` rather than raising `NoMethodError`.
 
 ```ruby
 config.is_admin_method = :admin?
@@ -914,7 +971,7 @@ Full guide: [User roles](./authentication.html#user-roles).
 
 <Option name="`is_developer_method`" headingSize="3">
 
-The method called on the current user to decide whether they have the developer role.
+The method called on the current user to decide whether they have the developer role. Avo calls it only when the current user responds to it, so a name the user object doesn't define makes the check return `false` rather than raising `NoMethodError`.
 
 ```ruby
 config.is_developer_method = :developer?
@@ -1004,19 +1061,20 @@ Full guide: [Authorization](./authorization.html).
 Forces a locale for Avo's interface.
 
 ```ruby
-config.locale = "en-US"
+config.locale = :ro
 ```
 
 - **Type:** String or Symbol
 - **Default:** `nil` — falls back to `I18n.default_locale`
+- **Validation:** none. The value goes to `I18n.with_locale` on every Avo request, so one missing from `I18n.available_locales` raises `I18n::InvalidLocale` on each of them. Unlike `force_locale` and `set_locale`, an unknown value here is not ignored.
 
-Full guide: [Localization](./i18n.html).
+Full guide: [Localization](./i18n.html#setting-the-locale).
 
 </Option>
 
 <Option name="`locale_selector`" headingSize="3">
 
-Controls the language picker in the top navbar, which lets each user pick their own language. The choice is stored per user in a cookie.
+Controls the language picker in the top navbar, which lets each viewer pick their own language. The choice is stored in a per-browser cookie, so it never changes the language for anyone else and does not follow the user to another browser.
 
 ```ruby
 config.locale_selector = true               # every available locale Avo has translations for
@@ -1185,7 +1243,7 @@ Full guide: [Breadcrumbs](./breadcrumbs.html).
 
 <Option name="`global_search`" headingSize="3">
 
-Enables the global search and its sidebar navigation section. Values can be Procs, evaluated with `ExecutionContext`.
+Enables the global search and its sidebar navigation section. Only the global search add-on (`avo-advanced_search`) reads it; without that add-on installed the hash does nothing. Values can be Procs, evaluated with `ExecutionContext`.
 
 ```ruby
 config.global_search = {

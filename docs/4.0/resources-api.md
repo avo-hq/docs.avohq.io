@@ -502,6 +502,37 @@ end
 
 </Option>
 
+<Option name="`self.index_refresh_every`" headingSize="3">
+
+<VersionReq package="avo" version="4.5.6" />
+
+How often the records on the `Index` view reload, without reloading the page. Only the list (the table or grid and its pagination) is replaced, so the search, filters, scope, sorting, page, and a wide table's sideways scroll stay as the user left them. Association panels that list the resource reload the same way. Other view types, such as the map, don't reload, because a reload would lose what the user did with them, like the map's zoom.
+
+```ruby
+class Avo::Resources::Order < Avo::BaseResource
+  self.index_refresh_every = 30.seconds
+end
+```
+
+The block form runs each time the list renders. It has access to `parent_record` and `parent_resource`, which are `nil` on the resource's own `Index`, so a resource can refresh in some places only:
+
+```ruby
+class Avo::Resources::Order < Avo::BaseResource
+  self.index_refresh_every = -> { 30.seconds if parent_record.nil? }
+end
+```
+
+A reload is skipped, and tried again after the next interval, while the browser tab is in the background or the list sits in an inactive tab of the page, while records are selected (so the selection isn't lost) or a menu in the list is open, while a row is picked with the arrow keys or being dragged, and while text in the list is selected. A reload that comes back after the user started one of these is dropped.
+
+A custom control in a row can hold reloads the same way. Set `aria-busy="true"` on it while it works, and remove the attribute when it's done.
+
+Each reload is a request, so it keeps the user's session active while the list is on screen. With Devise's `timeoutable`, a visible `Index` that refreshes never times out.
+
+- **Type:** Integer (seconds), `ActiveSupport::Duration`, or Proc returning one of them
+- **Default:** `nil`, which doesn't refresh. `false` and `0` don't refresh either.
+
+</Option>
+
 ## Forms and saving
 
 <Option name="`self.confirm_on_save`" headingSize="3">
@@ -573,6 +604,74 @@ end
 <RelatedList>
   <RelatedItem href="./fields/password.html">Password field</RelatedItem>
 </RelatedList>
+
+</Option>
+
+<Option name="`save_record`" headingSize="3">
+
+<VersionReq package="avo" version="4.3.0" />
+
+The method that persists a record on create and update. Avo calls it from the controller's [`save_record_action`](./controllers-api.html#save_record_action), so one definition covers the admin panel, the [API](./api.html), any controller of your own and [every other surface](./resources.html#change-how-records-are-saved-or-destroyed) that saves the record.
+
+```ruby
+class Avo::Resources::Course < Avo::BaseResource
+  def save_record(record)
+    record.save!
+    SyncCourseJob.perform_later(record)
+
+    true
+  end
+end
+```
+
+- **Type:** Instance method taking the record
+- **Default:** `record.save!`
+- **Returns:** something truthy on success. Raise to fail: the exception is caught, logged and added to the record's errors, which triggers the controller's fail action and message.
+
+A record that is not an Active Record model has no `save!`, so a resource not backed by one defines this method to be writable at all: see [array resources](./array-resource.html#create-edit-and-delete) and [HTTP resources](./http-resource.html#customize-create-update-and-destroy).
+
+</Option>
+
+<Option name="`destroy_record`" headingSize="3">
+
+<VersionReq package="avo" version="4.3.0" />
+
+The method that removes a record on destroy. Avo calls it from the controller's [`destroy_record_action`](./controllers-api.html#destroy_record_action), so one definition covers [every surface](./resources.html#change-how-records-are-saved-or-destroyed) that deletes the record, MCP and the AI assistant included.
+
+```ruby
+class Avo::Resources::Course < Avo::BaseResource
+  def destroy_record(record)
+    record.archive!
+  end
+end
+```
+
+- **Type:** Instance method taking the record
+- **Default:** `record.destroy!`
+- **Returns:** something truthy on success. Raise to fail, the same way `save_record` does.
+
+</Option>
+
+<Option name="`new_record`" headingSize="3">
+
+<VersionReq package="avo" version="4.3.0" />
+
+The blank record a `New` form is filled into, and the one MCP's `create_record` and the AI assistant's creates and imports start from. Override it on a resource whose records need more than `model_class.new`, such as a constructor argument or a record that is not an Active Record model.
+
+```ruby
+class Avo::Resources::Invoice < Avo::BaseResource
+  def new_record
+    model_class.new(currency: Current.account.currency)
+  end
+end
+```
+
+- **Type:** Instance method taking no arguments
+- **Default:** `model_class.new`
+
+:::info
+[Array resources](./array-resource.html#create-edit-and-delete) already override this to load their record class before the form is filled, so they need nothing here.
+:::
 
 </Option>
 

@@ -3,17 +3,17 @@ license: addon
 addon_link: https://avohq.io/addons/api
 addon: avo-api
 outline: [2, 3]
-api_docs: ./rest-api-api.html
+api_docs: ./api-api.html
 ---
 
-# REST API
+# API
 
 The `avo-api` add-on exposes a JSON REST API for every Avo resource. It reuses your resources' field definitions, view visibility rules, and Pundit policies, so a resource you already built for the admin panel is available over HTTP — list, read, create, update, and delete.
 
-This page covers installation, mounting, API tokens and authentication, reading and writing data, token entitlements, authorization, how the current user is established, and managing tokens in the panel. Every generator, hook, and option is in the [API reference](./rest-api-api.html).
+This page covers installation, mounting, API tokens and authentication, reading and writing data, token entitlements, authorization, how the current user is established, and managing tokens in the panel. Every generator, hook, and option is in the [API reference](./api-api.html).
 
 :::info Add-on
-The REST API ships as the separate `avo-api` gem. On [avohq.io/pricing](https://avohq.io/pricing) the add-on is called **API**; earlier pages and invoices may call it "JSON API" or "REST API". It's the same add-on, and it includes the [CLI](./cli.html). [See the add-on page →](https://avohq.io/addons/api)
+The API ships as the separate `avo-api` gem. On [avohq.io/pricing](https://avohq.io/pricing) the add-on is called **API**; earlier pages and invoices may call it "JSON API" or "REST API". It's the same add-on, and it includes the [CLI](./cli.html). [See the add-on page →](https://avohq.io/addons/api)
 :::
 
 ## Installation
@@ -37,7 +37,7 @@ rails generate avo_api:install
 
 This creates one controller per Avo resource under `app/controllers/avo/api/resources/v1/`, plus a `BaseResourcesController` that all of them inherit from, and the migration for the API tokens table. The base controller is where you put authentication and any global customization.
 
-Two narrower generators exist for later: [`avo_api:generate`](./rest-api-api.html#avo_api:generate) regenerates the controllers alone, and [`avo_api:tokens`](./rest-api-api.html#avo_api:tokens) adds the tokens table to an app that already has controllers — the [full generator list](./rest-api-api.html#generators) is in the reference.
+Two narrower generators exist for later: [`avo_api:generate`](./api-api.html#avo_api:generate) regenerates the controllers alone, and [`avo_api:tokens`](./api-api.html#avo_api:tokens) adds the tokens table to an app that already has controllers — the [full generator list](./api-api.html#generators) is in the reference.
 
 :::danger The generator is required, not optional
 The API's routes are drawn from the controllers in your app's `app/controllers/avo/api/resources/*` directory. If you never run the generator, that directory doesn't exist and **no API routes are drawn at all** — every request 404s. There is no catch-all controller that serves resources you haven't generated.
@@ -105,7 +105,7 @@ end
 
 ### Mount options
 
-[`mount_avo_api`](./rest-api-api.html#mount_avo_api) accepts a mount path and forwards any option Rails' `mount` accepts — `constraints:`, `defaults:`, or a block for custom routes inside the engine.
+[`mount_avo_api`](./api-api.html#mount_avo_api) accepts a mount path and forwards any option Rails' `mount` accepts — `constraints:`, `defaults:`, or a block for custom routes inside the engine.
 
 ```ruby
 # config/routes.rb
@@ -262,13 +262,13 @@ Every field property also carries `x-avo-field-type` (for example `"belongs_to"`
 
 ## Authentication
 
-Every request runs through [`setup_authentication`](./rest-api-api.html#setup_authentication), a hook on `BaseResourcesController`. **The default implementation accepts a valid API token** and rejects everything else with `401 Unauthorized`:
+Every request runs through [`setup_authentication`](./api-api.html#setup_authentication), a hook on `BaseResourcesController`. **The default implementation accepts a valid API token** and rejects everything else with `401 Unauthorized`:
 
 ```json
 { "error": "Unauthorized" }
 ```
 
-Raise [`Avo::Api::AuthenticationError`](./rest-api-api.html#Avo::Api::AuthenticationError) anywhere in the hook to reject a request with that response.
+Raise [`Avo::Api::AuthenticationError`](./api-api.html#Avo::Api::AuthenticationError) anywhere in the hook to reject a request with that response.
 
 ### Create a token
 
@@ -311,6 +311,8 @@ A token's status is derived from two timestamps, never stored, so there is no li
 
 Expiry is optional — leave it blank and the token never expires. Revocation is permanent: the **Revoke** action on the token resource marks the token and keeps the record, and nothing can un-revoke it. A token that is both revoked and past its expiry reports **Revoked**.
 
+Hover the **Status** badge on the index, or the chip on a token's page, for the moment that ended it: when it expired, or when it was revoked. There is no column for either, since both are blank on every live token.
+
 Each authenticated request stamps the token's **Last used** column, a refused one included, which is the fastest way to tell a token that was never wired up from one that stopped working.
 
 Deleting a token's owner also stops the token: a token whose owner can no longer be resolved is rejected, so a request never proceeds with nobody attached to it.
@@ -344,7 +346,7 @@ Avo.configure do |config|
 end
 ```
 
-[`Avo::Api.token_request?`](./rest-api-api.html#Avo::Api.token_request) is supported public API and returns `true` while a valid API token is authenticating the request in flight. Guard on it rather than on anything inside the gem's controllers.
+[`Avo::Api.token_request?`](./api-api.html#Avo::Api.token_request) is supported public API and returns `true` while a valid API token is authenticating the request in flight. Guard on it rather than on anything inside the gem's controllers.
 
 ### Keep the credential safe
 
@@ -548,7 +550,7 @@ Different field types accept the formats you'd expect:
 `null` clears any field, a list and a `location` on two columns included. The one exception is a `location` on one column, which splits the string it is given: clear it with `""`, since `null` is answered with a `500`. A `has_many` or `has_one` key is not a field a body can set; the API ignores it, `null` included.
 
 :::info CSRF and JSON clients
-API controllers use Rails' `:null_session` CSRF strategy, so a stateless client that carries no CSRF token is not rejected — no `InvalidAuthenticityToken` is raised. [`self.setup_csrf_protection`](./rest-api-api.html#self.setup_csrf_protection) is the hook if you need a different strategy.
+API controllers use Rails' `:null_session` CSRF strategy, so a stateless client that carries no CSRF token is not rejected — no `InvalidAuthenticityToken` is raised. [`self.setup_csrf_protection`](./api-api.html#self.setup_csrf_protection) is the hook if you need a different strategy.
 :::
 
 ## Entitle a token
@@ -622,7 +624,7 @@ A refused request answers one of three ways, and they're deliberately distinguis
 | `403` `{ "error": "Forbidden", "reason": "token_entitlement" }` | The credential authenticated fine; the token's grants don't cover this resource or this action | The token's **Entitlements** panel |
 | `403` `{ "error": "Forbidden", "reason": "policy" }` | The grants allow it; the owner's policy denied it | Your policy classes, or the token's owner |
 
-`reason` is the whole point of the split: it tells an operator holding the response which lever to pull — widen the token, or fix the policy — without having to reproduce the request from the panel. The [full status-code table](./rest-api-api.html#status-codes) is in the reference.
+`reason` is the whole point of the split: it tells an operator holding the response which lever to pull — widen the token, or fix the policy — without having to reproduce the request from the panel. The [full status-code table](./api-api.html#status-codes) is in the reference.
 
 ### Who may change entitlements
 
@@ -811,7 +813,7 @@ This used to be a **302 redirect** to your root URL, behavior meant for the HTML
 
 ## Custom controllers
 
-The generated controllers are yours to edit. Put behavior for one resource in its controller, and behavior for every resource in `BaseResourcesController` — all of them inherit from it. The [overridable methods](./rest-api-api.html#overridable-methods) cover the actions, the success and failure responses, and serialization; [per-controller generators](./rest-api-api.html#generators) exist for resources you add later.
+The generated controllers are yours to edit. Put behavior for one resource in its controller, and behavior for every resource in `BaseResourcesController` — all of them inherit from it. The [overridable methods](./api-api.html#overridable-methods) cover the actions, the success and failure responses, and serialization; [per-controller generators](./api-api.html#generators) exist for resources you add later.
 
 ```ruby
 # app/controllers/avo/api/resources/v1/users_controller.rb
@@ -938,7 +940,7 @@ Each one gates both whether the control renders and whether it can be run, so a 
 | `act_on?` | The Actions menu as a whole |
 | `revoke?` | The **Revoke** action. Offered only on an *active* token whatever this returns — an expired or revoked one has nothing left to withdraw |
 | `edit_entitlements?` | The [Entitlements](#entitle-a-token) grid. Denying it renders the grid **read-only** rather than hiding it, and the form's write path strips what it refuses, so what is shown and what is accepted can't drift apart |
-| `view_audit_trail?` | The [Audit trail](#see-what-a-token-changed) table on a token's page, *and* the request that fills it. Avo's own `view_<field>?` for a `has_many`: under `explicit_authorization` (the default) the table is hidden until the policy answers it |
+| `view_audit_trail?` | The [Audit log](#see-what-a-token-changed) table on a token's page, *and* the request that fills it. Avo's own `view_<field>?` for a `has_many`: under `explicit_authorization` (the default) the table is hidden until the policy answers it |
 
 The last four aren't Avo's standard CRUD set, but they're asked exactly the same way — through the resource's authorization service, so a client other than Pundit answers them in its own idiom, and names you remapped through [`config.authorization_methods`](./authorization-api.html#authorization_methods) are honored.
 
@@ -1054,7 +1056,7 @@ That shows up in three places:
 
 - **The record's own timeline** continues the author's name with it: *Ada Lovelace through API token*.
 - **The activity's page** has an **Origin** field — *API token — CI deploy key* — the whole of which links to the token.
-- **The token's page** has an **Audit trail** table: Audit Logging's own activity table, listing what this token changed.
+- **The token's page** has an **Audit log** table: Audit Logging's own activity table, listing what this token changed.
 
 The table is gated by `view_audit_trail?` on your token policy — Avo's own convention for a `has_many`, asked once for the table and again by the endpoint that fills it. Under `explicit_authorization` (Avo's default) the table stays hidden until the policy defines it, exactly as any other association would:
 
@@ -1071,10 +1073,11 @@ The `api` origin needs a current user to attribute to. A hand-rolled `setup_auth
 
 ## Works better with
 
-Nothing on this page needs another add-on. Two of them change what the feature can do.
+Nothing on this page needs another add-on. Two of them change what the feature can do, and one gives you a terminal onto it.
 
 - **[`avo-authorization`](./authorization.html)** — the layer every question here defers to: which tokens a user sees, who may revoke or re-entitle one, and the policies that [entitlements subtract from](#entitlements-sit-in-front-of-your-policies-never-instead-of-them). Without it every such question answers yes — [Authorization](#authorization) and [Who may manage tokens](#who-may-manage-tokens) have the exact failure modes.
 - **[`avo-custom_controls`](./custom-controls.html)** — promotes **Revoke** out of the Actions dropdown. On a token's page it becomes a button beside Edit; on the index it becomes an icon at the end of every row, so working down a list of tokens costs one click each instead of a round trip. It appears only where the Actions menu would have offered it anyway — the control is filtered by the same `revoke?` policy and the same active-token check, so an expired or already-revoked token shows nothing.
+- **[`avo-cli`](./cli.html)** — the command line client for this API. It reads the [discovery endpoints](#discovery) above, so `avo list users` and `avo create users --data '{"name": "Ada"}'` work against any app running `avo-api` with nothing installed in it. What it may do is this token's entitlements and your policies, exactly as for any other client.
 
 ## Localization
 

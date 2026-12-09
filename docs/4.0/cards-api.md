@@ -191,6 +191,30 @@ Same name and same default as the dashboard's [`refresh_button`](./dashboards-ap
 
 </Option>
 
+<Option name="`self.loading`" headingSize="3">
+
+<VersionReq package="avo-dashboards" version="4.3.4" />
+
+When the card runs its `query`. Takes the `:lazy` and `:manual` values of the `loading` option on tabs and association fields, without its Hash form or `auto_load_for`.
+
+```ruby
+self.loading = :manual
+```
+
+| Value | Behavior |
+| --- | --- |
+| `:lazy` | Loads when the card scrolls into view. |
+| `:manual` | Renders the card's title, description, and a Load button in place of its content. The `query` runs only when the button is clicked. |
+
+- **Type:** Symbol or String
+- **Default:** `:lazy`
+- **Validation:** raises `ArgumentError` for any other value
+- **i18n key:** `avo.load_item` ("Load %{item}"), or `avo.cards.load` ("Load card") when the card has no label
+
+See [Load cards only when they're needed](./cards.html#load-cards-only-when-they-re-needed).
+
+</Option>
+
 <Option name="`self.cache_for`" headingSize="3">
 
 Caches the result of the card's `query` for that duration. Within the window the query is skipped entirely and the stored result is replayed — useful for cards whose `query` is expensive.
@@ -254,6 +278,8 @@ Let the user query data across different time ranges via a dropdown in the card 
 
 The options shown in the range dropdown. The value is passed straight to Rails' [`options_for_select`](https://apidock.com/rails/v5.2.3/ActionView/Helpers/FormOptionsHelper/options_for_select), so it behaves like a `select_tag`. Integers are treated as a number of days; other strings (`"TODAY"`, `"MTD"`, `"ALL"`, …) are passed through as-is and it's up to your `query` to interpret them.
 
+A requested range the card doesn't list, such as `?range=365` in the URL on a card offering `[7, 30]`, is ignored: the card falls back to [`initial_range`](#self.initial_range), then the first entry. A card with no `ranges` takes any value.
+
 ```ruby
 self.ranges = {
   "7 days": 7,
@@ -270,7 +296,7 @@ self.ranges = {
 
 <Option name="`self.initial_range`" headingSize="3">
 
-The range selected by default when the card first loads. Falls back to the first entry of [`ranges`](#self.ranges).
+The range selected by default when the card first loads. Falls back to the first entry of [`ranges`](#self.ranges), the first value when `ranges` is a Hash.
 
 ```ruby
 self.initial_range = 30
@@ -445,7 +471,7 @@ self.partial = "avo/cards/map_card"
 
 ## HTML card
 
-<VersionReq version="4.1" />
+<VersionReq package="avo-dashboards" version="4.1" />
 
 `Avo::Cards::HtmlCard` builds its body from Ruby instead of a partial file. It has no extra class attributes — you implement a `body` method.
 
@@ -478,7 +504,7 @@ Inline template strings go through ActionView, so interpolated ERB values are HT
 
 ## Data cards (table & list)
 
-<VersionReq version="4.1" />
+<VersionReq package="avo-dashboards" version="4.1" />
 
 `Avo::Cards::TableCard` and `Avo::Cards::ListCard` both inherit from `Avo::Cards::DataCard`: you declare columns with `fields` and return records from `query`. The table card renders a `<table>` with column headers; the list card renders a `<ul>` with no headers, the first field as each row's primary content and the rest trailing at the end edge.
 
@@ -633,7 +659,7 @@ end
 
 ## Standalone card components
 
-<VersionReq version="4.3.2" />
+<VersionReq package="avo-dashboards" version="4.3.2" />
 
 View components that draw a card from plain values, for pages with no dashboard or resource behind them, such as a [custom tool](./custom-tools.html). See [Show a card in a custom tool](./cards.html#show-a-card-in-a-custom-tool).
 

@@ -139,6 +139,17 @@ end
 
 - **Default:** none — checkbox and select filters render empty (showing the [`empty_message`](#self.empty_message)) without it
 
+On `Avo::Filters::SelectFilter` and `Avo::Filters::MultipleSelectFilter`, a `Hash` in place of a label is a group: its key labels an `<optgroup>`, and the `Hash` holds the group's own option id to label pairs. `apply` receives the option ids, never the group labels. This is not the format of a select field's `grouped_options`, see [Reuse a select field's list](./basic-filters.html#reuse-a-select-field-s-list). <VersionReq package="avo" version="4.4.4" />
+
+```ruby
+def options
+  {
+    "Europe" => {fr: "France", de: "Germany"},
+    "Asia" => {jp: "Japan"}
+  }
+end
+```
+
 The method body can run any Ruby — database queries, API calls. Inside it you have access to the [runtime objects](#runtime-objects) below, including [`applied_filters`](#applied_filters) for building filters that depend on each other.
 
 </Option>
@@ -343,6 +354,8 @@ decode_filter_params(params[:encoded_filters])
 # => {"Avo::Filters::Name" => "Apple"}
 ```
 
+A value that doesn't decode to a filters hash — a truncated or hand-edited param, a repeated one, JSON that isn't an object — returns `{}` instead of raising, so the index renders without those filters. <VersionReq package="avo" version="4.4.0" />
+
 </Option>
 
 <Option name="`Avo::Filters::BaseFilter.encode_filters`" headingSize="3">
@@ -365,5 +378,7 @@ Standalone class method with the same behavior as `decode_filter_params`, usable
 Avo::Filters::BaseFilter.decode_filters(params[:encoded_filters])
 # => {"Avo::Filters::Name" => "Apple"}
 ```
+
+It discards an undecodable value the same way, returning `{}`. <VersionReq package="avo" version="4.4.0" />
 
 </Option>

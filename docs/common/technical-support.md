@@ -1,12 +1,12 @@
 # Technical support
 
-Avo is designed to be a self-serve product with [comprehensive documentation](https://docs.avohq.io) and [demo apps](#demo-apps) to be used as references.
+Avo is designed to be a self-serve product with [comprehensive documentation](https://docs.avohq.io) and [demo apps](#3-demo-apps) to be used as references.
 
 But, even the best of us get stuck at some point and you might need a nudge in the right direction. There are a few levels of how can get help.
 
-1. [Open Source Software Support Policy](#open-source-software-support-policy)
+1. [Open Source Software Support Policy](#open-source-software-support)
 1. [Self-help](#self-help)
-1. [Help from the official team](#official-support)
+1. [Help from the official team](#help-from-the-official-team)
 
 ## Open Source Software Support
 
@@ -76,11 +76,11 @@ There is no guarantee [w.r.t.](https://preply.com/en/question/what-does-wrt-mean
 
 So, when you run into troubles, please go on the [issues](https://github.com/avo-hq/avo/issues?q=) section and search to see if anyone else encountered your issue and found a way to fix it.
 
-Try out different queries as each person expresses themselves differently. Even if you don't find the exact same problem, it might give yout starting point.
+Try out different queries as each person expresses themselves differently. Even if you don't find the exact same problem, it might give you a starting point.
 
 #### 🐛 I found a bug
 
-This is the perfect oportunity to open a [GitHub issue](https://avo.cool/new-issue). GitHub Issues is the perfect feature where one can ask questions, collaborate, reference other issues or PRs, or present screenshots and videos.
+This is the perfect opportunity to open a [GitHub issue](https://avo.cool/new-issue). GitHub Issues is the perfect feature where one can ask questions, collaborate, reference other issues or PRs, or present screenshots and videos.
 
 It would be great if you could go through all the information that the issue asks of you (versions and others) as it will help us understand the problem better and shorten the back and forth of us asking that same information.
 

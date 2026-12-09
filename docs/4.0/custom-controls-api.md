@@ -195,6 +195,8 @@ action Avo::Actions::PublishPost, color: :fuchsia, icon: "heroicons/outline/eye"
 The action's [`visible`](./actions-api.html#visible) block and [`authorize`](./actions-api.html#authorize) rule are both checked before the button is drawn, so the control appears exactly where the Actions dropdown would offer the action. See [Conditionally show controls](./custom-controls.html#conditionally-show-controls).
 :::
 
+In an association panel, the action reads the panel's `parent_record` and `parent_resource` in its [`name`](./actions-api.html#name) and [`visible`](./actions-api.html#visible) blocks, and keeps them when it runs. See [Actions in an association panel](./custom-controls.html#actions-in-an-association-panel). <VersionReq package="avo-custom_controls" version="4.4.1" />
+
 </Option>
 
 <Option name="`link_to`">
@@ -245,9 +247,11 @@ end
 - **Default style:** `:outline`
 - **Default color:** `:primary`
 
-Within the block the permitted elements are `link_to`, `action`, and [`divider`](#divider). Actions inside a `list` respect the action's [`visible`](./actions-api.html#visible) block and [`authorize`](./actions-api.html#authorize) rule, exactly as a directly declared [`action`](#action) control does.
+Within the block the permitted elements are `link_to`, `action`, and [`divider`](#divider). Actions inside a `list` respect the action's [`visible`](./actions-api.html#visible) block and [`authorize`](./actions-api.html#authorize) rule, exactly as a directly declared [`action`](#action) control does. In an association panel their `visible` block is judged with the panel's parent attached, so an action that only applies to the parent appears in the dropdown there and nowhere else. <VersionReq package="avo-custom_controls" version="4.4.1" />
 
 The dropdown styles its own items, so [`style`](#style), [`color`](#color), and [`size`](#size) have no effect on a nested `link_to` or `action`. [`icon`](#icon), [`label`](#label), and a link's `target`, `data`, `class`, and forwarded HTML attributes all still apply.
+
+A `link_to` label inside the list is shown as text unless it is a safe string, such as `safe_join(["About ", tag.strong(record.name)])`. <VersionReq package="avo" version="4.5.2" />
 
 :::warning
 Button controls like `back_button` or `edit_button` are not allowed inside a `list` block — in development they raise an error.
@@ -263,7 +267,7 @@ Renders a divider line between the items of a [`list`](#list) dropdown.
 
 <Option name="`partial`">
 
-<VersionReq version="4.3.3" />
+<VersionReq package="avo-custom_controls" version="4.3.3" />
 
 Renders a Rails partial as a top-level control. Available on resource bars and dashboard headers, but not inside a `list`.
 
@@ -282,7 +286,7 @@ Forms use normal Rails helpers and CSRF protection. Write endpoints belong to th
 
 <Option name="`refresh_button`">
 
-<VersionReq version="4.3.3" />
+<VersionReq package="avo-custom_controls" version="4.3.3" />
 
 Renders the button that reloads every card, in the position you declare it. Available only in a dashboard's [`self.controls`](./dashboards-api.html#self.controls) block, not inside a `list`.
 
@@ -336,7 +340,10 @@ Sets the `style` attribute for the [`Avo::ButtonComponent`](https://github.com/a
 
 - **Type:** Symbol
 - **Default:** `:text` (`:outline` for `actions_list` and `list`)
-- **Values:** `:primary`, `:outline`, `:text`, `:icon` (icon-only, used in row controls)
+- **Values:** `:primary`, `:outline`, `:text`, `:flat`, `:icon` (icon-only, used in row controls)
+
+`:flat` carries no gradient or inset shadow, and without a [`color`](#color) it tints itself from the
+surrounding text color, so it stays legible on a tinted panel in either mode. <VersionReq package="avo" version="4.4.0" />
 
 </Option>
 

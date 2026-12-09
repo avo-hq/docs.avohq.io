@@ -13,6 +13,17 @@ prompt: Use this page (${link}) to install Avo in my Ruby on Rails app.
 - `propshaft` or `sprockets` gem
 - Have the `secret_key_base` defined in any of the following `ENV["SECRET_KEY_BASE"]`, `Rails.application.credentials.secret_key_base`, or `Rails.application.secrets.secret_key_base`
 
+:::warning Rails 7.1 breaks dashboards, reordering and dynamic filters
+Rails 7.1 has a [bug](https://github.com/rails/rails/issues/51910) ([explanation](https://github.com/avo-hq/avo/issues/2844)) that breaks path helpers for nested mounted engines. Avo mounts each of its gems as one, so on Rails 7.1 [dashboards](./dashboards), [record reordering](./record-reordering) and [dynamic filters](./dynamic-filters) don't work. Avo shows a banner in the admin when it detects that version.
+
+Upgrade to Rails 7.2 or later:
+
+```ruby
+# Gemfile
+gem "rails", ">= 7.2"
+```
+:::
+
 :::warning Zeitwerk autoloading is required.
 When adding Avo to a Rails app that was previously a Rails 5 app you must ensure that it uses zeitwerk for autoloading and Rails 6.1 or higher defaults.
 
@@ -26,7 +37,41 @@ config.load_defaults 6.1 # 6.1 or higher, depending on your rails version
 
 ## Installing Avo
 
-### 1. One-command install
+### 1. Install the full Avo stack with your coding agent
+
+Paste this prompt into your coding agent:
+
+```text
+Install and configure the full Avo stack in this Rails app. Run:
+
+bin/rails app:template LOCATION=https://avohq.io/install/agent.rb
+
+When the command shows an activation URL and code, give them to me.
+Wait while I approve the installation. Then finish the install,
+verify the migrations and routes, and tell me what was added.
+```
+
+The command opens a short-lived activation flow on Avo HQ. Sign in or create an account, review the
+app name and included add-ons, and approve the installation as an admin of the selected Avo account.
+Your agent resumes automatically, so you do not need to paste a license key or gem server credential
+into the chat.
+
+This starts a 14-day trial of the all-add-ons bundle with no card required. If the account has a card
+on file, the trial converts to a paid subscription when it ends. Without a card, the trial stops.
+
+The installer adds the gems your license includes, along with starter configuration. Highlights include:
+
+- Avo, authorization, menu, advanced search, dynamic filters, and scopes
+- dashboards and audit logging
+- notifications
+- forms, plus starter Settings form and page
+- Avo AI and an application context prompt
+- the MCP server and Avo agent skills
+
+The generated dashboard, Settings form, and Settings page are starting points. Ask your agent to
+adapt them to your application's models and workflows after installation.
+
+### 2. Install Avo core with one command
 
 Use [this](https://railsbytes.com/public/templates/zyvsME) app template for a one-liner install process.
 
@@ -36,17 +81,7 @@ Run this command which will run all the required steps to install Avo in your ap
 bin/rails app:template LOCATION='https://avohq.io/app-template'
 ```
 
-:::tip Let an LLM do it for you
-Working with an AI coding assistant (Claude, Cursor, Copilot, etc.)? Paste this prompt and let it handle the install:
-
-```
-Install and configure Avo in this Rails app by following
-https://docs.avohq.io/4.0/installation.html — run the install steps,
-wire up the initializer and routes, then generate my first resource.
-```
-:::
-
-### 2. Manual, step by step.
+### 3. Manual, step by step
 
 1. Add the appropriate Avo gem to the `Gemfile`
 
@@ -64,7 +99,7 @@ Please use [this guide](./gem-server-authentication.html) to find the best authe
 This will mount the app under `/avo` path. Visit the link to see the result.
 :::
 
-### 3. In popular Rails starter kits
+### 4. In popular Rails starter kits
 
 We have integrations with the most popular starter kits.
 
@@ -85,6 +120,34 @@ To install Avo in a Jumpstart Pro app use [this template](https://avohq.io/templ
 ```ruby
 bin/rails app:template LOCATION=https://v3.avohq.io/templates/jumpstart-pro.template
 ```
+
+## Update Avo
+
+`avo:update` resolves every Avo gem in your bundle, core plus any add-on, and updates them together with `bundle update --conservative`, so the other gems in your lockfile stay where they are.
+
+```bash
+bin/rails avo:update
+```
+
+Use it rather than `bundle update avo`, which moves core alone and leaves each add-on pinned where it was.
+
+### Commit and push the update
+
+<VersionReq package="avo" version="4.3.10" />
+
+With `AVO_UPDATE_PUSH=1` the task also commits the updated `Gemfile.lock` and pushes it to the current branch's upstream, so a scheduled job or an agent can keep the gems current on its own.
+
+```bash
+AVO_UPDATE_PUSH=1 bin/rails avo:update
+```
+
+Before it touches any gem, the task checks that it runs inside a Git repository, that no tracked file has uncommitted changes (untracked files are fine), and that the current branch has an upstream. If one of them fails, it stops and your bundle stays as it was.
+
+The commit carries `Gemfile.lock` and nothing else, with the message `Update Avo gems`. When the update leaves the lockfile unchanged, nothing is committed or pushed. Any failing step stops the task and says what it left behind, for example that the commit is available locally when the push fails.
+
+:::warning
+`AVO_UPDATE_PUSH=1` pushes to the current branch's upstream. Run it on a branch you are happy to push to, not on the one you deploy from.
+:::
 
 ## Install from GitHub
 

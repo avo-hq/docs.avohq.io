@@ -5,9 +5,9 @@
   "license": "MIT",
   "devDependencies": {
     "autoprefixer": "^10.4.8",
-    "postcss": "^8.4.14",
+    "postcss": "^8.5.23",
     "tailwindcss": "^3.1.7",
-    "vitepress": "^2.0.0-alpha.7",
+    "vitepress": "^2.0.0-alpha.21",
     "vue": "^3.4.19"
   },
   "scripts": {
@@ -22,7 +22,7 @@
     "generate-docs-map": "node scripts/generate-docs-map.js",
     "generate-docs-map-all": "node scripts/generate-docs-map.js all",
     "check-addon-links": "node scripts/check-addon-links.js",
-    "test": "echo \"Tests not implemented yet\" && exit 0"
+    "test": "node --test scripts/generate-docs-map.test.js"
   },
   "bin": {
     "generate-llms-txt": "./scripts/generate-llms-txt.js"
@@ -31,10 +31,17 @@
     "@heroicons/vue": "^2.0.13",
     "commander": "^12.1.0",
     "eclint": "^2.8.1",
-    "lodash": "^4.17.21",
-    "markdown-it": "^13.0.1",
+    "lodash": "^4.18.0",
+    "markdown-it": "^14.3.3",
     "markdown-it-container": "^3.0.0",
     "markdown-it-task-lists": "^2.1.1",
-    "minimatch": "^9.0.0"
+    "minimatch": "^11.0.8"
+  },
+  "resolutions": {
+    "eclint/**/axios": "^0.36.0",
+    "eclint/**/cross-spawn": "^6.0.7",
+    "eclint/**/emphasize": "^4.2.0",
+    "eclint/**/mem": "^4.3.0",
+    "eclint/**/yargs-parser": "^13.1.2"
   }
 }
