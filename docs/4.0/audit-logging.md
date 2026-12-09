@@ -1,15 +1,16 @@
 ---
 license: enterprise
 outline: [2, 3]
+demo: https://audit-logging.avodemo.com
 ---
 
 # Audit Logging
 
-Avo's Audit Logging feature provides a seamless way to track and visualize user activity and changes within your applications. It integrates with a versioning backend — either [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) (recommended) or [`audited`](https://github.com/collectiveidea/audited) — offering flexible installation and customization options.
+Audit logging answers "who did what, and when" for the records in your app. It records the visits, changes and action runs your team makes in Avo, the writes that come in through the [API](./api.html), the [MCP server](./mcp.html) and [Avo AI](./ai.html), and, once a model has PaperTrail, the [changes made outside Avo](#log-changes-made-outside-avo) by your jobs, rake tasks, console sessions and your own controllers. Each entry says [where it came from](#where-an-activity-came-from).
 
-Captures user activities on Avo resources and actions, recording details such as the author and the performed event.
+Your team reads it where they work. A record shows its history in a sidebar card, each entry opens a page with the changeset and an **Undo change** button, and the [**Audit log**](#show-an-overview-of-all-activities) lists every entry in one place.
 
-The installation process will automatically generate the necessary migrations, resources, and controllers that power activity tracking. Additionally [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) will be installed if it is not already present in your project.
+It runs on a versioning backend, either [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) (recommended) or [`audited`](https://github.com/collectiveidea/audited). The installer generates the migrations, resources, and controllers that power activity tracking, and installs [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) if it is not already present in your project.
 
 :::info Choosing a versioning backend
 Activity tracking works with either `paper_trail` or `audited`, but you must have **exactly one** of them — with both installed (or neither) the associations aren't registered and nothing is tracked. `paper_trail` is the recommended default and the one the installer sets up; the change-log diff and the [revert action](#enable-change-logs-and-revert-changes) are `paper_trail`-only.
@@ -17,7 +18,7 @@ Activity tracking works with either `paper_trail` or `audited`, but you must hav
 
 ## Requirements
 
-- An [Avo Enterprise](https://savvycal.com/avo-hq/discovery-call-ent) license — audit logging is an Enterprise feature
+- An [Avo Enterprise](https://avohq.io/audit-logging) license, since audit logging is an Enterprise feature
 - [Custom controls](./custom-controls) — the generated activity resources use `show_controls` and `index_controls`
 - [Authorization](./authorization) — the generated activity models use the authorization helpers (`authorizable_ransackable_attributes` / `authorizable_ransackable_associations`)
 - [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) is installed automatically if not already present
@@ -231,7 +232,7 @@ But these activities aren't visible yet, right? Let's look at how to display the
 
 The `Avo::ResourceTools::Timeline` tool, provided by the `avo-audit_logging` gem, is designed for use in the sidebar. It offers a compact view of activities that have occurred on a specific resource, presenting them in a streamlined format:
 
-<Image src="/assets/img/4_0/audit-logging/sidebar-activities.webp" dark-src="/assets/img/4_0/audit-logging/sidebar-activities-dark.webp" width="2848" height="1360" alt="The History activity timeline tool shown in the product record's sidebar, with breadcrumbs and title" />
+<Image src="/assets/img/4_0/audit-logging/sidebar-activities.webp" dark-src="/assets/img/4_0/audit-logging/sidebar-activities-dark.webp" width="1616" height="916" alt="A product's Show page with its ID, Name and Price in a card on the left and the History card in the sidebar, listing six recent activities such as a Restock through an MCP connection, a Change Price action and an update by a background job." prompt="A product's Show page with the History card (Avo::ResourceTools::Timeline) in the sidebar, listing the record's recent activities next to its fields" />
 
 To enable this feature, configure the resource to include the resource tool in a sidebar:
 
@@ -266,13 +267,13 @@ end
 
 ### View and navigate activity logs
 
-Each entry shows a compact relative time — hover over an entry to reveal its full date and time. Clicking an entry opens a detailed page, with the payload when the entry has one.
+Each entry shows a compact relative time. Hover over the time to see the full date and time. Clicking an entry opens a detailed page, with the payload when the entry has one.
+
+<Image src="/assets/img/4_0/audit-logging/hover-activities.webp" dark-src="/assets/img/4_0/audit-logging/hover-activities-dark.webp" width="356" height="410" alt="The History card of a product, listing six recent activities such as a Restock through an MCP connection, a Change Price action and an update through an API token, each with a compact relative time like 2w on the right." prompt="The History card in a product's sidebar, close up, with the compact relative time on each entry" />
 
 <VersionReq package="avo-audit_logging" version="4.4.1" /> The activity's page is headed by what happened, with the History card's icon and label, such as *Update* or an action's own name like *Change Price*. Under it is the record it changed, linked, or *3 records* when it changed several, and when, such as *Happened about 3 hours ago*, with the exact time on hover.
 
 A change to one record fills the **Changeset** panel: a row for each field it touched, with **Before** and **After** side by side, and its **Undo change** button next to **Delete**. A deleted record shows the values it had, and a created one the values it was created with. IDs and timestamps sit last, in smaller rows. When a later save changed one of these fields again, a **Now** column shows the values the record has today, the changed ones highlighted. **Undo change** puts the whole record back as it was before the change, so its confirmation names every field changed since, including ones this change never touched (*Price has changed since*). Tags under the title say who made the change (*By Ada Lovelace*, linked), what it came through when it wasn't the panel (*Through MCP connection*), and which section it belongs to (*In Products*). Below, **Payload** holds what Avo received with the request, pretty-printed when it's JSON, for a developer tracing exactly what was sent. When an edit's save also changed other records, such as through a callback, the page still leads with the record you edited, a *Changed 4 records* note under the title takes you down to the others, and **Impacted records** lists them with "Saving Desk lamp also changed these 3 records." An action run on several records lists them all under **Impacted records**, each with its own changeset and Undo. A change made through the AI chat or an MCP client lists the other records its save changed the same way. A row opens the impacted record's own page, named after the record, with its changeset and the same **Undo change**. Entries recorded before the `targeted` column existed don't know which record was edited, so a change to several records shows them all under **Impacted records**. The browser tab and the breadcrumbs read *Update on Desk lamp*, or *Update on Desk lamp and 2 more*.
-
-<Image src="/assets/img/4_0/audit-logging/hover-activities.webp" dark-src="/assets/img/4_0/audit-logging/hover-activities-dark.webp" width="356" height="422" alt="The History activity timeline card showing compact relative timestamps" />
 
 ### Keep secrets out of the payload
 
@@ -351,11 +352,13 @@ end
 
 Once enabled, the changelog will be visible, along with an action to revert changes.
 
+<VersionReq package="avo-audit_logging" version="4.5.2" /> **Undo change** saves the restored record through its resource's [`save_record`](./resources-api.html#save_record), the same way the panel saves it, so a `save_record` you defined runs on an undo too. If it raises or returns `false` or `nil`, the undo fails and nothing is put back.
+
 <VersionReq package="avo-audit_logging" version="4.4.1" /> When the save you undo also changed other records, such as through a callback, the confirmation lists them under **Also put back**. Tick the ones to restore along with it. Each takes the same permission as undoing it on its own, and they all go back together or not at all.
 
 With [authorization](./authorization.html) enabled, reverting asks the record's policy: [`update?`](./authorization-api.html#update) on the record, found through its policy scope, or [`create?`](./authorization-api.html#create) to bring back a destroyed record. Users the policy refuses don't see the revert action. The changeset diff and the payload leave out fields the user's [field policy](./authorization.html#hide-fields-from-a-user) withholds.
 
-<Image src="/assets/img/4_0/audit-logging/activity-details.webp" dark-src="/assets/img/4_0/audit-logging/activity-details-dark.webp" width="2848" height="2114" alt="An update activity page: the action and the record it changed, tags for when, who and where, the Changeset with Before and After, the Impacted records its save changed, and the Payload" />
+<Image src="/assets/img/4_0/audit-logging/activity-details.webp" dark-src="/assets/img/4_0/audit-logging/activity-details-dark.webp" width="1896" height="1936" alt="An update activity's page with the action and the product it changed, tags for when, who and where, the Changeset with Before and After values and the Undo change button, the Impacted records and the Payload." prompt="An update activity's page: the action and the record it changed, the tags for when, who and where, the Changeset with Before and After and the Undo change button, the Impacted records, and the Payload" />
 
 :::warning Missing `changeset` field
 If the `changeset` field in the versions table consistently appears as `nil`, ensure you add the following configuration in your `application.rb` file:
@@ -369,8 +372,6 @@ config.active_record.yaml_column_permitted_classes = [Symbol, Date, Time, Active
 ### Show all activity by an author
 
 We've already covered how to view all activity on a specific record. Now, let's display a table within `Avo::Resources::User` to view all tracked activity for a particular user.
-
-<Image src="/assets/img/4_0/audit-logging/authored.webp" dark-src="/assets/img/4_0/audit-logging/authored-dark.webp" width="1960" height="1138" alt="Authored table image" />
 
 :::warning
 If you're using a model other than `User`, make sure you have already [configured the author models](#configure-author-models).
@@ -388,6 +389,8 @@ class Avo::Resources::User < Avo::BaseResource
 end
 ```
 
+<Image src="/assets/img/4_0/audit-logging/authored.webp" dark-src="/assets/img/4_0/audit-logging/authored-dark.webp" width="1976" height="1260" alt="The Audit log table on a user's Show page, open on All and listing that user's activities, such as an Undo change, an Attach, an Update and a Change Price action run, above the pagination." prompt="A user's Show page with the Audit log table listing every activity that user made" />
+
 ### Show an overview of all activities
 
 We've covered how to view activities for specific records and how to view all actions made by a particular author. However, having an overview of all the activities in one place can also be useful. This can be achieved by configuring the menu to include a section with an entry for all activities.
@@ -396,16 +399,18 @@ We've covered how to view activities for specific records and how to view all ac
 # config/initializers/avo.rb
 Avo.configure do |config|
   config.main_menu = -> {
-    section "AuditLogging", icon: "presentation-chart-bar" do # [!code ++]
+    section "Audit Logging", icon: "presentation-chart-bar" do # [!code ++]
       resource :avo_activity # [!code ++]
     end # [!code ++]
   }
 end
 ```
 
+<Image src="/assets/img/4_0/audit-logging/audit-log.webp" dark-src="/assets/img/4_0/audit-logging/audit-log-dark.webp" width="2304" height="1622" alt="The Audit log page open on the Changes tab, with the Created at, Action, Author and Origin filters above a table whose Created at, Action, Author, Origin, Record and Section columns list changes by two people and a background job, including a Change Price action run on 7 records." prompt="The Audit log page on its Changes tab, with the Created at, Action, Author, Section and Record columns and the filter bar above the table" />
+
 <VersionReq package="avo-audit_logging" version="4.4.1" /> The page is called **Audit log**. It opens on the **Changes** tab, which leaves out page visits (*Index page*, *Show page* and the like), and **All** lists every entry. The tab needs [avo-scopes](./scopes.html); without it the list shows everything. Activity tables on other pages, such as [a user's own activity](#show-all-activity-by-an-author), open on **All**. Its columns read when, what and who from the left: **Created at**, **Action** and **Author**. The **Action** column shows the same label and icon as the History card, such as *Update*, or the action's own name for an action run. The **Section** column names the resource or action as your menu does, such as *Products* or *Change Price*. Long names are cut to one line, with the whole name on hover, and an entry on several records lists them when you hover the icon next to *3 records*. A row that changed one record has a preview icon that shows the change. A page visit, or a change to several records, has none: open the activity to see each change.
 
-With [Dynamic Filters](./dynamic-filters.html) installed, the bar keeps **Created at**, **Action**, **Author** and **Origin** in place, in the order of the columns. **Author** lists everyone with an entry, deleted users included, and **Origin** offers one choice per kind: *Background job* covers every job, and *UI* covers changes made in the panel. **Section** and **Record** are under *Add filter*. On an author's own table, such as the one on a user's page, there is no **Author** filter: every row there is theirs. With the [new filter dropdown](./dynamic-filters.html#try-the-new-filter-dropdown) and `inline_filters` on, **Created at** sits in the bar with *Today*, *7 days*, *30 days* and *This month*.
+With [Dynamic Filters](./dynamic-filters.html) installed, the bar keeps **Created at**, **Action**, **Author** and **Origin** in place, in the order of the columns. **Author** lists everyone with an entry, deleted users included, and **Origin** offers one choice per kind: *Background job* covers every job, and *UI* covers changes made in the panel. **Section** and **Record** are under *Add filter*. On an author's own table, such as the one on a user's page, there is no **Author** filter: every row there is theirs. With the [new filter dropdown](./dynamic-filters.html#try-the-new-filter-dropdown) and `inline_filters` on, **Created at** sits in the bar with *Today*, *7 days*, *30 days*, *This month* and *Custom*, which takes a from and a to date.
 
 To call the page something else, set its name in your locale file. `one` names a single entry and `other` names the page. The table on a connection's, a token's or a chat's page takes the same name.
 
@@ -568,7 +573,7 @@ Avo::AuditLogging.record(
 
 ### Record changes no person made
 
-A background job or an importer usually has no user behind it. Leave out `author`, and let the [origin](#mark-your-own-origins) say what made the change. You don't need a placeholder user:
+A background job or an importer usually has no user behind it. Let the [origin](#mark-your-own-origins) say what made the change. You don't need a placeholder user:
 
 ```ruby
 # app/jobs/nightly_import_job.rb
@@ -577,16 +582,22 @@ class NightlyImportJob < ApplicationJob
     Avo::AuditLogging::Origin.with("nightly_importer", record: import) do
       import.products.each do |product|
         product.update!(price: import.price_for(product))
-
-        Avo::AuditLogging.record(
-          action: :update,
-          record: product,
-          payload: {price: product.price}
-        )
       end
     end
   end
 end
+```
+
+<Image src="/assets/img/4_0/audit-logging/nightly-importer.webp" dark-src="/assets/img/4_0/audit-logging/nightly-importer-dark.webp" width="356" height="410" alt="The History card of a product with two Update entries at the top that read Nightly importer instead of a person's name, above older entries by Jonas Weber and Maya Lindqvist such as a Change Price action." prompt="A product's History card where the latest entries were made by the nightly import job, so they read Nightly importer instead of a person" />
+
+With PaperTrail on the model, each `update!` is [logged outside Avo](#log-changes-made-outside-avo) under that origin. Don't also call `Avo::AuditLogging.record` for it, or the change is logged twice. For a model without PaperTrail, or a resource with `outside_avo: false`, record it inside the block and leave out `author`:
+
+```ruby
+Avo::AuditLogging.record(
+  action: :update,
+  record: product,
+  payload: {price: product.price}
+)
 ```
 
 The record's timeline names the origin as the author, so these entries read *Nightly importer*. You can pass `origin:` (and `origin_record:`) to `Avo::AuditLogging.record` instead of wrapping the work in `Origin.with`; `origin_record:` without `origin:` raises `ArgumentError`. With no author and no origin, it raises `ArgumentError`, because the entry would not say who or what made the change. It raises the same way in an app that hasn't run the [origin migration](#_3-migrate) yet, because the origin couldn't be stored.
@@ -807,6 +818,8 @@ end
 
 The second policy covers the **Impacted records** list and follows the first, so that's the only one you edit. `user` is whoever your `config.current_user_method` returns, so this works whatever your app calls its people.
 
+The scope matches `author_id` and `author_type` instead of `where(author: user)` because the log stores the author's own class name. For an STI user, such as an `Admin < User`, the polymorphic lookup asks for the base class and misses those entries.
+
 To let admins see everything, change `show?` and `resolve`. `admin?` stands for whatever your app checks:
 
 ```ruby
@@ -898,8 +911,6 @@ The default value for `actions` is:
 }
 ```
 
-## Conclusion
+## See it running
 
-With Avo's Audit Logging, you gain a powerful tool to track and visualize user actions and record changes seamlessly across your application. By carefully following the setup steps and configuring logging to fit your needs, you can establish a robust and transparent audit system, enhancing accountability and preserving data integrity.
-
-Happy auditing!
+The [audit logging demo](https://audit-logging.avodemo.com) is a warehouse app whose log already holds changes from every origin: the panel, MCP clients, API tokens, the AI chat, background jobs, a rake task and the console. Sign in with your name and a guided tour walks you through the **Audit log**, its **Origin** filter, an activity's changeset, **Undo change**, and everything one user, one MCP connection and one API token did. Its [source is on GitHub](https://github.com/avo-hq/audit-logging.avodemo.com).
