@@ -608,17 +608,17 @@ This copies all prompt files — the chat assistant's instructions and sub-promp
 
 The shipped `instructions.txt.erb` renders those files through slots of its own, in this order:
 
-| Slot                        | Renders                                  | Changes                             |
-| --------------------------- | ---------------------------------------- | ----------------------------------- |
-| `<%= identity %>`           | who the assistant is                     | on deploy                           |
-| `<%= app_context %>`        | what this app is                         | on deploy                           |
-| the shipped rules           | how the assistant behaves                | on deploy                           |
-| `<%= extra_instructions %>` | your own rules                           | on deploy                           |
-| `<%= skills %>`             | the skills attached to the conversation  | when a skill is attached or edited  |
-| `<%= current_user %>`       | the signed-in user                       | once per conversation               |
-| `<%= attached_context %>`   | what the chat was started from           | once per conversation               |
-| `<%= uploaded_files %>`     | the files in the conversation            | when a file is uploaded             |
-| `<%= current_time %>`       | the current date and time                | every message                       |
+| Slot                        | Renders                                      | Changes                            |
+| --------------------------- | -------------------------------------------- | ---------------------------------- |
+| `<%= identity %>`           | who the assistant is                         | on deploy                          |
+| `<%= app_context %>`        | what this app is                             | on deploy                          |
+| the shipped rules           | how the assistant behaves                    | on deploy                          |
+| `<%= extra_instructions %>` | your own rules                               | on deploy                          |
+| `<%= skills %>`             | the skills attached to the conversation      | when a skill is attached or edited |
+| `<%= current_user %>`       | the signed-in user                           | once per conversation              |
+| `<%= attached_context %>`   | the page attached last, and the earlier ones | when a message attaches a page     |
+| `<%= uploaded_files %>`     | the files in the conversation                | when a file is uploaded            |
+| `<%= current_time %>`       | the current date and time                    | every message                      |
 
 That order is least-volatile first, and it's deliberate: providers cache on a *prefix* of the prompt, so the first block that differs from the previous run invalidates everything after it. Lead with the clock and the whole prompt — the shipped rules included — is fresh input on every message. If your copy adds a block of its own, place it by how often it changes rather than at the bottom of the file.
 
@@ -862,11 +862,25 @@ A ribbon above the composer shows exactly what a new chat will carry, so it's ne
 
 It is one ribbon with one ✕: "what is this about" and "where was I" are not two decisions worth making separately. An index, a dashboard or a new-record form has no subject of its own, but it still has a page and it may have rows checked, so the ribbon is there too.
 
-**What is attached stays attached for the whole conversation.** It's what the chat was *started from*, so you're asked once, when the chat begins — that's why the ribbon is on the new-chat composer only. Every later message still resolves "this record", "this file", "it", or a question with no subject at all against the same thing. Ask "what is this?" as the fifth message and it works exactly as it does as the first.
+**What is attached stays attached until you attach another page.** It's what the chat was *started from*, so every later message still resolves "this record", "this file", "it", or a question with no subject at all against the same thing. Ask "what is this?" as the fifth message and it works exactly as it does as the first. Moving to another page while the chat bar is open doesn't change it. To point the conversation at the page you're on now, [attach it to a reply](#attach-another-page-to-a-reply).
 
 Dismiss the ribbon with the ✕ at its end, or press <kbd>Backspace</kbd> in an empty composer, and the chat starts without it. Press <kbd>Backspace</kbd> again and the subject is attached back. Holding the key down to clear a message never reaches the ribbon — only a fresh press in an already-empty composer counts. The button next to send is the same switch, and lights up whenever the subject is attached, so the ribbon and the button always agree about what the chat will carry. Every fresh compose view offers the subject again: the ✕ applies to the chat you're writing, not to the feature.
 
 It respects your policies, on every message. Only references are kept — a resource name and a record id, a blob id, a title and a path — never a field value, and never the labels you see in the ribbon. That reference is resolved again on each turn, through the same authorization the page itself applies — `index?` plus your policy scope for a record, Media Library access for a file — and the label is read fresh at that moment. So a subject the user loses access to, or that gets deleted mid-conversation, simply drops out of the prompt instead of lingering as a stale copy of something they can no longer see. A checked row that was never theirs to read is not attached at all — the chat carries the subset they could have selected in the UI, never the set the browser asked for. The attachment is only a starting point either way — every read and write the assistant then performs is authorized on its own.
+
+### Attach another page to a reply
+
+<VersionReq package="avo-ai" version="4.5.8" />
+
+The chat bar stays open while you move around Avo, and the conversation keeps the page it started from. When you want to ask about the page you're on now, press the button next to send in the bar's reply box. It's off until you press it. Once it's on, the reply box shows the same ribbon a new chat has, and the ribbon follows you from page to page, so the message carries the page you're on when you send it. After that message it turns off again. The ribbon's close button takes it off before you send.
+
+From then on, "this" means the page you attached last, until you attach another one. The assistant still knows the pages attached before it, by name, so "the first one" or "the post before" work. If the record or file you attached last is deleted, or you lose access to it, the assistant tells you and asks what you mean. It never falls back to an earlier one.
+
+A message you send while the assistant is still answering waits in the queue with the page the ribbon showed when you pressed send. Moving to another page before it goes out doesn't change it.
+
+Every message that carried a page says so under it, as "Post: Hello world added to context", with a link to that page. The first message of a conversation shows what the chat started from the same way, including conversations started before this version. The line is read fresh each time the conversation renders: a renamed record shows its new name, and a record or file you can no longer open is left out.
+
+A page attached to a reply goes through the same checks as the one a chat starts from. The full chat page has no Avo page behind it, so its reply box has no attach button.
 
 ### Starting from a Media Library file
 
@@ -914,16 +928,20 @@ The wording lives in a prompt file like the rest, so you can change how the assi
 bin/rails generate avo:ai:eject instructions
 ```
 
-Then edit `app/prompts/avo/ai/chat_agent/attached_context.txt.erb`. It receives one local per source, each `nil` when the conversation did not start from that thing:
+Then edit `app/prompts/avo/ai/chat_agent/attached_context.txt.erb`. It receives one local per source of the page attached last, each `nil` when that page did not carry that thing, plus the pages attached before it:
 
-| Local                | Shape                                                                              | Present on                  |
-| -------------------- | ---------------------------------------------------------------------------------- | --------------------------- |
-| `attached_record`    | `{resource:, record_id:, record_param:, label:}`                                   | A record's page             |
-| `attached_file`      | `{blob_id:, filename:, content_type:}`                                             | A Media Library file's page |
-| `attached_page`      | `{title:, path:}`                                                                  | Any Avo page                |
-| `attached_selection` | `{groups: [{resource:, records: [{record_id:, record_param:, label:}]}], capped:}` | A page with rows checked    |
+| Local                 | Shape                                                                              | Present on                  |
+| --------------------- | ---------------------------------------------------------------------------------- | --------------------------- |
+| `attached_record`     | `{resource:, record_id:, record_param:, label:}`                                   | A record's page             |
+| `attached_file`       | `{blob_id:, filename:, content_type:}`                                             | A Media Library file's page |
+| `attached_page`       | `{title:, path:}`                                                                  | Any Avo page                |
+| `attached_selection`  | `{groups: [{resource:, records: [{record_id:, record_param:, label:}]}], capped:}` | A page with rows checked    |
+| `earlier_subjects`    | An array of hashes with the four keys above, oldest first                          | A reply attached a page     |
+| `subject_unavailable` | `true` when the page attached last no longer resolves, and every source is `nil`   | That record or file is gone |
 
 A page offers at most one of the first two. Rendering nothing is a valid way to turn any of it off.
+
+A copy ejected before avo-ai `4.5.8` still works. Its four locals now describe the page attached last, so eject it again to pick up the new wording and the two new locals.
 
 Name a record by `record_param`, its `to_param`. `record_id` is the primary key the chat stores, and an
 app that hides its keys behind a slug would see it in the prompt, and in anything the assistant
