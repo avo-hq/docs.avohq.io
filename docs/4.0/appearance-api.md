@@ -566,7 +566,7 @@ Themes can set these alongside the surface color tokens. Values are CSS image, s
 
 ### Fonts
 
-Tailwind theme variables carry Avo's typefaces and shared text sizes. Body text inherits `--font-sans`; headings use `--font-heading`. See [Change the font](./theming.html#change-the-font) in the theming guide for loading a hosted or self-hosted family, and [theme fonts](./themes.html#fonts-and-images-a-theme-uses) for the Google Fonts CSP requirements of Redaction 50 and Playfair Display.
+Tailwind theme variables carry Avo's typefaces and shared text sizes. Body text inherits `--font-sans`; headings use `--font-heading`. See [Change the font](./theming.html#change-the-font) in the theming guide for loading a hosted or self-hosted family, and [theme fonts](./themes.html#fonts-and-images-a-theme-uses) for the Google Fonts CSP requirements of the built-in themes.
 
 | Variable      | Default                                                                                              | Description                                                                                                                                                                 |
 | ------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

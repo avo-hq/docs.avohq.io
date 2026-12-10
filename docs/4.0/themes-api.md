@@ -263,34 +263,36 @@ When `theme:` names a theme that is not installed, the locked value falls back t
 
 ## Built-in themes
 
-Twenty themes ship with Avo, under `Avo::BuiltinThemes`. Their stylesheet blocks compile into one file, `avo/themes.css`, so `stylesheet` is `nil` on each. Paper is the only one with `lock = []`; every other built-in owns the neutral, accent, and scheme pickers and is drawn for the one scheme in the table. An editor palette that publishes two variants is two themes.
+Twenty-two themes ship with Avo, under `Avo::BuiltinThemes`. Their stylesheet blocks compile into one file, `avo/themes.css`, so `stylesheet` is `nil` on each. Paper is the only one with `lock = []`; every other built-in owns the neutral, accent, and scheme pickers and is drawn for the one scheme in the table. An editor palette that publishes two variants is two themes.
 
-| Id                 | Title            | Scheme | Palette                                  | Navbar |
-| ------------------ | ---------------- | ------ | ---------------------------------------- | ------ |
-| `paper`            | Paper            | user's | Avo's defaults — Paper has no stylesheet | dark   |
-| `coastal`          | Coastal          | light  | Authored by Avo                          | light  |
-| `rose`             | Rose             | light  | Authored by Avo                          | dark   |
-| `sunset`           | Sunset           | light  | Authored by Avo                          | dark   |
-| `midnight`         | Midnight         | dark   | Authored by Avo                          | dark   |
-| `monokai`          | Monokai          | dark   | Monokai (2006)                           | dark   |
-| `dracula`          | Dracula          | dark   | Dracula                                  | dark   |
-| `nord`             | Nord             | dark   | Nord (flush: one ground, no seam, no notch) | dark   |
-| `solarized_light`  | Solarized Light  | light  | Solarized Light                          | light  |
-| `solarized_dark`   | Solarized Dark   | dark   | Solarized Dark                           | dark   |
-| `gruvbox_light`    | Gruvbox Light    | light  | Gruvbox Light                            | light  |
-| `gruvbox_dark`     | Gruvbox Dark     | dark   | Gruvbox Dark                             | dark   |
-| `one_light`        | One Light        | light  | One Light                                | dark   |
-| `one_dark`         | One Dark         | dark   | One Dark                                 | dark   |
-| `catppuccin_latte` | Catppuccin Latte | light  | Catppuccin Latte                         | light  |
-| `catppuccin_mocha` | Catppuccin Mocha | dark   | Catppuccin Mocha                         | dark   |
-| `tokyo_night_day`  | Tokyo Night Day  | light  | Tokyo Night Day                          | dark   |
-| `tokyo_night`      | Tokyo Night      | dark   | Tokyo Night                              | dark   |
-| `redaction`        | Redaction 50     | light  | Neutral palette; Inter body, Redaction 50 headings | dark |
-| `playfair_display` | Playfair Display | light  | Neutral palette; Inter body, Playfair headings and page-header descriptions | dark |
+| Id                 | Title            | Scheme | Palette                                  | Navbar | Fonts (heading / body) |
+| ------------------ | ---------------- | ------ | ---------------------------------------- | ------ | ---------------------- |
+| `paper`            | Paper            | user's | Avo's defaults — Paper has no stylesheet | dark   | Inter |
+| `coastal`          | Coastal          | light  | Authored by Avo                          | light  | Brygada 1918 / Public Sans |
+| `rose`             | Rose             | light  | Authored by Avo                          | dark   | Petrona / Hanken Grotesk |
+| `sunset`           | Sunset           | light  | Authored by Avo                          | dark   | Besley / Albert Sans |
+| `avocado`          | Avocado          | light  | Original                                 | dark   | Bricolage Grotesque / Nunito Sans |
+| `midnight`         | Midnight         | dark   | Authored by Avo                          | dark   | Syne / Host Grotesk |
+| `neon_shore`       | Neon Shore       | dark   | Original                                 | dark   | Unbounded / Manrope |
+| `monokai`          | Monokai          | dark   | Monokai (2006)                           | dark   | Fira Code / Fira Sans |
+| `dracula`          | Dracula          | dark   | Dracula                                  | dark   | Sora / Red Hat Text |
+| `nord`             | Nord             | dark   | Nord (flush: one ground, no seam, no notch) | dark   | JetBrains Mono / Onest |
+| `solarized_light`  | Solarized Light  | light  | Solarized Light                          | light  | Spline Sans Mono / Atkinson Hyperlegible Next |
+| `solarized_dark`   | Solarized Dark   | dark   | Solarized Dark                           | dark   | IBM Plex Mono / IBM Plex Sans |
+| `gruvbox_light`    | Gruvbox Light    | light  | Gruvbox Light                            | light  | Chivo Mono / Chivo |
+| `gruvbox_dark`     | Gruvbox Dark     | dark   | Gruvbox Dark                             | dark   | Overpass Mono / Karla |
+| `one_light`        | One Light        | light  | One Light                                | dark   | Hubot Sans / Mona Sans |
+| `one_dark`         | One Dark         | dark   | One Dark                                 | dark   | Martian Mono / Golos Text |
+| `catppuccin_latte` | Catppuccin Latte | light  | Catppuccin Latte                         | light  | Fredoka / Rubik |
+| `catppuccin_mocha` | Catppuccin Mocha | dark   | Catppuccin Mocha                         | dark   | Quicksand / Mulish |
+| `tokyo_night_day`  | Tokyo Night Day  | light  | Tokyo Night Day                          | dark   | M PLUS 1 Code / M PLUS 1 |
+| `tokyo_night`      | Tokyo Night      | dark   | Tokyo Night                              | dark   | Chakra Petch / Wix Madefor Text |
+| `redaction`        | Redaction 50     | light  | Neutral palette                          | dark   | Redaction 50 / Archivo |
+| `playfair_display` | Playfair Display | light  | Neutral palette                          | dark   | Playfair Display / Schibsted Grotesk |
 
 Monokai, Dracula, and Nord have no upstream light variant and ship dark only. The editor palettes are reused under their licenses (MIT, and the freely reused 2006 Monokai values), credited in each class's `attribution` and in the gem's `NOTICE`.
 
-Redaction 50 and Playfair Display load through a Google Fonts stylesheet at `fonts.googleapis.com`, with font binaries from `fonts.gstatic.com`; neither font is bundled. A strict CSP must permit the stylesheet origin in `style-src` and the binaries origin in `font-src`. Playfair Display sets `--font-description` to `--font-heading` for page-header descriptions; field help and body text stay in Inter.
+Every built-in theme except Paper sets its own heading font (`--font-heading`) and body font (`--font-sans`), loaded through a Google Fonts stylesheet at `fonts.googleapis.com`, with font binaries from `fonts.gstatic.com`; no font is bundled. Inter is only Paper's font. A strict CSP must permit the stylesheet origin in `style-src` and the binaries origin in `font-src`. Playfair Display also sets `--font-description` to `--font-heading` for page-header descriptions; field help and body text stay in its body font.
 
 Built-in ids are reserved: a local or gem theme with one of these ids raises at boot.
 

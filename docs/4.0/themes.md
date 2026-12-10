@@ -8,7 +8,7 @@ api_docs: ./themes-api.html
 
 <VersionReq version="4.3.11" />
 
-A theme is a named, finished look for Avo: a stylesheet drawn for one color scheme, and optionally a set of partial overrides and brand assets, bundled under one id. When themes are enabled, Avo discovers every installed theme, lists it in the appearance picker with a live preview tile, remembers each user's pick, and applies the theme's scheme, partials, and assets only while it is active. Themes come from three places — the twenty Avo ships, `app/avo/themes/` in your app, and gems — and the picker treats them all the same.
+A theme is a named, finished look for Avo: a stylesheet drawn for one color scheme, and optionally a set of partial overrides and brand assets, bundled under one id. When themes are enabled, Avo discovers every installed theme, lists it in the appearance picker with a live preview tile, remembers each user's pick, and applies the theme's scheme, partials, and assets only while it is active. Themes come from three places — the twenty-two Avo ships, `app/avo/themes/` in your app, and gems — and the picker treats them all the same.
 
 ```ruby
 # config/initializers/avo.rb
@@ -21,7 +21,7 @@ Avo.configure do |config|
 end
 ```
 
-Themes are opt-in: [`themes_enabled`](./themes-api.html#themes_enabled) defaults to `false`. Without it, Avo keeps its stock appearance and ignores saved theme picks. With themes enabled and no restricted list, the picker offers all twenty built-ins, Paper (Avo's stock look) is the default, and each user's pick is remembered in a cookie.
+Themes are opt-in: [`themes_enabled`](./themes-api.html#themes_enabled) defaults to `false`. Without it, Avo keeps its stock appearance and ignores saved theme picks. With themes enabled and no restricted list, the picker offers all twenty-two built-ins, Paper (Avo's stock look) is the default, and each user's pick is remembered in a cookie.
 
 Paper is the one theme that is a *base* rather than a look: on Paper the user picks a neutral, an accent, and a light/dark/auto scheme. Every other theme owns those three — it is drawn for one scheme and one palette, so while it is active the neutral, accent, and scheme pickers disappear, and the scheme follows the theme (pick Dracula and the interface goes dark, whatever the OS says). Pick Paper again and the pickers come back with the user's earlier choices intact, no reload needed.
 
@@ -41,7 +41,9 @@ Open the appearance picker in the top navbar. The **Theme** section comes first:
 | Coastal          | `coastal`          | light  | Sand surfaces and a sand navbar, sea-glass accent        |
 | Rose             | `rose`             | light  | Warm blush neutrals, deep rose navbar, rich rose accent  |
 | Sunset           | `sunset`           | light  | Dusk purples, magenta accent, amber warnings             |
+| Avocado          | `avocado`          | light  | Buttery flesh surfaces, an avocado-skin navbar, pit-brown ink |
 | Midnight         | `midnight`         | dark   | Cool near-black surfaces, electric indigo accent         |
+| Neon Shore       | `neon_shore`       | dark   | Palm-night violet, flamingo-pink accent, sea-teal and sunset-orange signals |
 | Monokai          | `monokai`          | dark   | Charcoal ground; pink, yellow, cyan, green accents       |
 | Dracula          | `dracula`          | dark   | Purple-grey ground, purple and pink accents              |
 | Nord             | `nord`             | dark   | Arctic blue-grey ground, frost accents                   |
@@ -55,8 +57,8 @@ Open the appearance picker in the top navbar. The **Theme** section comes first:
 | Catppuccin Mocha | `catppuccin_mocha` | dark   | Pastel mocha ground, mauve accent                        |
 | Tokyo Night Day  | `tokyo_night_day`  | light  | Soft blue-grey day surfaces, blue accent                 |
 | Tokyo Night      | `tokyo_night`      | dark   | Deep navy, soft blue and cyan accents                    |
-| Redaction 50     | `redaction`       | light  | Neutral palette and Inter body text; Redaction 50 headings |
-| Playfair Display | `playfair_display` | light  | Neutral palette and Inter body text; Playfair headings and page-header descriptions |
+| Redaction 50     | `redaction`       | light  | Neutral palette; Redaction 50 headings, Archivo body text |
+| Playfair Display | `playfair_display` | light  | Neutral palette; Playfair headings and page-header descriptions, Schibsted Grotesk body text |
 
 A look that exists in two schemes is two themes, one per published variant, so the picker says exactly what you get and no palette is stretched into a scheme it was never designed for. Four of the light themes keep a light navbar — the dark bar is Paper's choice, not a rule. See the [built-in themes table](./themes-api.html#built-in-themes) for the source of each palette.
 
@@ -206,10 +208,10 @@ Locking the theme dimension itself is the host app's call through `config.appear
 
 Reference files the theme ships from the stylesheet the way you would in `avo-overrides.css`: `@font-face` for typefaces, `url()` for backgrounds. A local theme keeps them under `app/assets/`; a gem theme ships them in its own `app/assets/`. Under a strict Content Security Policy, allow the source in `font-src` for self-hosted fonts, exactly as [Change the font](./theming.html#change-the-font) describes.
 
-Use `--font-sans` for body text, `--font-heading` for headings, and `--font-description` for page-header descriptions; `--text-sm` and `--text-base` adjust the shared text sizes. Redaction 50 and Playfair Display keep Inter for body text and use their named font for headings. Playfair Display also sets `--font-description` to `var(--font-heading)`, not field help or other body text.
+Use `--font-sans` for body text, `--font-heading` for headings, and `--font-description` for page-header descriptions; `--text-sm` and `--text-base` adjust the shared text sizes. Every built-in except Paper sets its own pair: Redaction 50 uses Redaction 50 for headings and Archivo for body text, and Playfair Display uses Playfair Display and Schibsted Grotesk. Playfair Display also sets `--font-description` to `var(--font-heading)`, not field help or other body text.
 
 :::warning Google Fonts and CSP
-The two typography themes load their fonts through Google Fonts, not bundled files. A strict CSP must allow `https://fonts.googleapis.com` in `style-src` and `https://fonts.gstatic.com` in `font-src`.
+Every built-in theme except Paper loads its fonts through Google Fonts, not bundled files. A strict CSP must allow `https://fonts.googleapis.com` in `style-src` and `https://fonts.gstatic.com` in `font-src`. If you can't load Google Fonts, override `--font-sans` and `--font-heading` in `avo-overrides.css` with self-hosted fonts.
 :::
 
 Set `--color-background`, `--color-main-content-background`, `--color-sidebar-background`, and `--color-navbar-background` independently to distinguish the page surfaces. Main content can also carry a background image with its own size, position, and repeat through the [`--main-content-background-*` tokens](./appearance-api.html#background-images). The generated stylesheet lists the available tokens; use it as the catalog when building a theme.
