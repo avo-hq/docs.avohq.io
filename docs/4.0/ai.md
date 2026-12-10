@@ -261,7 +261,9 @@ config.ai.card_value_limit = 100
 | Any other number | Up to that many characters. Above 48, values wrap onto more lines |
 | `nil`            | Every value whole, however long                                   |
 
-With `nil`, changing a long text puts its whole old and new versions on the card, and the buttons sit below them. If your records hold long texts, a number such as `200` keeps the card short.
+Up to 48, the old and new value share one line, so the card also cuts the end of a value that doesn't fit the line. Above 48, only the limit shortens a value.
+
+With `nil`, changing a long text puts its whole old and new versions on the card, and the buttons sit below them. If your records hold long texts, set a number such as `200` instead.
 
 The setting covers the cards for one record, for a batch of records and for an action's inputs. The sample rows on an [import](#reading-files-and-importing-from-them) card always stop at 48 characters. A value that isn't a positive integer or `nil` raises when the app boots.
 
