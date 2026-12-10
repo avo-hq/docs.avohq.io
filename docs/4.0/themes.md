@@ -187,6 +187,22 @@ Avo's stock look has a dark navbar in both schemes and draws the content as a ra
 
 - `--color-navbar-background` plus the `--color-navbar-content` and `--color-navbar-control-*` tokens recolor the whole bar: make it a light band with dark ink (Coastal, Solarized Light, Gruvbox Light, and Catppuccin Latte do), a tint of the accent, or the same color as the page.
 - The seam between the sidebar and the content is three tokens: `--color-sidebar-background`, `--color-main-content-background`, and `--color-main-content-border`. Give the first two one value and make the border `transparent` for a flush look, and set `--navbar-notch-enabled: false` so the navbar's corner arches go with it (Nord does this). Or keep the card and just tint it.
+- The sidebar can be dark on a light page. Point the `--color-sidebar-*` tokens at the navbar's colors and the bar runs on down the side, framing the content in one L (Redaction 50, Avocado, and Sunset do this). Add `--top-navbar-start-notch-align-with-main-content: true` so the content panel gets a rounded corner inside the frame:
+
+  ```css
+  .avo-theme-ocean {
+    --color-sidebar-background: var(--color-navbar-background);
+    --color-sidebar-content: var(--color-navbar-content-hover);
+    --color-sidebar-content-secondary: var(--color-navbar-content);
+    --color-sidebar-link-hover-background: var(--color-navbar-control-background);
+    --color-sidebar-link-active-background: var(--color-navbar-control-background-hover);
+    --color-sidebar-focus-background: var(--color-navbar-control-background);
+    --color-sidebar-border: var(--color-navbar-control-border);
+    --sidebar-icon-tint-lift: 30%; /* lifts colored resource icons so they stay readable */
+    --color-main-content-border: var(--color-navbar-background);
+    --top-navbar-start-notch-align-with-main-content: true;
+  }
+  ```
 
 Decide both per theme; they change the feel more than any accent does. A picker where every tile has the same dark strip is a picker of accent colors.
 :::
@@ -214,7 +230,18 @@ Use `--font-sans` for body text, `--font-heading` for headings, and `--font-desc
 Every built-in theme except Paper loads its fonts through Google Fonts, not bundled files. A strict CSP must allow `https://fonts.googleapis.com` in `style-src` and `https://fonts.gstatic.com` in `font-src`. If you can't load Google Fonts, override `--font-sans` and `--font-heading` in `avo-overrides.css` with self-hosted fonts.
 :::
 
-Set `--color-background`, `--color-main-content-background`, `--color-sidebar-background`, and `--color-navbar-background` independently to distinguish the page surfaces. Main content can also carry a background image with its own size, position, and repeat through the [`--main-content-background-*` tokens](./appearance-api.html#background-images). The generated stylesheet lists the available tokens; use it as the catalog when building a theme.
+Set `--color-background`, `--color-main-content-background`, `--color-sidebar-background`, and `--color-navbar-background` independently to distinguish the page surfaces. Main content and the sidebar can also carry a background image or a gradient through the [`--main-content-background-*` and `--sidebar-background-image` tokens](./appearance-api.html#background-images). A soft gradient adds depth without competing with the data; keep it low-contrast and anchor it to the bottom, since a band at the top shows behind the sticky breadcrumbs:
+
+```css
+.avo-theme-ocean {
+  /* a low horizon glow */
+  --main-content-background-image: linear-gradient(to top, color-mix(in oklab, var(--color-accent) 8%, transparent), transparent 16rem);
+  /* a sunset rising from the bottom of the sidebar */
+  --sidebar-background-image: linear-gradient(to top, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent 20rem);
+}
+```
+
+Sunset, Midnight, and Tokyo Night put a glow under the content; Neon Shore puts one at the foot of the sidebar. The generated stylesheet lists the available tokens; use it as the catalog when building a theme.
 
 ## Override partials
 

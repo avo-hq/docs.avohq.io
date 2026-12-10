@@ -548,7 +548,14 @@ These are CSS custom properties, not `config.appearance` keys — some colors an
 | `--navbar-notch-enabled`          | `true`                         | Whether the inverted corner arches under the navbar render. Set to `false` to hide them when the navbar and content share a background.                |
 | `--navbar-notch-radius`           | `1rem`                         | Radius of the navbar arches that fill the content panel's top corners. Set to `0` to flatten them.                                                     |
 | `--main-content-radius`           | `var(--navbar-notch-radius)`   | Radius of the main content panel's top corners. Defaults to the notch radius so the panel and the navbar arches stay aligned; override to differ.      |
-| `--color-sidebar-background`      | `var(--color-background)`      | Global source for the sidebar background. Kept for compatibility. For full sidebar palette changes, prefer the scoped `.avo-sidebar` variables below.  |
+| `--color-sidebar-background`      | `var(--color-background)`      | Global source for the sidebar background. |
+| `--color-sidebar-content`         | `var(--color-content)`         | Sidebar text for active and hovered links. Feeds `--sidebar-content`. Set it, with the rows below, from a theme to give the sidebar its own ink, such as a dark sidebar on a light page. |
+| `--color-sidebar-content-secondary` | `var(--color-content-secondary)` | Sidebar idle links, section labels, and icons. Feeds `--sidebar-content-secondary`. |
+| `--color-sidebar-link-hover-background` | the `--sidebar-link-hover-background` mix | Hovered sidebar link. |
+| `--color-sidebar-link-active-background` | the `--sidebar-link-active-background` mix | Active sidebar link. |
+| `--color-sidebar-focus-background` | `var(--color-primary)`        | Keyboard-focused sidebar item. |
+| `--color-sidebar-border`          | `var(--color-tertiary)`        | Sidebar borders, dividers, and shortcut-key chips. |
+| `--sidebar-icon-tint-lift`        | `0%`                           | How far colored resource icons mix toward the sidebar text. Raise it (about `30%`) on a dark sidebar so the tints stay readable. |
 | `--color-main-content-background` | `var(--color-primary)`         | Background of the main content panel and the breadcrumb bar, which blends into it. Defaults to the primary surface; resolves per-scheme.               |
 | `--color-main-content-border`     | `var(--border-color)`          | Color of the border between the sidebar and the main content panel. Tracks the shared app border color by default; override to restyle just it.        |
 
@@ -562,7 +569,7 @@ Themes can set these alongside the surface color tokens. Values are CSS image, s
 | `--main-content-background-size` | Main content background sizing, such as `cover` |
 | `--main-content-background-position` | Main content background alignment, such as `center` |
 | `--main-content-background-repeat` | Main content background repetition, such as `no-repeat` |
-| `--sidebar-background-image` | Sidebar background image |
+| `--sidebar-background-image` | Sidebar background image, such as `url(...)` or a gradient |
 
 ### Fonts
 
@@ -606,7 +613,7 @@ The top navbar exposes a scoped palette contract on `.top-navbar`, sourced from 
 
 ### Sidebar
 
-The sidebar exposes a scoped palette contract on `.avo-sidebar`, mirroring the top navbar. Override these on `.avo-sidebar` to recolor the sidebar without affecting the rest of the app. The defaults keep the sidebar tied to Avo's semantic surface and text tokens, so they track the chosen scheme automatically.
+The sidebar exposes a scoped palette contract on `.avo-sidebar`, mirroring the top navbar. Override these on `.avo-sidebar` in `avo-overrides.css` to recolor the sidebar without affecting the rest of the app. A theme sets the global `--color-sidebar-*` sources above instead, because its `@layer base` block can't outrank these. The defaults keep the sidebar tied to Avo's semantic surface and text tokens, so they track the chosen scheme automatically.
 
 | Variable                              | Default                                                                | Description                                                                      |
 | ------------------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
