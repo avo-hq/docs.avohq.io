@@ -145,6 +145,10 @@ Avo.configure do |config|
   # Records one batch update may change (see "Reading files and importing from them"). 1 to 500.
   config.ai.max_update_records = 50
 
+  # Characters of each value a confirmation card shows (see "Value length on confirmation cards").
+  # nil shows every value whole.
+  config.ai.card_value_limit = 48
+
   # Which tools the assistant gets (see "Choose which tools the assistant gets").
   config.ai.excluded_tools = [:delete_record]
   config.ai.extra_tools = ["CrmTool"]
@@ -241,6 +245,27 @@ signed in.
 
 "Today" and "Yesterday" are plain translations under
 `avo.ai.messages.today` / `.yesterday`.
+
+### Value length on confirmation cards
+
+<VersionReq package="avo-ai" version="4.5.8" /> A card that asks you to confirm a change shows up to 48 characters of each value. A longer one loses its middle, and hovering over it shows the whole text. Set `config.ai.card_value_limit` to show more or less:
+
+```ruby
+# config/initializers/avo.rb
+config.ai.card_value_limit = 100
+```
+
+| Value            | What the card shows                                               |
+| ---------------- | ----------------------------------------------------------------- |
+| `48` (default)   | Up to 48 characters of each value, with the change on one line    |
+| Any other number | Up to that many characters. Above 48, values wrap onto more lines |
+| `nil`            | Every value whole, however long                                   |
+
+Up to 48, the old and new value share one line, so the card also cuts the end of a value that doesn't fit the line. Above 48, only the limit shortens a value.
+
+With `nil`, changing a long text puts its whole old and new versions on the card, and the buttons sit below them. If your records hold long texts, set a number such as `200` instead.
+
+The setting covers the cards for one record, for a batch of records and for an action's inputs. The sample rows on an [import](#reading-files-and-importing-from-them) card always stop at 48 characters. A value that isn't a positive integer or `nil` raises when the app boots.
 
 ### Languages
 
