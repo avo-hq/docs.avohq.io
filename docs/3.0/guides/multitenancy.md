@@ -63,6 +63,10 @@ class AccountMiddleware
 end
 ```
 
+:::warning
+This middleware runs before anyone is signed in, so it can't check that the user belongs to the account. Check it in a `before_action`, as the [multitenancy guide](./../multitenancy) does with `current_user.accounts.find`. Without that check, anyone signed in could change the id in the URL and open another customer's admin.
+:::
+
 ## Update the custom tools routes
 
 By default, when generating [custom tools](./../custom-tools.html), we're adding them to the parent app's routes. Because we're declaring them there, the link helpers don't hold the account id in the params.
