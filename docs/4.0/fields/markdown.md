@@ -34,9 +34,11 @@ Ensure these gems are in your `Gemfile`.
 
 ```ruby
 # Gemfile
-gem "marksmith"
+gem "marksmith", ">= 1.0.2"
 gem "commonmarker"
 ```
+
+`commonmarker` 3.0 renders plain CommonMark unless each GitHub extension is asked for by name. Marksmith's built-in renderer asks for them from `1.0.2` on; with an older Marksmith, an app that resolves `commonmarker` 3 loses tables, autolinks, strikethrough, task lists and hard line breaks in the preview and on the Show view, while bold, italic and lists keep working. The tell is a table showing as one paragraph of `|` text.
 :::
 
 <div class="aspect-video">
@@ -103,6 +105,12 @@ To change how Markdown becomes HTML in the preview and on the Show view, overrid
 
 module Marksmith
   class Renderer
+    # commonmarker 3 renders plain CommonMark, so GitHub's extensions are named here.
+    COMMONMARKER_OPTIONS = {
+      render: {hardbreaks: true, github_pre_lang: true},
+      extension: {strikethrough: true, table: true, autolink: true, tasklist: true, shortcodes: true}
+    }.freeze
+
     def initialize(body:)
       @body = body
     end
@@ -120,7 +128,7 @@ module Marksmith
     def render_commonmarker
       # commonmarker expects an utf-8 encoded string
       body = @body.to_s.dup.force_encoding("utf-8")
-      Commonmarker.to_html(body)
+      Commonmarker.to_html(body, options: COMMONMARKER_OPTIONS)
     end
 
     def render_redcarpet

@@ -21,7 +21,12 @@ The feature and docs are both work in progress.
 - Avo 4
 - An API key for an LLM provider supported by [RubyLLM](https://rubyllm.com) (OpenAI, Anthropic, Gemini, and others)
 - RubyLLM 2.1 or newer within the 2.x line, installed for you as a dependency.
+- `commonmarker` 2.0 or newer, installed for you as a dependency. <VersionReq package="avo-ai" version="4.5.8" />
 - PostgreSQL
+
+:::info
+The chat renders each reply with `Commonmarker.to_html`, which `commonmarker` 0.x doesn't define. An app whose lockfile still holds 0.23 (gems such as `jekyll-commonmark` pin it) hears about that from Bundler at install, rather than from a `NameError` on the first reply. Tables, task lists, strikethrough, autolinks, hard line breaks and emoji shortcodes are asked for by name, so replies render the same GitHub-flavored Markdown whether your app resolves `commonmarker` 2 or 3.
+:::
 
 ## Installation
 
