@@ -282,7 +282,40 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
-Use [`self.single_includes`](./resources-api.html#self.single_includes) and [`self.single_attachments`](./resources-api.html#self.single_attachments) when you need the same eager loading on the <Show /> and <Edit /> views.
+### Eager load on the Show and Edit views
+
+Use [`self.single_includes`](./resources-api.html#self.single_includes) and [`self.single_attachments`](./resources-api.html#self.single_attachments) when you need the same eager loading on the <Show /> and <Edit /> views. They apply when Avo loads the one record those views display, so list the associations your fields read from that record.
+
+A computed field that walks an association is the typical case. This one loads each line item's product, so it runs one query per line item unless you include them:
+
+```ruby
+# app/avo/resources/order.rb
+class Avo::Resources::Order < Avo::BaseResource
+  self.single_includes = [line_items: :product]
+
+  def fields
+    field :total_price, as: :number do
+      record.line_items.sum { |line_item| line_item.product.price }
+    end
+  end
+end
+```
+
+### `has_many` fields don't need `single_includes`
+
+A [`has_many`](./associations/has_many.html) or [`has_and_belongs_to_many`](./associations/has_and_belongs_to_many.html) field loads its table later, in a request of its own. Eager loading the association on the parent's <Show /> view doesn't speed that table up, and tools like Bullet report it as an unused eager load.
+
+To avoid `n+1` queries inside that table, add the associations it displays to the **associated** resource's `self.includes`. That table is an `Index` view of the associated resource, so it uses the same setting:
+
+```ruby
+# app/avo/resources/order_item.rb
+class Avo::Resources::OrderItem < Avo::BaseResource
+  # Applies to the order items table on the Order page too
+  self.includes = [:product_category]
+end
+```
+
+Add an association to the parent's `single_includes` only when one of the parent's own fields reads it, as in the computed field above.
 
 ## Control sorting
 
