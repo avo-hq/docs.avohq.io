@@ -294,12 +294,14 @@ class Avo::Resources::Order < Avo::BaseResource
   self.single_includes = [line_items: :product]
 
   def fields
-    field :total_price, as: :number do
+    field :total_price, as: :number, only_on: :show do
       record.line_items.sum { |line_item| line_item.product.price }
     end
   end
 end
 ```
+
+`only_on: :show` keeps the field off the `Index` table, where `single_includes` doesn't apply and every row would run those queries again.
 
 ### Eager load inside `has_many` tables
 
@@ -308,14 +310,14 @@ A [`has_many`](./associations/has_many.html) or [`has_and_belongs_to_many`](./as
 To avoid `n+1` queries inside that table, add the associations it displays to the **associated** resource's `self.includes`. That table is an `Index` view of the associated resource, so it uses the same setting:
 
 ```ruby
-# app/avo/resources/order_item.rb
-class Avo::Resources::OrderItem < Avo::BaseResource
-  # Applies to the order items table on the Order page too
-  self.includes = [:product_category]
+# app/avo/resources/line_item.rb
+class Avo::Resources::LineItem < Avo::BaseResource
+  # Applies to the line items table on the Order page too
+  self.includes = [:product]
 end
 ```
 
-Add an association to the parent's `single_includes` only when one of the parent's own fields reads it, as in the computed field above.
+Add an association to the parent's `single_includes` only when one of the parent's own fields reads it, as in the computed field above. A `has_many` or `has_and_belongs_to_many` field with [`nested`](./associations/has_many.html#nested-in-forms) on <Edit /> is one of those: it renders the associated records inside the parent's form, from the record `single_includes` loaded.
 
 ## Control sorting
 
