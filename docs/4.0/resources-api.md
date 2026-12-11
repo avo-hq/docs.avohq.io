@@ -796,6 +796,8 @@ A link to the record's public page outside the Avo interface. When configured, A
 
 The block should return a String URL. It has access to all attributes of [`Avo::ExecutionContext`](execution-context) along with `record`, so you can use your application's path helpers (e.g. `main_app.post_path`) or any external URL generator.
 
+<VersionReq package="avo" version="4.5.12" /> The button shows only when the URL is a path or an `http`, `https`, `mailto` or `tel` URL. Any other scheme, such as a `javascript:` value stored in a record's column, hides it.
+
 ```ruby
 class Avo::Resources::Post < Avo::BaseResource
   self.external_link = -> {

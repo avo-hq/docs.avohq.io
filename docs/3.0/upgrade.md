@@ -4,6 +4,22 @@ We'll update this page when we release new Avo 3 versions.
 
 If you're looking for the Avo 2 to Avo 3 upgrade guide, please visit [the dedicated page](./avo-2-avo-3-upgrade).
 
+## Upgrade to 3.35.8
+
+<Option name="`external_link` and discreet information links take only known URL schemes">
+
+### Breaking Change
+
+`self.external_link` and the `url` of a discreet information item now link only to a path or to an `http`, `https`, `mailto` or `tel` URL. With any other scheme, the external link button is hidden and the item shows without its link.
+
+This stops a `javascript:` value stored in a record's column from running when an admin clicks the link. The advisory is [GHSA-pqx3-g637-qgq7](https://github.com/avo-hq/avo/security/advisories/GHSA-pqx3-g637-qgq7).
+
+### Action Required
+
+Links to your own pages and to websites need nothing. If a resource links to another scheme on purpose, such as `sms:` or an app's own scheme, show that link in a text field with `as_html` and `link_to` instead.
+
+</Option>
+
 ## Upgrade to 3.35.7
 
 <Option name="`per_page` stops at the largest option of the picker">

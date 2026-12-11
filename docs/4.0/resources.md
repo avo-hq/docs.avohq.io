@@ -556,7 +556,7 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
-Avo will display an external link button on the record that takes the user to that URL.
+Avo will display an external link button on the record that takes the user to that URL. The button shows only for a path or an `http`, `https`, `mailto` or `tel` URL.
 
 ## Swap the view components
 
