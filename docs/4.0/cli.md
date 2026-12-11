@@ -357,7 +357,7 @@ A shortcut goes in the command's slot: `avo l users` is `avo list users`. `avo h
 | `-d, --data <json\|@path\|->`  | `create`, `update`               | Required. Fields to write, as one JSON object. `@path` reads it from a file, `-` from stdin |
 | `--view <name>`                | `schema`                         | Which view's fields. `create` (default) and `update` list what a write may send; `index` and `show` what a record reads back. Needs a resource |
 | `--page <n>`                   | `list`                           | Page number, starting at 1                                                               |
-| `--per-page <n>`               | `list`                           | Records per page. Default: the app's Avo setting                                         |
+| `--per-page <n>`               | `list`                           | Records per page. Default: the app's Avo setting. The app lowers a value above its [largest page size](./customization-api.html#per_page_steps) |
 | `--sort <field>`               | `list`                           | Field to sort by                                                                         |
 | `--dir asc\|desc`              | `list`                           | Sort direction. Needs `--sort`                                                           |
 

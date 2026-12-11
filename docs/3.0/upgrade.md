@@ -4,6 +4,27 @@ We'll update this page when we release new Avo 3 versions.
 
 If you're looking for the Avo 2 to Avo 3 upgrade guide, please visit [the dedicated page](./avo-2-avo-3-upgrade).
 
+## Upgrade to 3.35.7
+
+<Option name="`per_page` stops at the largest option of the picker">
+
+### Breaking Change
+
+A `per_page` from the URL, the cookie or the session is now lowered to the largest page size the per-page picker offers. That is the largest of `config.per_page_steps` and `config.per_page`, and on an association table also `config.via_per_page`. With the defaults it is `72`. Before, any number was accepted, so `?per_page=10000000` loaded a whole table in one request.
+
+A `per_page` that is not a positive number now uses the default page size.
+
+### Action Required
+
+If you link to an index with a larger `per_page`, add that size to `config.per_page_steps`. It then shows in the picker as well.
+
+```ruby
+# config/initializers/avo.rb
+config.per_page_steps = [12, 24, 48, 72, 200]
+```
+
+</Option>
+
 ## Upgrade to 3.35.4
 
 <Option name="The Media Library follows your record policies">
