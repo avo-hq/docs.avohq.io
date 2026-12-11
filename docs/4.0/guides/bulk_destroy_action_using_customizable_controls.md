@@ -44,10 +44,11 @@ class Avo::Actions::BulkDestroy < Avo::BaseAction
   }
 
   def handle(query:, **)
+    count = query.count
     query.each(&:destroy!)
-    succeed "Deleted #{query.count} records"
+    succeed "Deleted #{count} records"
   rescue => e
-    error "Failed to delete #{query.count} records: #{e.message}"
+    error "Failed to delete #{count} records: #{e.message}"
   end
 end
 ```
