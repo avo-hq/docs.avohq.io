@@ -29,6 +29,27 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.11 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-11 data-gems="avo" data-date="2026-12-11" data-version="4.5.11"}
+
+<Option headingSize="3" name="`per_page` stops at the largest option of the picker">
+
+#### Breaking Change
+
+A `per_page` from the URL, the cookie or the session is now lowered to the largest page size the per-page picker offers. That is the largest of [`per_page_steps`](./customization-api.html#per_page_steps) and [`per_page`](./customization-api.html#per_page), and on an association table also the field's `per_page` or [`via_per_page`](./customization-api.html#via_per_page). With the defaults it is `72`. Before, any number was accepted, so `?per_page=10000000` loaded a whole table in one request.
+
+The [REST API](./api.html) index reads `per_page` the same way, so it is capped too. The `pagination.per_page` of the response says which size was used.
+
+#### Action Required
+
+If you link to an index with a larger `per_page`, or page the REST API with larger pages, add that size to `per_page_steps`. It then shows in the picker as well.
+
+```ruby
+# config/initializers/avo.rb
+config.per_page_steps = [12, 24, 48, 72, 200] # [!code focus]
+```
+
+</Option>
+
 ## `avo` 4.5.4 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-4 data-gems="avo" data-date="2026-12-07" data-version="4.5.4"}
 
 <Option headingSize="3" name="The Media Library follows your record policies">

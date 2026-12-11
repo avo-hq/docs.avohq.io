@@ -165,7 +165,7 @@ A description that counts or loads `query` executes that database work before th
 
 <Option name="`per_page`">
 
-Sets the association's page size and includes it in the table's per-page dropdown. An explicit request parameter takes precedence, then a saved session value when pagination persistence is enabled, then this option, then `config.via_per_page`.
+Sets the association's page size and includes it in the table's per-page dropdown. An explicit request parameter takes precedence, then a saved session value when pagination persistence is enabled, then this option, then `config.via_per_page`. A request can't ask for more than the [largest page size](../customization-api.html#per_page_steps) the dropdown offers.
 
 ```ruby
 field :users, as: :has_and_belongs_to_many, per_page: 24

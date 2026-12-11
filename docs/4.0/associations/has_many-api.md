@@ -349,7 +349,7 @@ field :memberships, as: :has_many, linkable: true
 
 <Option name="`per_page`">
 
-Sets the association's page size ahead of `config.via_per_page`. A request's `per_page` parameter and a persisted session choice take precedence. The dropdown includes the field's page size.
+Sets the association's page size ahead of `config.via_per_page`. A request's `per_page` parameter and a persisted session choice take precedence, up to the [largest page size](../customization-api.html#per_page_steps) the dropdown offers. The dropdown includes the field's page size.
 
 ```ruby
 field :certifications, as: :has_many, per_page: 24

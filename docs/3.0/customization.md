@@ -34,6 +34,8 @@ You may customize how many resources you can view per page with `config.per_page
 
 Similarly customize the per-page steps in the per-page picker with `config.per_page_steps = [12, 24, 48, 72]`.
 
+<VersionReq version="3.35.7" class="mt-2" /> The largest step, or `per_page` when that is larger, is also the most a request can ask for. A larger `per_page` in the URL is lowered to it.
+
 <Image src="/assets/img/resource-index/per-page-steps.webp" width="628" height="422" alt="Per page config" />
 
 ### Resources via per page

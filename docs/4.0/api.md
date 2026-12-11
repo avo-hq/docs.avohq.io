@@ -397,6 +397,8 @@ Who may mint and revoke tokens is your app's authorization decision, and the def
 { "error": "Invalid pagination", "parameter": "per_page", "expected": "an integer of 1 or more" }
 ```
 
+A `per_page` above the largest of [`per_page_steps`](./customization-api.html#per_page_steps) and `config.per_page` is lowered to it, and `pagination.per_page` in the response says which size was used. To page with larger pages, add that size to `per_page_steps`. <VersionReq package="avo" version="4.5.11" />
+
 **Sorting**: `sort_by` (field) and `sort_direction` (`asc` / `desc`).
 
 ```bash
