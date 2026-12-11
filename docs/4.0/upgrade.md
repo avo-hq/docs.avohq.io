@@ -29,6 +29,31 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.15 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-15 data-gems="avo" data-date="2026-12-11" data-version="4.5.15"}
+
+<Option headingSize="3" name="A file field's upload policy also refuses a save and an action">
+
+#### Breaking Change
+
+A create, an update and an action now ask the file field's [`upload_{FIELD_ID}?`](./authorization.html#authorize-file-attachments) policy method before they take a file for that field, and leave the file out when it refuses. Before, the method only hid the upload input, and a request that carried a file still attached it.
+
+Every write that goes through the resource's fields asks it, so this reaches [avo-api](./api.html), the [AI assistant](./ai.html) and [MCP clients](./mcp.html) too.
+
+#### Action Required
+
+None, unless a policy refuses `upload_{FIELD_ID}?` for a file field that avo-api, the AI assistant or an MCP client writes. With Pundit a policy that has no such method refuses as well, whether `explicit_authorization` is on or off, as the field's upload input already showed. Add the method to allow those writes:
+
+```ruby
+# app/policies/post_policy.rb
+class PostPolicy < ApplicationPolicy
+  def upload_cover_photo? # [!code ++]
+    user.admin? # [!code ++]
+  end # [!code ++]
+end
+```
+
+</Option>
+
 ## `avo` 4.5.14 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-14 data-gems="avo" data-date="2026-12-11" data-version="4.5.14"}
 
 <Option headingSize="3" name="A save writes only the fields its form shows">

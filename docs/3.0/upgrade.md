@@ -4,6 +4,20 @@ We'll update this page when we release new Avo 3 versions.
 
 If you're looking for the Avo 2 to Avo 3 upgrade guide, please visit [the dedicated page](./avo-2-avo-3-upgrade).
 
+## Upgrade to 3.35.11
+
+<Option name="A file field's upload policy also refuses a save and an action">
+
+### Breaking Change
+
+A create, an update and an action now ask the file field's [`upload_{FIELD_ID}?`](./authorization.html#attachments) policy method before they take a file for that field, and leave the file out when it refuses. Before, the method only hid the upload input, and a request that carried a file still attached it.
+
+### Action Required
+
+None. A user the policy refuses already saw no upload input for that field.
+
+</Option>
+
 ## Upgrade to 3.35.10
 
 <Option name="A save writes only the fields its form shows">
