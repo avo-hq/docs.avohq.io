@@ -258,7 +258,7 @@ end
 
 <Option name="`self.default_sort_column`" headingSize="3">
 
-The column records are sorted by on the `Index` view.
+The column records are sorted by on the `Index` view. The resource doesn't need a field for it. <VersionReq package="avo" version="4.5.11" />
 
 ```ruby
 class Avo::Resources::User < Avo::BaseResource
@@ -266,9 +266,10 @@ class Avo::Resources::User < Avo::BaseResource
 end
 ```
 
-- **Type:** Symbol — any sortable column on the model
+- **Type:** Symbol — any column on the model, whether or not a field renders it
 - **Default:** `:created_at`
 - **Validation:** if the column doesn't exist on the model, Avo falls back to `created_at`
+- **Not the same as the `sort_by` param:** a column a visitor sorts by from the `Index` header must have a [`sortable`](./field-options-api.html#sortable) field, or be `created_at`. This option is the resource's own default and isn't held to that.
 
 :::info
 When changing the default sort column, it's recommended to add an index to that column in your database for better query performance.

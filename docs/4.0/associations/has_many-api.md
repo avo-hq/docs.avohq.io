@@ -53,7 +53,7 @@ field :approved_comments, as: :has_many, for_attribute: :comments,
 
 <Option name="`use_resource`">
 
-Overrides the resource used to display or redirect to the association table.
+Overrides the resource used to display or redirect to the association table. A [nested form](./has_many.html#nested-in-forms) draws and saves its rows with this resource too. <VersionReq package="avo" version="4.5.11" /> <VersionReq package="avo-nested" version="4.5.3" />
 
 ```ruby
 field :comments, as: :has_many, use_resource: Avo::Resources::PhotoComment
