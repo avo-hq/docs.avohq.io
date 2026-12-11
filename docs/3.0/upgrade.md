@@ -4,6 +4,24 @@ We'll update this page when we release new Avo 3 versions.
 
 If you're looking for the Avo 2 to Avo 3 upgrade guide, please visit [the dedicated page](./avo-2-avo-3-upgrade).
 
+## Upgrade to 3.35.12
+
+<Option name="A save writes a field through the declaration the form shows">
+
+### Breaking Change
+
+A field declared twice in a resource, once for the forms and once in a panel shown only on <Show />, is now saved through the declaration the form shows, with that declaration's options such as `update_using`. Before, the last declaration in the resource was used.
+
+A license without the [resource sidebar](./resource-sidebar.html) renders no sidebar, so a save on that license no longer writes the fields declared in a sidebar.
+
+A nested form in `avo-advanced` `3.35.12` saves from each row only the child fields that the child's own form shows. A row never sets the `belongs_to` pointing back at the parent, and a nested field in a panel or tab the parent's form hides takes no rows.
+
+### Action Required
+
+None for anything the forms show. A script or a request spec that posts a field the form does not show now has that field left out.
+
+</Option>
+
 ## Upgrade to 3.35.11
 
 <Option name="A file field's upload policy also refuses a save and an action">
