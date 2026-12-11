@@ -303,6 +303,10 @@ You may use a block as well. It will be executed in the `Avo::ExecutionContext` 
 field :id, as: :number, disabled: -> { view == :edit } # make the field disabled only on the new edit view
 ```
 
+On a save, `view` is the form that was submitted. Since `3.35.9` it reads `new` while the record is created and `edit` while it is updated, in the block and in the resource's `fields` method alike, so `disabled: -> { view.new? }` and `disabled: view.edit?` also hold when that form is saved. Read `view` in the block and not `resource.view`, which stays `create` while a record is created.
+
+Since `3.35.9` a disabled [file](./fields/file.html), [files](./fields/files.html) or [Trix](./fields/trix.html) field keeps its files too. The delete button is hidden, and a request that uploads to the field or deletes one of its files is refused when the <Edit /> form disables the field. A disabled field inside [`attach_fields`](./associations/has_many.html#attach_fields) is left out when a record is attached.
+
 ## Readonly
 
 When you need to prevent the user from editing a field, the `readonly` option will render it as `disabled` on <New /> and <Edit /> views. This does not, however, prevent the user from enabling the field in the DOM and send an arbitrary value to the database.

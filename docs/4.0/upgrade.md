@@ -29,6 +29,59 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.13 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-13 data-gems="avo" data-date="2026-12-11" data-version="4.5.13"}
+
+<Option headingSize="3" name="A save reads `view` as the form that was submitted">
+
+#### Breaking Change
+
+While a record is created or updated, `view` now reads as the form that was submitted. It is `new` on a create and `edit` on an update, in the resource's `fields` method and in a field's [`disabled`](./field-options-api.html#disabled) block.
+
+Before, `fields` ran with `create` or `update` on a save, and a `disabled` block ran with `create` on a create. A field that only one form disabled, such as `disabled: -> { view == :new }` or `disabled: view.edit?`, was greyed out in that form and still written when the form was saved.
+
+The other way around changes too. A field that only the <New /> form leaves enabled, such as `disabled: -> { !view.new? }`, now saves the value typed into that form. Before, the value was dropped on create.
+
+A create or an update also stops reading the `view` param of the request, and attaching a record reads it only when it is `show` or `edit`. Before, a hand-built request could name another view, and the resource's `fields` and field options were read for that view while the record was saved.
+
+#### Action Required
+
+None, unless `fields` or a `disabled:` block checks for the save itself with `view.create?`, `view.update?`, `view == :create` or `view == :update`. Those checks never match there now, so check for the form instead:
+
+```ruby
+# app/avo/resources/post.rb
+field :slug, as: :text, disabled: -> { view.create? } # [!code --]
+field :slug, as: :text, disabled: -> { view.new? } # [!code ++]
+```
+
+Checks for `view.new?`, `view.edit?` or `view.form?` need no change. Neither does `view.create?` in the `save_record` of an [HTTP resource](./http-resource.html), where `view` still tells a create from an update.
+
+</Option>
+
+<Option headingSize="3" name="A disabled file field keeps its files">
+
+#### Breaking Change
+
+A [`disabled`](./field-options-api.html#disabled) [file](./fields/file.html) or [files](./fields/files.html) field no longer shows the delete button next to a file, on the <Show /> and <Edit /> views. Before, the upload input was disabled and the file could still be deleted.
+
+The button and the requests behind it follow the <Edit /> form, so a field only that form disables, such as `disabled: -> { view.edit? }`, shows no delete button on <Show /> either. A request that uploads to the field or deletes one of its files is refused when that form disables the field, and so is an upload through a disabled [Trix](./fields/trix.html) field. A disabled field inside [`attach_fields`](./associations/has_many-api.html#attach_fields) is also no longer written when a record is attached.
+
+#### Action Required
+
+None, unless a disabled file field should still let someone delete its files. Remove `disabled` from that field and refuse the upload in the [policy](./authorization.html#authorize-file-attachments) instead:
+
+```ruby
+# app/policies/post_policy.rb
+def upload_cover_photo?
+  false
+end
+
+def delete_cover_photo?
+  true
+end
+```
+
+</Option>
+
 ## `avo` 4.5.12 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-12 data-gems="avo" data-date="2026-12-11" data-version="4.5.12"}
 
 <Option headingSize="3" name="`external_link` and discreet information links take only known URL schemes">
