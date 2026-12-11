@@ -189,7 +189,7 @@ Files are referenced by blob id, and the Media Library URL carries one: `/avo/me
 
 ## Ask about the page you're on
 
-Start a chat from a page whose subject is one thing and "this" is already resolved — for the whole conversation, not just the first message.
+Start a chat from a page whose subject is one thing and "this" is already resolved — for the whole conversation, until you attach another page.
 
 From a record's page:
 
@@ -210,6 +210,13 @@ From a conversation's page, starting a new chat from the bar:
 - **"What did we decide here?"**
 
 A ribbon above the composer names the subject, and the ✕ at its end — or <kbd>Backspace</kbd> in an empty composer — starts the chat without it; <kbd>Backspace</kbd> again brings it back. See [What you start the chat from](./ai.html#what-you-start-the-chat-from).
+
+Moved to another record with the chat bar still open? Press the button next to send in the reply box to attach the page you're on, then ask: <VersionReq package="avo-ai" version="4.5.8" />
+
+- **"Translate this"**
+- **"Compare it with the first one"**
+
+See [Attach another page to a reply](./ai.html#attach-another-page-to-a-reply).
 
 ## Ask about the rows you checked
 
@@ -236,16 +243,16 @@ The files stay on the message, so you can keep asking about them later in the co
 
 ## Reach your other systems
 
-If your app lets you connect MCP servers, type `/mcp` and a server's address to connect a tool like Linear, Notion, or Stripe. Its tools then work beside Avo's own, with the record you're on as context. See [Connect other tools with MCP](./ai.html#connect-other-tools-with-mcp).
+If your app lets you connect MCP servers, type `/mcp` and a server's address to connect a tool like Linear, Notion, or Stripe. Its tools then work beside Avo's own, with the record the chat is about as context. See [Connect other tools with MCP](./ai.html#connect-other-tools-with-mcp).
 
 | Ask                                                                                                              | What you get                                                                                                                           |
 | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | "Give this customer a $30 credit"                                                                                | The customer found in Stripe from what the record holds, then a card showing the exact call before anything is sent                    |
 | "How can I refund this customer?"                                                                                | Your own refund policy, read from the Notion pages you connected, rather than a guess                                                  |
-| "Create an issue about this project not being able to finish on time"                                            | A Linear issue written from the project record you're on, on a card you approve                                                        |
+| "Create an issue about this project not being able to finish on time"                                            | A Linear issue written from the project record the chat is about, on a card you approve                                                |
 | "Mark this project open in Linear, charge the customer in Stripe, and open a GitHub issue for each of its tasks" | Three systems in one turn, a card for each call you haven't always-allowed, and a plain report of anything you declined or that failed |
 
-**The record you're on is the identifier.** "This customer" resolves from what the record already holds, such as a Stripe id or an email. When the record holds nothing that names the remote entity, the assistant looks it up on the other side or asks you which one. It doesn't guess an id.
+**The record the chat is about is the identifier.** "This customer" resolves from what the record already holds, such as a Stripe id or an email. When the record holds nothing that names the remote entity, the assistant looks it up on the other side or asks you which one. It doesn't guess an id.
 
 **Say which system when it matters.** Two servers can offer tools with the same name, and so can your admin. Saying "in Linear" or "in Stripe" saves a round trip, and the assistant says which connection a result came from.
 

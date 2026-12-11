@@ -296,6 +296,8 @@ class Avo::Resources::Task < Avo::BaseResource
 end
 ```
 
+The column needs no field on the resource, so a `position` column you never render still orders the list. <VersionReq package="avo" version="4.5.11" />
+
 If your model has a `default_scope` you don't want applied on the index, unscope it with [`self.index_query`](./resources-api.html#self.index_query):
 
 ```ruby

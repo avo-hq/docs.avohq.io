@@ -89,7 +89,7 @@ field :users, as: :has_and_belongs_to_many, scope: -> { query.where(active: true
 
 <Option name="`use_resource`">
 
-Overrides the Avo resource used for the association table and related navigation.
+Overrides the Avo resource used for the association table and related navigation. A [nested form](./has_and_belongs_to_many.html#nested-in-forms) draws and saves its rows with this resource too. <VersionReq package="avo" version="4.5.11" /> <VersionReq package="avo-nested" version="4.5.3" />
 
 ```ruby
 field :users, as: :has_and_belongs_to_many, use_resource: "Avo::Resources::User"

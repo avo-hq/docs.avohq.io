@@ -251,6 +251,7 @@ const config = {
             { text: "Scopes", link: "/4.0/scopes.html" },
             { text: "Record reordering", link: "/4.0/record-reordering.html" },
             { text: "Discreet information", link: "/4.0/discreet-information.html" },
+            { text: "Callouts", link: "/4.0/callouts.html" },
             { text: "Custom controls", link: "/4.0/custom-controls.html" },
             { text: "Actions", link: "/4.0/actions.html" },
             { text: "Select All", link: "/4.0/select-all.html" },
