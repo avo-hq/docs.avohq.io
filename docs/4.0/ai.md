@@ -21,7 +21,12 @@ The feature and docs are both work in progress.
 - Avo 4
 - An API key for an LLM provider supported by [RubyLLM](https://rubyllm.com) (OpenAI, Anthropic, Gemini, and others)
 - RubyLLM 2.1 or newer within the 2.x line, installed for you as a dependency.
+- `commonmarker` 2.0 or newer, installed for you as a dependency. <VersionReq package="avo-ai" version="4.5.8" />
 - PostgreSQL
+
+:::info
+The chat renders each reply with `Commonmarker.to_html`, which `commonmarker` 0.x doesn't define. An app whose lockfile still holds 0.23 (gems such as `jekyll-commonmark` pin it) hears about that from Bundler at install, rather than from a `NameError` on the first reply. Tables, task lists, strikethrough, autolinks, hard line breaks and emoji shortcodes are asked for by name, so replies render the same GitHub-flavored Markdown whether your app resolves `commonmarker` 2 or 3.
+:::
 
 ## Installation
 
@@ -1053,6 +1058,8 @@ The shortcut is `ai.toggle_assistant` in Avo's hotkey settings. If you've set `c
 ## Full-page chats
 
 Chats are also real pages, at `/chats` under your Avo mount point (`/avo/chats` with the default mount). The list shows every chat you own — its model, message count, and age — and links to the conversation. It's the same chat as in the bar: same messages, same tools, same streaming, with room to read.
+
+<VersionReq package="avo-ai" version="4.5.8" /> While you are on a chat's own page, the bar leaves that conversation to the page. Its pill stays in the dock, but clicking it puts your cursor in the page's composer rather than opening a second copy of the chat in the window, and a reply that lands while you are reading it there doesn't mark the pill unread. Closing another chat's pill won't pull the page's conversation into the window either. Leave the page, or use **Minimize to the chat bar**, and it behaves like any other pill again.
 
 The list is scoped to the signed-in user. It's not an admin view of everyone's conversations — for that, browse the `Avo::Ai::Chat` resource from the sidebar.
 
