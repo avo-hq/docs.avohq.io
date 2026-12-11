@@ -51,7 +51,7 @@ To install the `avo-kanban` gem, follow the steps below:
 
   This command will create pre-configured resources and controllers for managing boards, columns, and items in your application. You can further customize the generated code to suit your needs.
 
-  This command will also generate the item's partial and a migration.
+  This command will also generate a migration.
 
 4. Run the migration to apply the database changes:
   ```bash
