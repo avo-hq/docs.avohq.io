@@ -525,6 +525,8 @@ config.appearance = {
 Chart colors must be hex values — `oklch(...)` and other CSS color forms are not accepted by Chart.js.
 :::
 
+A [theme](./themes.html) sets its chart colors in CSS instead, as `--chart-color-1` through `--chart-color-10`. Charts and their legend dots read them when they draw, so picking the theme needs no page reload. A slot the theme leaves unset uses `chart_colors`. Use hex here too.
+
 </Option>
 
 ## CSS variables
@@ -546,9 +548,11 @@ These are CSS custom properties, not `config.appearance` keys — some colors an
 | `--color-navbar-active-background` | `var(--color-avo-neutral-950)` | Background of the active button in the inline appearance switcher.                                                                                   |
 | `--color-navbar-active-content`   | `var(--color-avo-neutral-50)`  | Text and icon color of that active button.                                                                                                             |
 | `--color-navbar-logo`             | unset                          | Recolors Avo's stock logo and logomark in the navbar. Unset, the stock logo shows as is. A custom logo from `config.appearance` or a theme is never recolored. |
+| `--color-navbar-border`           | unset                          | Draws a 1px line under the top navbar. Unset, there is no line. Useful when the navbar and the page share a color. |
 | `--navbar-notch-enabled`          | `true`                         | Whether the inverted corner arches under the navbar render. Set to `false` to hide them when the navbar and content share a background.                |
 | `--navbar-notch-radius`           | `1rem`                         | Radius of the navbar arches that fill the content panel's top corners. Set to `0` to flatten them.                                                     |
 | `--main-content-radius`           | `var(--navbar-notch-radius)`   | Radius of the main content panel's top corners. Defaults to the notch radius so the panel and the navbar arches stay aligned; override to differ.      |
+| `--radius-control`                | unset                          | Corner radius of buttons, text inputs and selects, and badges. Unset, each keeps its own radius. Set `0` for square controls. |
 | `--color-sidebar-background`      | `var(--color-background)`      | Global source for the sidebar background. |
 | `--color-sidebar-content`         | `var(--color-content)`         | Sidebar text for active and hovered links. Feeds `--sidebar-content`. Set it, with the rows below, from a theme to give the sidebar its own ink, such as a dark sidebar on a light page. |
 | `--color-sidebar-content-secondary` | `var(--color-content-secondary)` | Sidebar idle links, section labels, and icons. Feeds `--sidebar-content-secondary`. |
@@ -585,6 +589,8 @@ Tailwind theme variables carry Avo's typefaces and shared text sizes. Body text 
 | `--font-description` | `var(--font-sans)` | Font family for page-header descriptions; Playfair Display sets it to `var(--font-heading)`. Does not change field help. |
 | `--text-sm` | `0.875rem` | Shared small text size. |
 | `--text-base` | `1rem` | Shared base text size. |
+| `--label-text-transform` | unset (`none`) | Case of table column headers, field labels on show and edit, and sidebar section and group headings. Set `uppercase` for capitalized labels. |
+| `--label-letter-spacing` | unset (each label's own) | Letter spacing of the same labels. Pair `0.04em` to `0.08em` with uppercase. |
 | `--font-mono` | `ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace` | Font family for monospace text: code snippets in alerts, file details in the media library, the welcome page's commands. Not bundled — resolves to the device's monospace font. |
 
 ### Top navbar

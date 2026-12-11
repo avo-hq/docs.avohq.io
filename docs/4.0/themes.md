@@ -212,6 +212,17 @@ Avo's stock look has a dark navbar in both schemes and draws the content as a ra
   }
   ```
 
+- A few variables change shape and type rather than color, and every one is unset by default. `--radius-control: 0` squares off buttons, inputs, and badges. `--label-text-transform: uppercase` with `--label-letter-spacing: 0.06em` gives table headers, field labels, and sidebar headings small capitals. `--color-navbar-border` draws a line under a navbar that shares the page color.
+
+- Chart colors go in the block too, as `--chart-color-1` through `--chart-color-10` in hex, and picking the theme still needs no reload. Midnight and Monokai do this.
+
+  ```css
+  .avo-theme-ocean {
+    --chart-color-1: #0E7490;
+    --chart-color-2: #F59E0B;
+  }
+  ```
+
 Decide these per theme; they change the feel more than any accent does. A picker where every tile has the same dark strip is a picker of accent colors.
 :::
 
@@ -288,6 +299,8 @@ end
 ```
 
 Put the files under `app/assets/images/avo/themes/ocean/` and reference them by asset path, as you would for `config.appearance`. Only the asset keys are allowed — `logo`, `logo_dark`, `logomark`, `logomark_dark`, `favicon`, `favicon_dark`, `placeholder`, and `chart_colors`. Anything else raises at boot: colors belong in the stylesheet, and scheme, locks, persistence, and the offered list stay with the host app.
+
+Any `appearance` makes picking the theme reload the page. For chart colors alone, set `--chart-color-1` through `--chart-color-10` in the stylesheet instead and the pick stays instant.
 
 ## Ship a theme as a gem
 

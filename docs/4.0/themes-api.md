@@ -170,7 +170,7 @@ end
 - **Values:** the same values the matching [`config.appearance` asset options](./appearance-api.html#assets) accept — asset paths, and an Array of hex Strings for `chart_colors`
 - **Validation:** raises `ArgumentError` for any other key. Colors belong in the stylesheet; the theme's own scheme and locks are [`scheme`](#self.scheme) and [`lock`](#self.lock); `neutral`, `accent`, `neutral_colors`, `accent_colors`, `persistence`, `theme`, and `themes` stay with the host app.
 
-A theme with a non-empty `appearance` needs a full page render on switch, like one with a views directory.
+A theme with a non-empty `appearance` needs a full page render on switch, like one with a views directory. Chart colors set as `--chart-color-1` through `--chart-color-10` in the theme's stylesheet do not.
 
 </Option>
 
