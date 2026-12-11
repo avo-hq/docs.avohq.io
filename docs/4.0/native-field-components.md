@@ -73,6 +73,31 @@ If this is an <Edit /> or a <New /> view, you should pass it the `form` object t
 <%= avo_edit_field :name, as: :text, form: form %>
 ```
 
+## Save a field the form hides
+
+A field you render in a resource tool is usually hidden from the form itself, so it doesn't show twice. A save writes only the fields its form shows, and an input drawn with `avo_edit_field` counts as shown. <VersionReq package="avo" version="4.5.14" />
+
+```ruby
+# app/avo/resources/city.rb
+class Avo::Resources::City < Avo::BaseResource
+  def fields
+    field :name, as: :text, hide_on: :forms
+    tool Avo::ResourceTools::CityEditor, only_on: :forms
+  end
+end
+```
+
+```erb
+<%# app/views/avo/resource_tools/_city_editor.html.erb %>
+<%= avo_edit_field :name, as: :text, form: form %>
+```
+
+Keep the field in the resource, because it is the one that processes the value, `update_using` included. `avo_edit_field` adds a signed hidden input beside the field it draws. The save reads it as proof that this record's form showed the input, and writes the hidden field.
+
+:::warning
+An input you write yourself for a hidden field, such as `form.text_field :name`, carries no proof and is dropped when the form is saved. Draw it with `avo_edit_field`, or list its param in [`extra_params`](./resource-tools.html#add-custom-fields-on-forms).
+:::
+
 ## The `value` option
 
 When you are building a show field and you want to give it a value to show, use the `value` options

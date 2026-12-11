@@ -462,6 +462,8 @@ class Avo::Resources::Team < Avo::BaseResource
 end
 ```
 
+Writes follow the same settings. <VersionReq package="avo" version="4.5.14" /> A create or an update takes a field only when the resource's New or Edit form shows it, so a field hidden from the forms, or placed in a panel or tab that the form leaves out, is dropped from the request.
+
 A policy can also withhold a field from a user outright, with `whitelisted_fields` / `blacklisted_fields` on the resource's policy. A withheld field is absent from every response and refused on write, so a client cannot set it by naming it in a payload. `Avo::Current.interface` is `:api` for every request this add-on serves, so a policy can withhold more from a token than from the panel. See [Field authorization](./authorization.html#hide-fields-from-a-user).
 
 :::info File URLs are permanent

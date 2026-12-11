@@ -44,6 +44,8 @@ Version 3 introduces the `:display` option that is the opposite of `:forms`, ref
 
 Be aware that a few fields are designed to override those options (ex: the `id` field is hidden in <Edit /> and <New />).
 
+<VersionReq version="3.35.10" /> Hiding a field from a form also keeps it out of what that form saves. A create or an update writes only the fields its form shows, so a hand-built request cannot set a field you hid from <New /> or <Edit />, or one that sits in a panel or tab hidden there. A resource tool can still fill such a field when it [draws the input with `avo_edit_field`](./native-field-components.html#save-a-field-the-form-hides).
+
 ```ruby
 field :body, as: :text, hide_on: [:index, :show]
 ```
