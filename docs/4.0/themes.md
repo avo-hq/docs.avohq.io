@@ -204,7 +204,15 @@ Avo's stock look has a dark navbar in both schemes and draws the content as a ra
   }
   ```
 
-Decide both per theme; they change the feel more than any accent does. A picker where every tile has the same dark strip is a picker of accent colors.
+- Avo's stock logo is blue, which can clash with a colored navbar. Set `--color-navbar-logo` to recolor it, for example to the accent or the navbar's text color. Picking the theme still switches instantly, with no page reload. It only recolors Avo's own logo; a logo your app or the theme supplies keeps its colors. Most built-ins do this; the blue-palette ones keep the stock blue.
+
+  ```css
+  .avo-theme-ocean {
+    --color-navbar-logo: var(--color-accent);
+  }
+  ```
+
+Decide these per theme; they change the feel more than any accent does. A picker where every tile has the same dark strip is a picker of accent colors.
 :::
 
 :::tip A theme owns its pickers
