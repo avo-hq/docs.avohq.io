@@ -558,6 +558,8 @@ These are CSS custom properties, not `config.appearance` keys — some colors an
 | `--color-sidebar-border`          | `var(--color-tertiary)`        | Sidebar borders, dividers, and shortcut-key chips. |
 | `--sidebar-icon-tint-lift`        | `0%`                           | How far colored resource icons mix toward the sidebar text. Raise it (about `30%`) on a dark sidebar so the tints stay readable. |
 | `--color-main-content-background` | `var(--color-primary)`         | Background of the main content panel and the breadcrumb bar, which blends into it. Defaults to the primary surface; resolves per-scheme.               |
+| `--color-row-bg-even`            | `var(--color-row-bg)`          | Background of even table rows. Set it a step off the row color for zebra bands. |
+| `--color-row-border`             | `var(--color-tertiary)`        | Line between table rows. Set it to `transparent` when the rows are banded. |
 | `--color-main-content-border`     | `var(--border-color)`          | Color of the border between the sidebar and the main content panel. Tracks the shared app border color by default; override to restyle just it.        |
 
 ### Background images
