@@ -301,7 +301,7 @@ class Avo::Resources::Order < Avo::BaseResource
 end
 ```
 
-`only_on: :show` keeps the field off the `Index` table, where `single_includes` doesn't apply and every row would run those queries again.
+`only_on: :show` keeps the field off the `Index` table, where `single_includes` doesn't apply and every row would run those queries again. `single_includes` still runs on <Edit />, where computed fields don't render, so Bullet may report the include as unused there.
 
 ### Eager load inside `has_many` tables
 
