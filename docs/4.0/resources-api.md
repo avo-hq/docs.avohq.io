@@ -1236,6 +1236,14 @@ More information on the [discreet information page](./discreet-information).
 
 </Option>
 
+<Option name="`self.callouts`" headingSize="3">
+
+Shows notices above the records on the resource's <Index />, <Show />, <New /> and <Edit /> views. <VersionReq package="avo" version="4.5.11" />
+
+More information on the [callouts page](./callouts.html).
+
+</Option>
+
 ## Options documented on their own pages
 
 Some resource options have enough surface to warrant a dedicated page:
