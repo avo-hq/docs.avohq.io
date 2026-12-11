@@ -112,6 +112,8 @@ end
 
 The `url` option will transform the icon into a link.
 
+<VersionReq version="3.35.8" /> The icon links only to a path or to an `http`, `https`, `mailto` or `tel` URL. With any other scheme, such as a `javascript:` value stored in a record's column, it shows without the link.
+
 ```ruby
 # app/avo/resources/post.rb
 class Avo::Resources::Post < Avo::BaseResource

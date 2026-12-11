@@ -92,6 +92,8 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
+The item links only to a path or to an `http`, `https`, `mailto` or `tel` URL. With any other scheme it shows without the link, so a value someone stored in a record can't turn into a `javascript:` link.
+
 ## Show an item conditionally
 
 Set [`visible`](./discreet-information-api.html#visible) to a boolean or a block if an item should only appear in certain conditions.

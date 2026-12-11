@@ -29,6 +29,29 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.12 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-12 data-gems="avo" data-date="2026-12-11" data-version="4.5.12"}
+
+<Option headingSize="3" name="`external_link` and discreet information links take only known URL schemes">
+
+#### Breaking Change
+
+[`self.external_link`](./resources-api.html#self.external_link) and the [`url`](./discreet-information-api.html#url) of a discreet information item now link only to a path or to an `http`, `https`, `mailto` or `tel` URL. With any other scheme, the external link button is hidden and the item shows without its link.
+
+This stops a `javascript:` value stored in a record's column from running when an admin clicks the link. The advisory is [GHSA-pqx3-g637-qgq7](https://github.com/avo-hq/avo/security/advisories/GHSA-pqx3-g637-qgq7).
+
+#### Action Required
+
+Links to your own pages and to websites need nothing. If a resource links to another scheme on purpose, such as `sms:` or an app's own scheme, show that link in a text field with [`as_html`](./fields/text.html#as_html) and `link_to` instead.
+
+```ruby
+# app/avo/resources/user.rb
+field :phone, as: :text, as_html: true do # [!code ++]
+  link_to record.phone, "sms:#{record.phone}" # [!code ++]
+end # [!code ++]
+```
+
+</Option>
+
 ## `avo` 4.5.11 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-11 data-gems="avo" data-date="2026-12-11" data-version="4.5.11"}
 
 <Option headingSize="3" name="`per_page` stops at the largest option of the picker">
