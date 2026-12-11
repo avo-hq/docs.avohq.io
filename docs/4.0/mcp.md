@@ -224,6 +224,8 @@ The [`visible:`](./field-options-api.html#visible) blocks on your fields apply t
 
 A write that is allowed is saved through your fields, the way the edit form saves it: `update_using`, a `belongs_to`'s attach scope and a key-value field's locks apply to a connected client too.
 
+<VersionReq package="avo-mcp_server" version="4.5.10" /> A write takes a field only when the resource's New or Edit form shows it. A field in a panel or tab that form leaves out is refused like one that does not exist.
+
 The converse is the rule too: a field the panel **does** render this admin is returned, credentials included. There is no MCP-only redaction list — to keep something out of an AI client's reach, hide it with `visible:`, the same block that hides it from a person.
 
 When the rule is about *who* rather than *when*, the resource's policy can name the fields directly with `whitelisted_fields` / `blacklisted_fields`. A field it withholds is kept from every Avo surface at once, this one included, and cannot be widened back by a `visible:` block. `Avo::Current.interface` is `:mcp` for every call this add-on serves, so a policy that trusts the panel more than a connected client can say so in one place. See [Field authorization](./authorization.html#hide-fields-from-a-user).

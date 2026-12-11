@@ -217,6 +217,8 @@ end
 
 The child resource's edit fields appear within the parent form. `nested: true` enables both New and Edit; use `on: :new` or `on: :edit` to restrict it. The limit hides Add when reached, rather than validating a database constraint.
 
+<VersionReq package="avo-nested" version="4.5.4" /> Saving takes what the form shows and nothing else. A row writes only the child fields it renders, never the `belongs_to` pointing back at the parent, and a nested field in a panel or tab the parent's form leaves out takes no rows.
+
 ### Delete children when saving the form
 
 <VersionReq package="avo-nested" version="4.3.3" />
