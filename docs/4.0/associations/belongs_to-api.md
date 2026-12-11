@@ -192,6 +192,21 @@ field :user, as: :belongs_to, link_to_record: true
 
 </Option>
 
+<Option name="`link_on_index`">
+
+<VersionReq package="avo" version="4.5.11" />
+
+Controls whether the index cell links anywhere. Set it to `false` to show the association's title as plain text. Show-page links are unaffected.
+
+```ruby
+field :user, as: :belongs_to, link_on_index: false
+```
+
+- **Type:** `Boolean`
+- **Default:** `true`
+
+</Option>
+
 <Option name="`target`">
 
 Sets the show-page association link's `data-turbo-frame` attribute.
