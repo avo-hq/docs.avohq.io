@@ -12,6 +12,8 @@ So now, the mission is to pinpoint which tenant is the user acting for. Because 
 We'll use the `foo` tenant id from now on.
 :::
 
+Both strategies below look the account up through `current_user.accounts`, before Avo runs [`authenticate_with`](./authentication.html#authenticate-with-method). [Protect Avo in your routes](./authentication.html#filter-out-requests), so only signed-in users get that far.
+
 ## Route-based tenancy
 
 There are a couple of strategies here, but the a common one is to use route-based tenancy. That means that your user uses a URL like `https://example.com/foo/` and the app should know to scope everything to that `foo` tenant.
@@ -53,13 +55,18 @@ module Multitenancy
 
   def set_tenant
     Avo::Current.tenant_id = params[:tenant_id]
-    Avo::Current.tenant = Account.find params[:tenant_id]
+    # Look the account up through the user, so a URL with someone else's account answers 404
+    Avo::Current.tenant = current_user.accounts.find(params[:tenant_id])
   end
 end
 ```
 :::
 
 Now, whenever you navigate to `https://example.com/lol` the tenant the `tenant_id` will be set to `lol`.
+
+:::warning
+An earlier version of this page used `Account.find` here and in the session-based recipe below. If your app still does, switch to `current_user.accounts`. With `Account.find`, anyone signed in can change the id and open another customer's admin.
+:::
 
 ## Session-based tenancy
 
@@ -91,7 +98,9 @@ module Multitenancy
   end
 
   def set_tenant
-    Avo::Current.tenant = Account.find session[:tenant_id] || current_user.accounts.first
+    accounts = current_user.accounts
+    # Checked on every request, so a user removed from an account loses it right away
+    Avo::Current.tenant = accounts.find_by(id: session[:tenant_id]) || accounts.first!
   end
 end
 ```
@@ -111,8 +120,8 @@ Somewhere in a view on a navbar or sidebar add an account switcher.
 ```ruby [app/controllers/avo/switch_accounts_controller.rb]
 class Avo::SwitchAccountsController < Avo::ApplicationController
   def update
-    # set the new tenant in session
-    session[:tenant_id] = params[:id]
+    # Only an account the user belongs to. Any other id answers 404
+    session[:tenant_id] = current_user.accounts.find(params[:id]).id
 
     redirect_back fallback_location: root_path
   end
