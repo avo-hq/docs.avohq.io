@@ -558,6 +558,8 @@ end
 
 Avo will display an external link button on the record that takes the user to that URL.
 
+Resources made with `bin/rails generate avo:resource` already carry this line, commented out, with the path helper guessed from the model's name (`Galaxy::Planet` gets `main_app.galaxy_planet_path(record)`). Uncomment it, and change the helper if your route is named differently. <VersionReq package="avo" version="4.5.11" />
+
 ## Swap the view components
 
 For Index, Show, Edit, and New customizations, try [slots](./slots.html) first. They let you add notices, summaries, or badges, and wrap, replace, or hide individual regions while keeping the rest of Avo's default view. Use `index_slot`, `show_slot`, `edit_slot`, or `new_slot` for one view, or [`form_slot`](./resources-api.html#form_slot) for both Edit and New, including validation rerenders. A full component override is only needed when the available slot boundaries do not fit your change.
