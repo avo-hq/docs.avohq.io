@@ -194,7 +194,7 @@ field :user, as: :belongs_to, link_to_record: true
 
 <Option name="`link_on_index`">
 
-<VersionReq package="avo" version="4.5.11" />
+<VersionReq package="avo" version="4.5.13" />
 
 Controls whether the index cell links anywhere. Set it to `false` to show the association's title as plain text. Show-page links are unaffected.
 
