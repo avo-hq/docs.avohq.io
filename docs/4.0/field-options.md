@@ -46,6 +46,8 @@ field :body, as: :textarea, hide_on: [:index, :show]
 
 Be aware that a few fields override those options — for example, the [`id`](./fields/id.html) field hides itself on the <Edit /> and <New /> views.
 
+Hiding a field from a form also keeps it out of what that form saves. A create or an update writes only the fields its form shows, so a hand-built request cannot set a field you hid from <New /> or <Edit />, or one that sits in a panel, card or tab hidden there. <VersionReq package="avo" version="4.5.14" /> A resource tool can still fill such a field when it [draws the input with `avo_edit_field`](./native-field-components.html#save-a-field-the-form-hides).
+
 You can declare the same field more than once, each for its own views. Saving the form goes through the declaration the form shows, so its `attach_scope`, `update_using`, and other save rules apply:
 
 ```ruby

@@ -4,6 +4,42 @@ We'll update this page when we release new Avo 3 versions.
 
 If you're looking for the Avo 2 to Avo 3 upgrade guide, please visit [the dedicated page](./avo-2-avo-3-upgrade).
 
+## Upgrade to 3.35.10
+
+<Option name="A save writes only the fields its form shows">
+
+### Breaking Change
+
+Creating or updating a record now writes a field only when the <New /> or <Edit /> form being saved shows it. A field hidden from that form with `hide_on`, `only_on` or `except_on`, or placed in a panel, tab or tab group that the form hides, is no longer written. Before, a hand-built request could set it. That included the record's primary key, through the `id` field.
+
+The `visible` block of a panel, tab or tab group is now asked when the form is saved, as a field's own `visible` already was. An update asks it with the record as it was loaded. A create asks it as the <New /> form does, on the `new` view with a new record that has the form's default values, so `default` blocks now also run when that form is saved. Blocks that read `params` see the save request's params, not the ones the page was opened with.
+
+`readonly` does not change. It is a display option, and the value a `readonly` field posts is still saved. `disabled` is the option that refuses a value.
+
+### Action Required
+
+Look for fields that are hidden from the forms and still filled in on them.
+
+- An input that a [resource tool](./native-field-components.html#save-a-field-the-form-hides) draws with `avo_edit_field` keeps saving. There is nothing to change.
+- An input you write yourself for such a field, like `form.number_field :population`, is dropped. Draw it with `avo_edit_field`, or list its param in [`extra_params`](./resource-tools.html#add-custom-fields-on-forms).
+- A script or a request spec that posts to Avo's create and update URLs without loading the form can only set what the form shows.
+
+```erb
+<%# app/views/avo/resource_tools/_city_editor.html.erb %>
+<%= avo_edit_field :population, as: :number, form: form %>
+```
+
+```ruby
+# app/avo/resources/city.rb, for an input you keep writing yourself
+class Avo::Resources::City < Avo::BaseResource
+  self.extra_params = [:population] # [!code ++]
+end
+```
+
+A dropped value raises no error. The form still saves, and a create fails validation instead when the value is required. Rails logs `Unpermitted parameter: :population` in development and test and nothing in production, unless your app sets `config.action_controller.action_on_unpermitted_parameters = :raise`.
+
+</Option>
+
 ## Upgrade to 3.35.9
 
 <Option name="A save reads `view` as the form that was submitted">

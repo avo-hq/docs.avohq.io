@@ -149,6 +149,8 @@ By default a field is visible on `:index`, `:show`, `:new`, and `:edit`, and hid
 A few fields override these defaults — for example, the [`id`](./fields/id.html) field hides itself on the form views.
 :::
 
+A field hidden on `:new` or `:edit` is not saved through that form either. <VersionReq package="avo" version="4.5.14" /> See [Show and hide fields on different views](./field-options.html#show-and-hide-fields-on-different-views).
+
 <Option name="`show_on`" headingSize="3">
 
 Shows the field on the given views, on top of the defaults.
