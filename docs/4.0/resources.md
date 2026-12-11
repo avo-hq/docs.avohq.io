@@ -301,7 +301,7 @@ class Avo::Resources::Order < Avo::BaseResource
 end
 ```
 
-### `has_many` fields don't need `single_includes`
+### Eager load inside `has_many` tables
 
 A [`has_many`](./associations/has_many.html) or [`has_and_belongs_to_many`](./associations/has_and_belongs_to_many.html) field loads its table later, in a request of its own. Eager loading the association on the parent's <Show /> view doesn't speed that table up, and tools like Bullet report it as an unused eager load.
 
