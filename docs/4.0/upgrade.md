@@ -29,6 +29,24 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.17 <span class="tl-date">Dec 12, 2026</span> {#avo-4-5-17 data-gems="avo" data-date="2026-12-12" data-version="4.5.17"}
+
+<Option headingSize="3" name="A file upload or delete needs a field the page shows">
+
+#### Breaking Change
+
+The requests behind a [Trix](./fields/trix.html) upload and a [file](./fields/file.html) or [files](./fields/files.html) field's delete button now follow the fields the page shows. An upload is refused unless a field on the <Edit /> form writes that attachment. A delete is refused unless the <Show /> page or the <Edit /> form draws the delete button for that file. Before, a hand-built request could attach a file to a field hidden with [`hide_on`](./field-options-api.html#hide_on), [`only_on`](./field-options-api.html#only_on) or a hidden panel or tab, or delete its file.
+
+A field the <Edit /> form [disables](./field-options-api.html#disabled) keeps its files, even when the <Show /> page declares it again. A file field shown only in the preview popover can no longer be deleted from there.
+
+#### Action Required
+
+None for Trix and file fields declared on the resource and shown on the <Edit /> form.
+
+A Trix field with [`attachment_key`](./fields/trix.html#file-attachments) that a resource tool or an action draws, over an attachment no field on the <Edit /> form writes, now has its uploads refused. Show a field that writes that attachment on the <Edit /> form, or leave out `attachment_key` so the editor [uploads without attaching to the record](./fields/trix.html#attachments-without-an-attachment-key).
+
+</Option>
+
 ## `avo` 4.5.15 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-15 data-gems="avo" data-date="2026-12-11" data-version="4.5.15"}
 
 <Option headingSize="3" name="A file field's upload policy also refuses a save and an action">
