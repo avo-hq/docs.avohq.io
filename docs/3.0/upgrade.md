@@ -4,6 +4,24 @@ We'll update this page when we release new Avo 3 versions.
 
 If you're looking for the Avo 2 to Avo 3 upgrade guide, please visit [the dedicated page](./avo-2-avo-3-upgrade).
 
+## Upgrade to 3.35.13
+
+<Option name="A file upload or delete needs a field the page shows">
+
+### Breaking Change
+
+The requests behind a [Trix](./fields/trix.html) upload and a [file](./fields/file.html) or [files](./fields/files.html) field's delete button now follow the fields the page shows. An upload is refused unless a field on the <Edit /> form writes that attachment. A delete is refused unless the <Show /> page or the <Edit /> form draws the delete button for that file. Before, a hand-built request could attach a file to a field hidden with `hide_on`, `only_on` or a hidden panel or tab, or delete its file. A field the <Edit /> form disables keeps its files, even when the <Show /> page declares it again.
+
+Fields in a `tabs` block placed inside a panel are now saved, as the form shows them.
+
+A nested form in `avo-advanced` `3.35.13` saves from each row only the fields the row draws, which is the child's main panel. A row's `id` only names the child it edits and is never written, and a row naming a child of another record edits nothing.
+
+### Action Required
+
+None for Trix and file fields declared on the resource and shown on the <Edit /> form. A Trix field with `attachment_key` that a resource tool or an action draws, over an attachment no field on the <Edit /> form writes, now has its uploads refused. Show a field that writes that attachment on the <Edit /> form.
+
+</Option>
+
 ## Upgrade to 3.35.12
 
 <Option name="A save writes a field through the declaration the form shows">
