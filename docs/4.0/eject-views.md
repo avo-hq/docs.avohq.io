@@ -40,6 +40,15 @@ bin/rails generate avo:eject --partial :logo
 | `:scripts` | `_scripts.html.erb` | Before `</body>` — good for extra scripts |
 | `:sidebar_extra` | `_sidebar_extra.html.erb` | Extra content after the sidebar menu |
 | `:profile_menu_extra` | `_profile_menu_extra.html.erb` | Extra items in the profile menu |
+| `:footer` | `_footer.html.erb` | Below the main content — the Avo link, the copyright line, and the version |
+
+Three more symbols eject the [no-build override files](./tailwindcss-integration.html#override-styles-and-scripts-avo-overrides-css-avo-overrides-js) instead of a partial. Avo ships both empty and loads them after its own assets, so whatever you put in your copy wins:
+
+| Template | Ejects to | Loaded |
+|:---------|:----------|:-------|
+| `:avo_overrides_css` | `app/assets/stylesheets/avo-overrides.css` | After `avo/application.css`, on every screen |
+| `:avo_overrides_js` | `app/assets/javascripts/avo-overrides.js` | After `avo/application.js`, on every screen |
+| `:asset_overrides` | Both files at once | |
 
 ## Eject a component
 
@@ -131,3 +140,5 @@ The most common use case is ejecting the `application_controller`. It's an exten
 | `--view` | With `--field-components`, limit to `edit`, `index`, or `show` |
 | `--scope` | Namespace for the ejected `Avo::Views` / `Avo::Fields` component |
 | `--controller` | Controller to eject, e.g. `application_controller` |
+
+`bin/rails generate avo:eject --help` prints these options with an example of each, and links back to this page. <VersionReq package="avo" version="4.5.13" />
