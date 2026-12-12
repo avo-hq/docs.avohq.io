@@ -742,6 +742,8 @@ A tool of your own refused with a bare `requiredCapability` (no resource) while 
 
 A record outside the admin's policy scope reports as **not found** (`-32602`), identical to an id that never existed, so a read tool can't be used to probe for hidden records. A resource they may not list reports as **unauthorized** (`-32001`) and says so, because the caller already sees the sidebar.
 
+Every request answering `500`, with no JSON-RPC error in the body, on a server that was working before, is usually the `mcp` gem running ahead of the add-on. <VersionReq package="avo-mcp_server" version="4.5.2" /> `mcp` 1.9 passes the server an argument that earlier add-on releases didn't accept, so `initialize` and `server/discover` raised before anything else ran, and a `bundle update` that moved only `mcp` was enough to stop a client that had been connecting. Upgrade `avo-mcp_server`; the lock can stay on the newer `mcp`.
+
 ## Full example
 
 ```ruby

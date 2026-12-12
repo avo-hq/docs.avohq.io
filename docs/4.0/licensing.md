@@ -82,7 +82,7 @@ end
 
 Avo keeps the last valid answer from the license server and checks again once it is 24 hours old. If that check fails, because the server can't be reached or because it answers that the license is invalid, your admin keeps running on the last valid answer for 72 more hours and retries every hour. In production that is 96 hours after the last successful check. <VersionReq package="avo-licensing" version="4.4.0" />
 
-While the grace runs, the sidebar indicator turns amber and the [status page](./license-troubleshooting.html#check-the-license-status-page) shows **Action needed before** with the date access stops.
+While the grace runs, the status badge on the sidebar's profile widget turns amber and the [status page](./license-troubleshooting.html#check-the-license-status-page) shows **Action needed before** with the date access stops.
 
 After the grace, access to the admin is paused. The same happens when Avo has never held a valid answer, for example on the first boot while the license server is unreachable, after a deploy that lost the cached answer, or with an invalid key. Every admin page then shows **Temporarily unavailable**, and requests that aren't HTML (JSON, API, MCP) get a `503`. Admin and developer users also see a link to the status page. It says why access stopped, when the last successful check was, and that the app retries every minute. Press **Refresh license** there to retry at once. The first successful check unblocks the admin right away.
 
@@ -93,8 +93,6 @@ A valid license that doesn't include an add-on doesn't pause anything. That add-
 ### Keep the last answer across deploys
 
 Avo keeps the license answer in your Rails cache. Use a persistent cache store shared by all your processes, like Solid Cache, Redis or Memcached. With a per-process memory store, a deploy or a worker restart loses the answer, and an app that can't reach the license server at that moment is blocked. The status page shows which cache store the app uses.
-
-Changing `secret_key_base` makes Avo check the license again on the next request, and so does upgrading to avo-licensing 4.5.0. Deploy either change while the license server is reachable. <VersionReq package="avo-licensing" version="4.5.0" />
 
 ### Run the admin without a valid license
 
@@ -131,7 +129,7 @@ The [license status page](./license-troubleshooting.html#check-the-license-statu
 
 ### Fix a trial at risk
 
-The **Avo Status** indicator in the sidebar footer is green while everything is in order, amber while a trial needs attention, and orange when the license is invalid. Amber means one of three things, and the remedy is different for each:
+The **Avo Status** badge on the profile widget in the sidebar footer is green while everything is in order, amber while a trial needs attention, and orange when the license is invalid. Click the widget and pick **Avo Status** to open the page. Amber means one of three things, and the remedy is different for each:
 
 - **No payment method on file.** Access stops on the trial's end date. Add a payment method on the [Avo HQ Licenses](https://avohq.io/licenses) page.
 - **The subscription behind the trial was cancelled.** Access stops on the cancellation date, which the status page reports as the trial's end date. Adding a payment method does not change that — resume the subscription, or resubscribe, on the same page.
@@ -164,6 +162,8 @@ Avo pings the [HQ](https://avohq.io) (the license validation service) with some 
   avo_metadata: avo_metadata
 }
 ```
+
+`avo_metadata` is anonymous information about the installation, among it structural counts (how many resources, fields, actions, and filters the app defines), which Avo plugins booted and at which versions, the cache store's class, and whether a main or profile menu is configured. Under `addons` it also carries how each add-on is configured — every add-on reports its own settings through [`collect_telemetry`](./plugins.html#report-your-settings-to-telemetry), as counts, booleans, and values from a fixed set. None of it includes your records, your users, or your credentials. <VersionReq package="avo" version="4.4.0" />
 
 That information helps us to identify your license and return a license valid/invalid response to Avo.
 The first request is made when the app first needs the license. After a successful check Avo reuses the answer for 24 hours, on any license type.

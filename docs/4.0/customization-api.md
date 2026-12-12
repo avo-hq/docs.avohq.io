@@ -933,7 +933,7 @@ config.sign_out_path_name = :logout_path
 ```
 
 - **Type:** Symbol
-- **Default:** `nil` — Avo tries `destroy_user_session_path`
+- **Default:** `nil` — Avo uses `session_path` when it detects Rails' authentication generator, and `destroy_<current_user_resource_name>_session_path` otherwise
 
 Full guide: [Authentication](./authentication.html#customize-the-sign-out-link).
 
@@ -956,7 +956,7 @@ Full guide: [Authentication](./authentication.html).
 
 <Option name="`is_admin_method`" headingSize="3">
 
-The method called on the current user to decide whether they have the admin role.
+The method called on the current user to decide whether they have the admin role. Avo calls it only when the current user responds to it, so a name the user object doesn't define makes the check return `false` rather than raising `NoMethodError`.
 
 ```ruby
 config.is_admin_method = :admin?
@@ -971,7 +971,7 @@ Full guide: [User roles](./authentication.html#user-roles).
 
 <Option name="`is_developer_method`" headingSize="3">
 
-The method called on the current user to decide whether they have the developer role.
+The method called on the current user to decide whether they have the developer role. Avo calls it only when the current user responds to it, so a name the user object doesn't define makes the check return `false` rather than raising `NoMethodError`.
 
 ```ruby
 config.is_developer_method = :developer?

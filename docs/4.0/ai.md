@@ -145,6 +145,10 @@ Avo.configure do |config|
   # Records one batch update may change (see "Reading files and importing from them"). 1 to 500.
   config.ai.max_update_records = 50
 
+  # Characters of each value a confirmation card shows (see "Value length on confirmation cards").
+  # nil shows every value whole.
+  config.ai.card_value_limit = 48
+
   # Which tools the assistant gets (see "Choose which tools the assistant gets").
   config.ai.excluded_tools = [:delete_record]
   config.ai.extra_tools = ["CrmTool"]
@@ -241,6 +245,31 @@ signed in.
 
 "Today" and "Yesterday" are plain translations under
 `avo.ai.messages.today` / `.yesterday`.
+
+### Value length on confirmation cards
+
+<VersionReq package="avo-ai" version="4.5.8" /> A card that asks you to confirm a change shows up to 48 characters of each value. A longer one loses its middle, and hovering over it shows the whole text. Set `config.ai.card_value_limit` to show more or less:
+
+```ruby
+# config/initializers/avo.rb
+config.ai.card_value_limit = 100
+```
+
+| Value            | What the card shows                                               |
+| ---------------- | ----------------------------------------------------------------- |
+| `48` (default)   | Up to 48 characters of each value, with the change on one line    |
+| Any other number | Up to that many characters. Above 48, values wrap onto more lines |
+| `nil`            | Every value whole, however long                                   |
+
+Up to 48, the old and new value share one line, so the card also cuts the end of a value that doesn't fit the line. Above 48, only the limit shortens a value.
+
+With `nil`, changing a long text puts its whole old and new versions on the card, and the buttons sit below them. If your records hold long texts, set a number such as `200` instead.
+
+The setting covers the cards for one record, for a batch of records and for an action's inputs. The sample rows on an [import](#reading-files-and-importing-from-them) card always stop at 48 characters. A value that isn't a positive integer or `nil` raises when the app boots.
+
+### Languages
+
+<VersionReq package="avo-ai" version="4.5.8" /> The chat reads in the nineteen languages Avo itself ships: the chat bar, the full-page chat, the composer, the cards that confirm a change, imports, bulk updates and feedback. The words are under `avo.ai` in the gem's `config/locales`, one file per language, and your own locale file wins over them. For any other language, add the `avo.ai` keys to your own locale files.
 
 ## How the assistant works
 
@@ -615,17 +644,17 @@ This copies all prompt files — the chat assistant's instructions and sub-promp
 
 The shipped `instructions.txt.erb` renders those files through slots of its own, in this order:
 
-| Slot                        | Renders                                  | Changes                             |
-| --------------------------- | ---------------------------------------- | ----------------------------------- |
-| `<%= identity %>`           | who the assistant is                     | on deploy                           |
-| `<%= app_context %>`        | what this app is                         | on deploy                           |
-| the shipped rules           | how the assistant behaves                | on deploy                           |
-| `<%= extra_instructions %>` | your own rules                           | on deploy                           |
-| `<%= skills %>`             | the skills attached to the conversation  | when a skill is attached or edited  |
-| `<%= current_user %>`       | the signed-in user                       | once per conversation               |
-| `<%= attached_context %>`   | what the chat was started from           | once per conversation               |
-| `<%= uploaded_files %>`     | the files in the conversation            | when a file is uploaded             |
-| `<%= current_time %>`       | the current date and time                | every message                       |
+| Slot                        | Renders                                      | Changes                            |
+| --------------------------- | -------------------------------------------- | ---------------------------------- |
+| `<%= identity %>`           | who the assistant is                         | on deploy                          |
+| `<%= app_context %>`        | what this app is                             | on deploy                          |
+| the shipped rules           | how the assistant behaves                    | on deploy                          |
+| `<%= extra_instructions %>` | your own rules                               | on deploy                          |
+| `<%= skills %>`             | the skills attached to the conversation      | when a skill is attached or edited |
+| `<%= current_user %>`       | the signed-in user                           | once per conversation              |
+| `<%= attached_context %>`   | the page attached last, and the earlier ones | when a message attaches a page     |
+| `<%= uploaded_files %>`     | the files in the conversation                | when a file is uploaded            |
+| `<%= current_time %>`       | the current date and time                    | every message                      |
 
 That order is least-volatile first, and it's deliberate: providers cache on a *prefix* of the prompt, so the first block that differs from the previous run invalidates everything after it. Lead with the clock and the whole prompt — the shipped rules included — is fresh input on every message. If your copy adds a block of its own, place it by how often it changes rather than at the bottom of the file.
 
@@ -869,11 +898,25 @@ A ribbon above the composer shows exactly what a new chat will carry, so it's ne
 
 It is one ribbon with one ✕: "what is this about" and "where was I" are not two decisions worth making separately. An index, a dashboard or a new-record form has no subject of its own, but it still has a page and it may have rows checked, so the ribbon is there too.
 
-**What is attached stays attached for the whole conversation.** It's what the chat was *started from*, so you're asked once, when the chat begins — that's why the ribbon is on the new-chat composer only. Every later message still resolves "this record", "this file", "it", or a question with no subject at all against the same thing. Ask "what is this?" as the fifth message and it works exactly as it does as the first.
+**What is attached stays attached until you attach another page.** It's what the chat was *started from*, so every later message still resolves "this record", "this file", "it", or a question with no subject at all against the same thing. Ask "what is this?" as the fifth message and it works exactly as it does as the first. Moving to another page while the chat bar is open doesn't change it. To point the conversation at the page you're on now, [attach it to a reply](#attach-another-page-to-a-reply).
 
 Dismiss the ribbon with the ✕ at its end, or press <kbd>Backspace</kbd> in an empty composer, and the chat starts without it. Press <kbd>Backspace</kbd> again and the subject is attached back. Holding the key down to clear a message never reaches the ribbon — only a fresh press in an already-empty composer counts. The button next to send is the same switch, and lights up whenever the subject is attached, so the ribbon and the button always agree about what the chat will carry. Every fresh compose view offers the subject again: the ✕ applies to the chat you're writing, not to the feature.
 
-It respects your policies, on every message. Only references are kept — a resource name and a record id, a blob id, a title and a path — never a field value, and never the labels you see in the ribbon. That reference is resolved again on each turn, through the same authorization the page itself applies — `index?` plus your Pundit scope for a record, Media Library access for a file — and the label is read fresh at that moment. So a subject the user loses access to, or that gets deleted mid-conversation, simply drops out of the prompt instead of lingering as a stale copy of something they can no longer see. A checked row that was never theirs to read is not attached at all — the chat carries the subset they could have selected in the UI, never the set the browser asked for. The attachment is only a starting point either way — every read and write the assistant then performs is authorized on its own.
+It respects your policies, on every message. Only references are kept — a resource name and a record id, a blob id, a title and a path — never a field value, and never the labels you see in the ribbon. That reference is resolved again on each turn, through the same authorization the page itself applies — `index?` plus your policy scope for a record, Media Library access for a file — and the label is read fresh at that moment. So a subject the user loses access to, or that gets deleted mid-conversation, simply drops out of the prompt instead of lingering as a stale copy of something they can no longer see. A checked row that was never theirs to read is not attached at all — the chat carries the subset they could have selected in the UI, never the set the browser asked for. The attachment is only a starting point either way — every read and write the assistant then performs is authorized on its own.
+
+### Attach another page to a reply
+
+<VersionReq package="avo-ai" version="4.5.8" />
+
+The chat bar stays open while you move around Avo, and the conversation keeps the page it started from. When you want to ask about the page you're on now, press the button next to send in the bar's reply box. It's off until you press it. Once it's on, the reply box shows the same ribbon a new chat has, and the ribbon follows you from page to page, so the message carries the page you're on when you send it. After that message it turns off again. The ribbon's close button takes it off before you send.
+
+From then on, "this" means the page you attached last, until you attach another one. The assistant still knows the pages attached before it, by name, so "the first one" or "the post before" work. If the record or file you attached last is deleted, or you lose access to it, the assistant tells you and asks what you mean. It never falls back to an earlier one.
+
+A message you send while the assistant is still answering waits in the queue with the page the ribbon showed when you pressed send. Moving to another page before it goes out doesn't change it.
+
+Every message that carried a page says so under it, as "Post: Hello world added to context", with a link to that page. The first message of a conversation shows what the chat started from the same way, including conversations started before this version. The line is read fresh each time the conversation renders: a renamed record shows its new name, and a record or file you can no longer open is left out.
+
+A page attached to a reply goes through the same checks as the one a chat starts from. The full chat page has no Avo page behind it, so its reply box has no attach button.
 
 ### Starting from a Media Library file
 
@@ -921,16 +964,20 @@ The wording lives in a prompt file like the rest, so you can change how the assi
 bin/rails generate avo:ai:eject instructions
 ```
 
-Then edit `app/prompts/avo/ai/chat_agent/attached_context.txt.erb`. It receives one local per source, each `nil` when the conversation did not start from that thing:
+Then edit `app/prompts/avo/ai/chat_agent/attached_context.txt.erb`. It receives one local per source of the page attached last, each `nil` when that page did not carry that thing, plus the pages attached before it:
 
-| Local                | Shape                                                                              | Present on                  |
-| -------------------- | ---------------------------------------------------------------------------------- | --------------------------- |
-| `attached_record`    | `{resource:, record_id:, record_param:, label:}`                                   | A record's page             |
-| `attached_file`      | `{blob_id:, filename:, content_type:}`                                             | A Media Library file's page |
-| `attached_page`      | `{title:, path:}`                                                                  | Any Avo page                |
-| `attached_selection` | `{groups: [{resource:, records: [{record_id:, record_param:, label:}]}], capped:}` | A page with rows checked    |
+| Local                 | Shape                                                                              | Present on                  |
+| --------------------- | ---------------------------------------------------------------------------------- | --------------------------- |
+| `attached_record`     | `{resource:, record_id:, record_param:, label:}`                                   | A record's page             |
+| `attached_file`       | `{blob_id:, filename:, content_type:}`                                             | A Media Library file's page |
+| `attached_page`       | `{title:, path:}`                                                                  | Any Avo page                |
+| `attached_selection`  | `{groups: [{resource:, records: [{record_id:, record_param:, label:}]}], capped:}` | A page with rows checked    |
+| `earlier_subjects`    | An array of hashes with the four keys above, oldest first                          | A reply attached a page     |
+| `subject_unavailable` | `true` when the page attached last no longer resolves, and every source is `nil`   | That record or file is gone |
 
 A page offers at most one of the first two. Rendering nothing is a valid way to turn any of it off.
+
+A copy ejected before avo-ai `4.5.8` still works. Its four locals now describe the page attached last, so eject it again to pick up the new wording and the two new locals.
 
 Name a record by `record_param`, its `to_param`. `record_id` is the primary key the chat stores, and an
 app that hides its keys behind a slug would see it in the prompt, and in anything the assistant
@@ -947,6 +994,8 @@ Every chat you open becomes a pill in the dock, newest first, so several convers
 Clicking the window's own title bar minimizes it — the conversation stays in the dock, it just gets out of your way. The **×** in the title bar does the same thing: it closes the window, not the conversation. To take a chat out of the dock, use the × on its own pill; the conversation itself is kept either way, and it's still on your [chat list](#full-page-chats).
 
 **The window sizes itself to the screen, and remembers what you drag it to.** Its default size is a share of the viewport rather than a fixed box: floored so a laptop still gets a usable panel, capped so a large monitor doesn't hand the chat half the page. Drag its top edge, its start edge, or the corner between them to resize it. The size you land on is kept per device and restored on your next page load, shrunk to fit if you come back on a smaller screen. The window never reaches under Avo's top navbar, however far you drag.
+
+**Dock the window beside the page.** <VersionReq package="avo-ai" version="4.5.8" /> The **Dock to the side** button in the title bar pins the window to the side of the screen, from under the navbar down to the dock, and narrows the page to fit beside it. The chat stops covering the records it is working on. The docked window takes about a third of the screen, and never so much that the page beside it gets cramped. Minimizing it gives the page its full width back, and the next chat you open docks again. Click the button again to bring back the floating window at the size you left it. The choice is kept per device. The button only shows on wide screens, where the sidebar sits beside the page. On smaller screens the window floats as usual.
 
 To clear the dock in one go, open the history menu (the clock button next to **Agent**) and pick **Clear open chats** at the bottom. It does what every pill's × does, all at once, and closes the chat window: the pills go, and every conversation stays in the history list right above the button, one click from reopening. The entry only shows when there's at least one pill to close.
 
@@ -1269,6 +1318,8 @@ Starting a fresh conversation does the same with the whole opening turn: your pr
 If the send fails, the prompt comes back out of the transcript, the greeting returns, and what you typed is back in the composer to retry.
 
 When answering takes real work — a lookup, an inspection, a write — the assistant leaves short progress hints while it works: *Inspecting the schema*, *Checking today's signups*. They render small and muted, alongside the reasoning trace, so they read as status rather than replies — and they name the goal in your terms, never the tool it reaches for. It's what you read while the work happens instead of watching an empty panel.
+
+When the assistant stops on a confirmation card or a question, the text above it is its reply, so it looks like any other answer.
 
 When the answer lands, the worked trail folds up: everything between your question and the reply — the reasoning, the hints — collapses into a single **Worked for 12 seconds** row above the answer, so a settled conversation reads question, one quiet row, answer. Open the row to see how the assistant got there; viewers with the [`:tools` debug level](#debug-levels) find the tool calls in there too.
 

@@ -424,6 +424,27 @@ The new heading keys take `%{month}`, `%{day}` and `%{year}` in place of `strfti
 
 </Option>
 
+<Option headingSize="3" name="The preview link's arrow moved into `avo.calendar.view_record`">
+
+#### Breaking Change
+
+The arrow on the preview popover's "View record" link used to be appended after the label; it is now part of the `avo.calendar.view_record` translation, so right-to-left languages can point it their way. See [Translate the calendar](./calendar-view.html#translate-the-calendar).
+
+#### Action Required
+
+None, unless your app overrides `avo.calendar.view_record`. Add the arrow to your own string to keep it:
+
+```yaml
+# config/locales/en.yml
+en:
+  avo:
+    calendar:
+      view_record: "Open record"   # [!code --]
+      view_record: "Open record →" # [!code ++]
+```
+
+</Option>
+
 ## `avo-ai` 4.4.1 <span class="tl-date">Nov 17, 2026</span> {#avo-ai-4-4-1 data-gems="avo-ai" data-date="2026-11-17" data-version="4.4.1"}
 
 <Option headingSize="3" name="The chat bar yields to mobile navigation">
@@ -721,6 +742,18 @@ A `belongs_to` write takes that value back, also on a resource found by slug alo
 #### Action Required
 
 Update API clients that read these ids as numbers or compare them with numbers. Send back the value a read returns.
+
+</Option>
+
+## `avo` 4.4.2 <span class="tl-date">Nov 10, 2026</span> {#avo-4-4-2 data-gems="avo" data-date="2026-11-10" data-version="4.4.2"}
+
+<Option headingSize="3" name="Avo Status moved into the sidebar profile menu">
+
+The standalone **Avo Status** link in the sidebar footer is gone. Clicking anywhere on the profile row now opens the [profile menu](./menu-editor.html#profile-menu), which spans the row's width and holds an **Avo Status** item for the users who may see it. The colored status dot moved onto that row as a badge. A custom `config.profile_menu` keeps working — the item is added either way.
+
+The page, its `/status` path and who can reach it are unchanged. See [Admin user](./authentication.html#1-admin-user).
+
+**Action required:** None, unless your own CSS targets the old markup. The status dot's classes went from `sidebar-status__indicator--ok` to `sidebar-status--ok` (same for `--warning` and `--error`), and the `sidebar-profile__actions` wrapper is gone.
 
 </Option>
 

@@ -10,17 +10,17 @@ Audit logging answers "who did what, and when" for the records in your app. It r
 
 Your team reads it where they work. A record shows its history in a sidebar card, each entry opens a page with the changeset and an **Undo change** button, and the [**Audit log**](#show-an-overview-of-all-activities) lists every entry in one place.
 
-It runs on a versioning backend, either [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) (recommended) or [`audited`](https://github.com/collectiveidea/audited). The installer generates the migrations, resources, and controllers that power activity tracking, and installs [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) if it is not already present in your project.
+It runs on [`paper_trail`](https://github.com/paper-trail-gem/paper_trail). The installer writes the migration and the configuration options, and installs `paper_trail` if it is not already in your project.
 
-:::info Choosing a versioning backend
-Activity tracking works with either `paper_trail` or `audited`, but you must have **exactly one** of them — with both installed (or neither) the associations aren't registered and nothing is tracked. `paper_trail` is the recommended default and the one the installer sets up; the change-log diff and the [revert action](#enable-change-logs-and-revert-changes) are `paper_trail`-only.
+:::info Versioning backend
+Without `paper_trail`, Avo still records visits, changes and action runs, but there is no changeset diff, no [undo](#enable-change-logs-and-revert-changes), and nothing is logged from outside Avo. [`audited`](https://github.com/collectiveidea/audited) isn't tested. The installer adds `paper_trail` even when `audited` is there, and with both gems installed Avo links neither to its entries. If your app runs on `audited`, [talk to us](mailto:hi@avohq.io) before installing and we'll adapt the setup to it.
 :::
 
 ## Requirements
 
 - An [Avo Enterprise](https://avohq.io/audit-logging) license, since audit logging is an Enterprise feature
-- [Custom controls](./custom-controls) — the generated activity resources use `show_controls` and `index_controls`
-- [Authorization](./authorization) — the generated activity models use the authorization helpers (`authorizable_ransackable_attributes` / `authorizable_ransackable_associations`)
+- [Custom controls](./custom-controls). The activity resources set their controls, the **Undo change** button among them, with `index_controls`, `row_controls` and `show_controls`, which Avo applies only with Custom controls installed.
+- [Authorization](./authorization) is optional. With it, your policies [decide who sees which activities](#control-who-sees-which-activities) and who can undo a change. Without an authorization client, every admin sees every entry.
 - [`paper_trail`](https://github.com/paper-trail-gem/paper_trail) is installed automatically if not already present
 
 ## Installation
@@ -50,7 +50,7 @@ bundle install
 bin/rails generate avo:audit_logging install
 ```
 
-Besides the migrations, resources and controllers, it adds the commented `config.audit_logging` options inside the `Avo.configure` block of `config/initializers/avo.rb`:
+Besides the migration, it adds the commented `config.audit_logging` options inside the `Avo.configure` block of `config/initializers/avo.rb`:
 
 ```ruby
 # config/initializers/avo.rb
@@ -66,7 +66,7 @@ end
 
 ### 3. Migrate
 
-At this stage, all migrations, resources, and controllers required for the audit logging feature are set up and ready, it's time to migrate:
+At this stage the migrations are in place, so it's time to migrate:
 
 ```bash
 bin/rails db:migrate
@@ -337,7 +337,7 @@ A proc runs when the entry is written, so what it removes is gone from the paylo
 
 ### Enable change logs and revert changes
 
-By default, update activities do not display a change log, and there is no way to revert changes. This is because PaperTrail has not yet been enabled on the model. The change log and revert action are `paper_trail`-only — if you're using `audited`, activities are still tracked, but this section doesn't apply. To enable it, simply add `has_paper_trail` to the model:
+By default, update activities do not display a change log, and there is no way to revert changes. This is because PaperTrail has not yet been enabled on the model. The change log and revert action need `paper_trail`. To enable them, simply add `has_paper_trail` to the model:
 
 ```ruby
 # app/models/product.rb
@@ -697,7 +697,7 @@ task backfill_prices: :environment do
 end
 ```
 
-Nothing is recorded inside the block from any source: the panel, `Avo::AuditLogging.record` (which returns `nil`), [changes made outside Avo](#log-changes-made-outside-avo), the API, the AI chat, or MCP, and PaperTrail or Audited versions written inside it aren't linked to an activity. A model change counts as inside the block when it was saved inside it, even if its transaction commits after the block ends. Logging resumes when the block ends, even if it raises. The pause covers the block's code and any fibers it starts, such as `Async` tasks. Other requests, threads and processes keep recording, including a thread started inside the block.
+Nothing is recorded inside the block from any source: the panel, `Avo::AuditLogging.record` (which returns `nil`), [changes made outside Avo](#log-changes-made-outside-avo), the API, the AI chat, or MCP, and PaperTrail versions written inside it aren't linked to an activity. A model change counts as inside the block when it was saved inside it, even if its transaction commits after the block ends. Logging resumes when the block ends, even if it raises. The pause covers the block's code and any fibers it starts, such as `Async` tasks. Other requests, threads and processes keep recording, including a thread started inside the block.
 
 A background job enqueued inside the block runs later, outside it, so its changes are logged. Wrap the job's own work in `Avo::AuditLogging.disabled` if they shouldn't be.
 
