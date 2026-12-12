@@ -397,6 +397,8 @@ Who may mint and revoke tokens is your app's authorization decision, and the def
 { "error": "Invalid pagination", "parameter": "per_page", "expected": "an integer of 1 or more" }
 ```
 
+A `per_page` above the largest of [`per_page_steps`](./customization-api.html#per_page_steps) and `config.per_page` is lowered to it, and `pagination.per_page` in the response says which size was used. To page with larger pages, add that size to `per_page_steps`. <VersionReq package="avo" version="4.5.11" />
+
 **Sorting**: `sort_by` (field) and `sort_direction` (`asc` / `desc`).
 
 ```bash
@@ -459,6 +461,8 @@ class Avo::Resources::Team < Avo::BaseResource
   end
 end
 ```
+
+Writes follow the same settings. <VersionReq package="avo" version="4.5.14" /> A create or an update takes a field only when the resource's New or Edit form shows it, so a field hidden from the forms, or placed in a panel or tab that the form leaves out, is dropped from the request.
 
 A policy can also withhold a field from a user outright, with `whitelisted_fields` / `blacklisted_fields` on the resource's policy, or from the API alone with `api_whitelisted_fields` / `api_blacklisted_fields`. `Avo::Current.interface` is `:api` for every request this add-on serves, the [CLI](./cli.html)'s included. See [Hide a field from one interface](./authorization.html#hide-a-field-from-one-interface). <VersionReq package="avo-api" version="4.5.1" />
 

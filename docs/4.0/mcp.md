@@ -224,6 +224,8 @@ The [`visible:`](./field-options-api.html#visible) blocks on your fields apply t
 
 A write that is allowed is saved through your fields, the way the edit form saves it: `update_using`, a `belongs_to`'s attach scope and a key-value field's locks apply to a connected client too.
 
+<VersionReq package="avo-mcp_server" version="4.5.10" /> A write takes a field only when the resource's New or Edit form shows it. A field in a panel or tab that form leaves out is refused like one that does not exist.
+
 The converse is the rule too: a field the panel **does** render this admin is returned, credentials included, unless the policy hides it from MCP.
 
 To keep a field from connected clients while the panel keeps showing it, hide it in the resource's policy with `mcp_blacklisted_fields`, or `agent_blacklisted_fields` to hide it from the AI chat too. To keep a whole resource from them, answer `false` from `mcp_access?` or `agent_access?`: every tool then answers `Unknown resource` for it, and associations to it are left out of every record. A polymorphic one is judged per record: left out where it points at a closed resource, refused on write on that record, and not a sort key while one of its `types` is closed. `Avo::Current.interface` is `:mcp` for every tool call this add-on serves, including a tool avo-ai serves over MCP. See [Hide a field from one interface](./authorization.html#hide-a-field-from-one-interface) and [Close a resource to one interface](./authorization.html#close-a-resource-to-one-interface). <VersionReq package="avo-mcp_server" version="4.5.10" />

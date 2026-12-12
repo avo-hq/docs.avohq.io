@@ -149,6 +149,8 @@ By default a field is visible on `:index`, `:show`, `:new`, and `:edit`, and hid
 A few fields override these defaults — for example, the [`id`](./fields/id.html) field hides itself on the form views.
 :::
 
+A field hidden on `:new` or `:edit` is not saved through that form either. <VersionReq package="avo" version="4.5.14" /> See [Show and hide fields on different views](./field-options.html#show-and-hide-fields-on-different-views).
+
 <Option name="`show_on`" headingSize="3">
 
 Shows the field on the given views, on top of the defaults.
@@ -331,6 +333,10 @@ field :name, as: :text, required: -> { view == :new }
 <Option name="`disabled`" headingSize="3">
 
 Renders the input as `disabled` on the <New /> and <Edit /> views **and** ignores the field's value on save. A bad actor re-enabling the input in the DOM cannot write to the record. The block runs in `Avo::ExecutionContext` with the same variables as [`required`](#required).
+
+On a save, `view` is the form that was submitted. It reads `new` while the record is created and `edit` while it is updated <VersionReq package="avo" version="4.5.13" />, in the block and in the resource's `fields` method alike, so `disabled: -> { view.new? }` and `disabled: view.edit?` also hold when that form is saved. Read `view` in the block and not `resource.view`, which stays `create` while a record is created.
+
+A disabled [file](./fields/file.html), [files](./fields/files.html) or [Trix](./fields/trix.html) field keeps its files too <VersionReq package="avo" version="4.5.13" />. The delete button is hidden, and a request that uploads to the field or deletes one of its files is refused when the <Edit /> form disables the field. A disabled field inside [`attach_fields`](./associations/has_many-api.html#attach_fields) is left out when a record is attached.
 
 ```ruby
 field :name, as: :text, disabled: -> { view == :edit }

@@ -187,6 +187,8 @@ config.per_page_steps = [12, 24, 48, 72]
 - **Type:** Array of Integers
 - **Default:** `[12, 24, 48, 72]`
 
+The largest step, or `per_page` when that is larger, is also the most a request can ask for. A larger `per_page` from the URL or from a saved choice is lowered to it. On association tables the field's `per_page` and `via_per_page` count as well. Add a larger step to allow larger pages. <VersionReq package="avo" version="4.5.11" />
+
 </Option>
 
 <Option name="`via_per_page`" headingSize="3">

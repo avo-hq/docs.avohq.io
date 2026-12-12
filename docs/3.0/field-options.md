@@ -44,6 +44,8 @@ Version 3 introduces the `:display` option that is the opposite of `:forms`, ref
 
 Be aware that a few fields are designed to override those options (ex: the `id` field is hidden in <Edit /> and <New />).
 
+<VersionReq version="3.35.10" /> Hiding a field from a form also keeps it out of what that form saves. A create or an update writes only the fields its form shows, so a hand-built request cannot set a field you hid from <New /> or <Edit />, or one that sits in a panel or tab hidden there. A resource tool can still fill such a field when it [draws the input with `avo_edit_field`](./native-field-components.html#save-a-field-the-form-hides).
+
 ```ruby
 field :body, as: :text, hide_on: [:index, :show]
 ```
@@ -302,6 +304,10 @@ You may use a block as well. It will be executed in the `Avo::ExecutionContext` 
 ```ruby
 field :id, as: :number, disabled: -> { view == :edit } # make the field disabled only on the new edit view
 ```
+
+On a save, `view` is the form that was submitted. Since `3.35.9` it reads `new` while the record is created and `edit` while it is updated, in the block and in the resource's `fields` method alike, so `disabled: -> { view.new? }` and `disabled: view.edit?` also hold when that form is saved. Read `view` in the block and not `resource.view`, which stays `create` while a record is created.
+
+Since `3.35.9` a disabled [file](./fields/file.html), [files](./fields/files.html) or [Trix](./fields/trix.html) field keeps its files too. The delete button is hidden, and a request that uploads to the field or deletes one of its files is refused when the <Edit /> form disables the field. A disabled field inside [`attach_fields`](./associations/has_many.html#attach_fields) is left out when a record is attached.
 
 ## Readonly
 

@@ -233,6 +233,20 @@ Then customize it at `app/components/avo/kanban/items/item_component.html.erb`
 
 The `item` is the `Avo::Kanban::Item` and the `record` is the actual record from the database.
 
+### Associations a card reads
+
+<VersionReq package="avo-kanban" version="4.5.5" />
+
+The board loads each card's record with the associations listed in its resource's `self.includes`, the same ones the resource's index loads. When the resource's `self.title` or your customized card reads an association, list it there. Otherwise the board runs one query per card to fetch it.
+
+```ruby
+# app/avo/resources/issue.rb
+class Avo::Resources::Issue < Avo::BaseResource
+  self.title = -> { "#{record.title} (#{record.assignee.name})" }
+  self.includes = [:assignee] # [!code focus]
+end
+```
+
 ## Authorization
 
 This section assumes that you have already set up [authorization](authorization.html) in your application using Pundit.

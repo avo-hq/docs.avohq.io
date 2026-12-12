@@ -164,6 +164,8 @@ self.discreet_information = {
 
 Turns the item into a link pointing at this URL.
 
+<VersionReq package="avo" version="4.5.12" /> The item links only to a path or to an `http`, `https`, `mailto` or `tel` URL. With any other scheme, such as a `javascript:` value stored in a record's column, it shows without the link.
+
 ```ruby
 self.discreet_information = {
   icon: "tabler/outline/external-link",

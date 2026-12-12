@@ -167,6 +167,164 @@ If a policy hides a field or a resource with an `ai_` method and it must stay hi
 
 </Option>
 
+## `avo` 4.5.15 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-15 data-gems="avo" data-date="2026-12-11" data-version="4.5.15"}
+
+<Option headingSize="3" name="A file field's upload policy also refuses a save and an action">
+
+#### Breaking Change
+
+A create, an update and an action now ask the file field's [`upload_{FIELD_ID}?`](./authorization.html#authorize-file-attachments) policy method before they take a file for that field, and leave the file out when it refuses. Before, the method only hid the upload input, and a request that carried a file still attached it.
+
+Every write that goes through the resource's fields asks it, so this reaches [avo-api](./api.html), the [AI assistant](./ai.html) and [MCP clients](./mcp.html) too.
+
+#### Action Required
+
+None, unless a policy refuses `upload_{FIELD_ID}?` for a file field that avo-api, the AI assistant or an MCP client writes. With Pundit a policy that has no such method refuses as well, whether `explicit_authorization` is on or off, as the field's upload input already showed. Add the method to allow those writes:
+
+```ruby
+# app/policies/post_policy.rb
+class PostPolicy < ApplicationPolicy
+  def upload_cover_photo? # [!code ++]
+    user.admin? # [!code ++]
+  end # [!code ++]
+end
+```
+
+</Option>
+
+## `avo` 4.5.14 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-14 data-gems="avo" data-date="2026-12-11" data-version="4.5.14"}
+
+<Option headingSize="3" name="A save writes only the fields its form shows">
+
+#### Breaking Change
+
+Creating or updating a record now writes a field only when the <New /> or <Edit /> form being saved shows it. A field hidden from that form with [`hide_on`](./field-options-api.html#hide_on), [`only_on`](./field-options-api.html#only_on) or [`except_on`](./field-options-api.html#except_on), or placed in a panel, card, tab or tab group that the form hides, is no longer written. Before, a hand-built request could set it. That included the record's primary key, through the `id` field. The [REST API](./api.html#writing-data) writes through the same rule.
+
+The `visible` block of a panel, card, tab or tab group is now asked when the form is saved, as a field's own `visible` already was. An update asks it with the record as it was loaded. A create asks it as the <New /> form does, on the `new` view with a new record that has the form's default values, so `default` blocks now also run when that form is saved. Blocks that read `params` see the save request's params, not the ones the page was opened with.
+
+[`readonly`](./field-options-api.html#readonly) does not change. It is a display option, and the value a `readonly` field posts is still saved. [`disabled`](./field-options-api.html#disabled) is the option that refuses a value.
+
+#### Action Required
+
+Look for fields that are hidden from the forms and still filled in on them.
+
+- An input that a [resource tool](./native-field-components.html#save-a-field-the-form-hides) draws with `avo_edit_field` keeps saving. There is nothing to change.
+- An input you write yourself for such a field, like `form.number_field :population`, is dropped. Draw it with `avo_edit_field`, or list its param in [`extra_params`](./resource-tools.html#add-custom-fields-on-forms).
+- A script or a request spec that posts to Avo's create and update URLs without loading the form can only set what the form shows.
+
+```erb
+<%# app/views/avo/resource_tools/_city_editor.html.erb %>
+<%= avo_edit_field :population, as: :number, form: form %>
+```
+
+```ruby
+# app/avo/resources/city.rb, for an input you keep writing yourself
+class Avo::Resources::City < Avo::BaseResource
+  self.extra_params = [:population] # [!code ++]
+end
+```
+
+A dropped value raises no error. The form still saves, and a create fails validation instead when the value is required. Rails logs `Unpermitted parameter: :population` in development and test and nothing in production, unless your app sets `config.action_controller.action_on_unpermitted_parameters = :raise`.
+
+</Option>
+
+## `avo` 4.5.13 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-13 data-gems="avo" data-date="2026-12-11" data-version="4.5.13"}
+
+<Option headingSize="3" name="A save reads `view` as the form that was submitted">
+
+#### Breaking Change
+
+While a record is created or updated, `view` now reads as the form that was submitted. It is `new` on a create and `edit` on an update, in the resource's `fields` method and in a field's [`disabled`](./field-options-api.html#disabled) block.
+
+Before, `fields` ran with `create` or `update` on a save, and a `disabled` block ran with `create` on a create. A field that only one form disabled, such as `disabled: -> { view == :new }` or `disabled: view.edit?`, was greyed out in that form and still written when the form was saved.
+
+The other way around changes too. A field that only the <New /> form leaves enabled, such as `disabled: -> { !view.new? }`, now saves the value typed into that form. Before, the value was dropped on create.
+
+A create or an update also stops reading the `view` param of the request, and attaching a record reads it only when it is `show` or `edit`. Before, a hand-built request could name another view, and the resource's `fields` and field options were read for that view while the record was saved.
+
+#### Action Required
+
+None, unless `fields` or a `disabled:` block checks for the save itself with `view.create?`, `view.update?`, `view == :create` or `view == :update`. Those checks never match there now, so check for the form instead:
+
+```ruby
+# app/avo/resources/post.rb
+field :slug, as: :text, disabled: -> { view.create? } # [!code --]
+field :slug, as: :text, disabled: -> { view.new? } # [!code ++]
+```
+
+Checks for `view.new?`, `view.edit?` or `view.form?` need no change. Neither does `view.create?` in the `save_record` of an [HTTP resource](./http-resource.html), where `view` still tells a create from an update.
+
+</Option>
+
+<Option headingSize="3" name="A disabled file field keeps its files">
+
+#### Breaking Change
+
+A [`disabled`](./field-options-api.html#disabled) [file](./fields/file.html) or [files](./fields/files.html) field no longer shows the delete button next to a file, on the <Show /> and <Edit /> views. Before, the upload input was disabled and the file could still be deleted.
+
+The button and the requests behind it follow the <Edit /> form, so a field only that form disables, such as `disabled: -> { view.edit? }`, shows no delete button on <Show /> either. A request that uploads to the field or deletes one of its files is refused when that form disables the field, and so is an upload through a disabled [Trix](./fields/trix.html) field. A disabled field inside [`attach_fields`](./associations/has_many-api.html#attach_fields) is also no longer written when a record is attached.
+
+#### Action Required
+
+None, unless a disabled file field should still let someone delete its files. Remove `disabled` from that field and refuse the upload in the [policy](./authorization.html#authorize-file-attachments) instead:
+
+```ruby
+# app/policies/post_policy.rb
+def upload_cover_photo?
+  false
+end
+
+def delete_cover_photo?
+  true
+end
+```
+
+</Option>
+
+## `avo` 4.5.12 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-12 data-gems="avo" data-date="2026-12-11" data-version="4.5.12"}
+
+<Option headingSize="3" name="`external_link` and discreet information links take only known URL schemes">
+
+#### Breaking Change
+
+[`self.external_link`](./resources-api.html#self.external_link) and the [`url`](./discreet-information-api.html#url) of a discreet information item now link only to a path or to an `http`, `https`, `mailto` or `tel` URL. With any other scheme, the external link button is hidden and the item shows without its link.
+
+This stops a `javascript:` value stored in a record's column from running when an admin clicks the link. The advisory is [GHSA-pqx3-g637-qgq7](https://github.com/avo-hq/avo/security/advisories/GHSA-pqx3-g637-qgq7).
+
+#### Action Required
+
+Links to your own pages and to websites need nothing. If a resource links to another scheme on purpose, such as `sms:` or an app's own scheme, show that link in a text field with [`as_html`](./fields/text.html#as_html) and `link_to` instead.
+
+```ruby
+# app/avo/resources/user.rb
+field :phone, as: :text, as_html: true do # [!code ++]
+  link_to record.phone, "sms:#{record.phone}" # [!code ++]
+end # [!code ++]
+```
+
+</Option>
+
+## `avo` 4.5.11 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-11 data-gems="avo" data-date="2026-12-11" data-version="4.5.11"}
+
+<Option headingSize="3" name="`per_page` stops at the largest option of the picker">
+
+#### Breaking Change
+
+A `per_page` from the URL, the cookie or the session is now lowered to the largest page size the per-page picker offers. That is the largest of [`per_page_steps`](./customization-api.html#per_page_steps) and [`per_page`](./customization-api.html#per_page), and on an association table also the field's `per_page` or [`via_per_page`](./customization-api.html#via_per_page). With the defaults it is `72`. Before, any number was accepted, so `?per_page=10000000` loaded a whole table in one request.
+
+The [REST API](./api.html) index reads `per_page` the same way, so it is capped too. The `pagination.per_page` of the response says which size was used.
+
+#### Action Required
+
+If you link to an index with a larger `per_page`, or page the REST API with larger pages, add that size to `per_page_steps`. It then shows in the picker as well.
+
+```ruby
+# config/initializers/avo.rb
+config.per_page_steps = [12, 24, 48, 72, 200] # [!code focus]
+```
+
+</Option>
+
 ## `avo` 4.5.4 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-4 data-gems="avo" data-date="2026-12-07" data-version="4.5.4"}
 
 <Option headingSize="3" name="The Media Library follows your record policies">

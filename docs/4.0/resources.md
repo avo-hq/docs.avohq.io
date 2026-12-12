@@ -282,7 +282,42 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
-Use [`self.single_includes`](./resources-api.html#self.single_includes) and [`self.single_attachments`](./resources-api.html#self.single_attachments) when you need the same eager loading on the <Show /> and <Edit /> views.
+### Eager load on the Show and Edit views
+
+Use [`self.single_includes`](./resources-api.html#self.single_includes) and [`self.single_attachments`](./resources-api.html#self.single_attachments) when you need the same eager loading on the <Show /> and <Edit /> views. They apply when Avo loads the one record those views display, so list the associations your fields read from that record.
+
+A computed field that walks an association is the typical case. This one loads each line item's product, so it runs one query per line item unless you include them:
+
+```ruby
+# app/avo/resources/order.rb
+class Avo::Resources::Order < Avo::BaseResource
+  self.single_includes = [line_items: :product]
+
+  def fields
+    field :total_price, as: :number, only_on: :show do
+      record.line_items.sum { |line_item| line_item.product.price }
+    end
+  end
+end
+```
+
+`only_on: :show` keeps the field off the `Index` table, where `single_includes` doesn't apply and every row would run those queries again. `single_includes` still runs on <Edit />, where computed fields don't render, so Bullet may report the include as unused there.
+
+### Eager load inside `has_many` tables
+
+A [`has_many`](./associations/has_many.html) or [`has_and_belongs_to_many`](./associations/has_and_belongs_to_many.html) field loads its table later, in a request of its own. Eager loading the association on the parent's <Show /> view doesn't speed that table up, and tools like Bullet report it as an unused eager load.
+
+To avoid `n+1` queries inside that table, add the associations it displays to the **associated** resource's `self.includes`. That table is an `Index` view of the associated resource, so it uses the same setting:
+
+```ruby
+# app/avo/resources/line_item.rb
+class Avo::Resources::LineItem < Avo::BaseResource
+  # Applies to the line items table on the Order page too
+  self.includes = [:product]
+end
+```
+
+Add an association to the parent's `single_includes` only when one of the parent's own fields reads it, as in the computed field above. A `has_many` or `has_and_belongs_to_many` field with [`nested`](./associations/has_many.html#nested-in-forms) on <Edit /> is one of those: it renders the associated records inside the parent's form, from the record `single_includes` loaded.
 
 ## Control sorting
 
@@ -556,7 +591,7 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
-Avo will display an external link button on the record that takes the user to that URL.
+Avo will display an external link button on the record that takes the user to that URL. The button shows only for a path or an `http`, `https`, `mailto` or `tel` URL.
 
 ## Swap the view components
 

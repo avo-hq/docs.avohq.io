@@ -796,6 +796,8 @@ A link to the record's public page outside the Avo interface. When configured, A
 
 The block should return a String URL. It has access to all attributes of [`Avo::ExecutionContext`](execution-context) along with `record`, so you can use your application's path helpers (e.g. `main_app.post_path`) or any external URL generator.
 
+<VersionReq package="avo" version="4.5.12" /> The button shows only when the URL is a path or an `http`, `https`, `mailto` or `tel` URL. Any other scheme, such as a `javascript:` value stored in a record's column, hides it.
+
 ```ruby
 class Avo::Resources::Post < Avo::BaseResource
   self.external_link = -> {
@@ -828,6 +830,8 @@ end
 
 We know, the array notation looks weird, but it works.
 
+It also applies to the tables `has_many` and `has_and_belongs_to_many` fields render on another resource's page, since those tables are this resource's `Index` view.
+
 - **Type:** Array — anything ActiveRecord's `includes` accepts
 - **Default:** `[]`
 
@@ -835,7 +839,21 @@ We know, the array notation looks weird, but it works.
 
 <Option name="`self.single_includes`" headingSize="3">
 
-Works the same as [`self.includes`](#self.includes), but eager loads the associations on the <Show /> and <Edit /> views only.
+Works the same as [`self.includes`](#self.includes), but eager loads the associations on the <Show /> and <Edit /> views only, when Avo loads the record those views display.
+
+```ruby
+class Avo::Resources::Order < Avo::BaseResource
+  self.single_includes = [line_items: :product]
+
+  def fields
+    field :total_price, as: :number, only_on: :show do
+      record.line_items.sum { |line_item| line_item.product.price }
+    end
+  end
+end
+```
+
+`has_many` and `has_and_belongs_to_many` fields load their tables in a separate request, so their associations don't belong here. Those tables use the associated resource's [`self.includes`](#self.includes). The exception is a field with [`nested`](./associations/has_many-api.html#nested) on <Edit />, which renders the associated records inside the parent's form, so `single_includes` applies there. See [Avoid n+1 queries](./resources.html#avoid-n-1-queries).
 
 - **Type:** Array
 - **Default:** `[]`
