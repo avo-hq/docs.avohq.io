@@ -405,16 +405,16 @@ A `per_page` above the largest of [`per_page_steps`](./customization-api.html#pe
 GET /api/resources/v1/teams?page=2&per_page=10&sort_by=name&sort_direction=asc
 ```
 
-:::warning Filters are not supported yet
-The index endpoint does not apply the resource's filters, and a `filters` parameter is ignored. To select records by value, page through the index and filter on the client.
-:::
+**Filtering** takes [`avo-dynamic_filters`](./dynamic-filters.html). With it installed, the index applies the resource's dynamic filters, sent the way the panel sends them:
+
+```bash
+GET /api/resources/v1/comments?filters[approval][is_false][]=1
+```
+
+Without it, `filters[...]` selects nothing. A filter id the resource doesn't offer is ignored, and one on a field the API hides is [refused with a `400`](#field-serialization). A `filters` value sent as the panel's encoded string runs the resource's [basic filters](./basic-filters.html), whose own `apply` code the policy doesn't check.
 
 :::info `per_page` is remembered in a cookie
 Avo stores `per_page` in a cookie so the admin panel remembers the reader's choice. A client that keeps cookies between requests (a browser, or a scripted session with a cookie jar) will keep the last `per_page` it sent even when it omits the parameter. Send `per_page` explicitly on every request if you need a fixed page size.
-:::
-
-:::warning Filtering is not supported
-The index has no supported way to select records by value. To find records matching a condition, page through the index and filter on the client.
 :::
 
 ### Show
@@ -464,7 +464,32 @@ end
 
 Writes follow the same settings. <VersionReq package="avo" version="4.5.14" /> A create or an update takes a field only when the resource's New or Edit form shows it, so a field hidden from the forms, or placed in a panel or tab that the form leaves out, is dropped from the request.
 
-A policy can also withhold a field from a user outright, with `whitelisted_fields` / `blacklisted_fields` on the resource's policy. A withheld field is absent from every response and refused on write, so a client cannot set it by naming it in a payload. `Avo::Current.interface` is `:api` for every request this add-on serves, so a policy can withhold more from a token than from the panel. See [Field authorization](./authorization.html#hide-fields-from-a-user).
+A policy can also withhold a field from a user outright, with `whitelisted_fields` / `blacklisted_fields` on the resource's policy, or from the API alone with `api_whitelisted_fields` / `api_blacklisted_fields`. `Avo::Current.interface` is `:api` for every request this add-on serves, the [CLI](./cli.html)'s included. See [Hide a field from one interface](./authorization.html#hide-a-field-from-one-interface). <VersionReq package="avo-api" version="4.5.1" />
+
+A withheld field is absent from every response, and naming it is refused with a `400` that names only the field you sent, in `sort_by`, in a request body, or in a dynamic filter when `avo-dynamic_filters` is installed. Nothing is written:
+
+```json
+{ "error": "Unknown field", "parameter": "sort_by", "field": "salary" }
+```
+
+A name the resource never had is still ignored. Where the policy hides any field on a resource, or the resource has an association to a resource closed to the API, `?q=` is refused, because the resource's search block could match on the hidden column:
+
+```json
+{ "error": "Search unavailable", "parameter": "q" }
+```
+
+To close a whole resource to the API, answer `false` from `api_access?` on its policy. Every endpoint of that resource answers `404`, whatever the token grants, the resource leaves the schema, the OpenAPI document and the token entitlements grid, and associations to it are left out of every record. See [Close a resource to one interface](./authorization.html#close-a-resource-to-one-interface).
+
+An association to a closed resource is a hidden field. A `sort_by` naming it, its own `sortable` block included, answers the `Unknown field` `400`, and so does a body key that writes it: the field's param, `<association>_attributes` or `<singular>_ids`. A polymorphic `belongs_to` is judged by the `<as>_type` in the body and by the record's current type, so a record pointing at a closed resource can't be moved or cleared. A `422` names neither a hidden field nor a closed association, on the record or on its nested rows: those errors become `{"base": ["A field that is not visible to you is invalid."]}`. <VersionReq package="avo-api" version="4.5.1" />
+
+#### What can leak
+
+The policy governs the fields the API serializes. Your own code runs with the whole record. See [Securing sensitive data from agents](./authorization.html#securing-sensitive-data-from-agents).
+
+- **Computed fields, `format_using` and `options` procs** that read a hidden attribute.
+- **`to_param`** built from a hidden column, in every `id`.
+- **Basic filters**, whose `apply` code can query a hidden column.
+- **Custom controllers** that render the record themselves.
 
 :::info File URLs are permanent
 `file` and `files` fields serialize the standard attachment URL. These are not signed or expiring — anyone who obtains the URL can fetch the file. Keep that in mind before exposing attachments to clients you don't control.

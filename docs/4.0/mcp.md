@@ -226,11 +226,25 @@ A write that is allowed is saved through your fields, the way the edit form save
 
 <VersionReq package="avo-mcp_server" version="4.5.10" /> A write takes a field only when the resource's New or Edit form shows it. A field in a panel or tab that form leaves out is refused like one that does not exist.
 
-The converse is the rule too: a field the panel **does** render this admin is returned, credentials included. There is no MCP-only redaction list — to keep something out of an AI client's reach, hide it with `visible:`, the same block that hides it from a person.
+The converse is the rule too: a field the panel **does** render this admin is returned, credentials included, unless the policy hides it from MCP.
 
-When the rule is about *who* rather than *when*, the resource's policy can name the fields directly with `whitelisted_fields` / `blacklisted_fields`. A field it withholds is kept from every Avo surface at once, this one included, and cannot be widened back by a `visible:` block. `Avo::Current.interface` is `:mcp` for every call this add-on serves, so a policy that trusts the panel more than a connected client can say so in one place. See [Field authorization](./authorization.html#hide-fields-from-a-user).
+To keep a field from connected clients while the panel keeps showing it, hide it in the resource's policy with `mcp_blacklisted_fields`, or `agent_blacklisted_fields` to hide it from the AI chat too. To keep a whole resource from them, answer `false` from `mcp_access?` or `agent_access?`: every tool then answers `Unknown resource` for it, and associations to it are left out of every record. A polymorphic one is judged per record: left out where it points at a closed resource, refused on write on that record, and not a sort key while one of its `types` is closed. `Avo::Current.interface` is `:mcp` for every tool call this add-on serves, including a tool avo-ai serves over MCP. See [Hide a field from one interface](./authorization.html#hide-a-field-from-one-interface) and [Close a resource to one interface](./authorization.html#close-a-resource-to-one-interface). <VersionReq package="avo-mcp_server" version="4.5.10" />
+
+A field the policy withholds is kept from every Avo surface the list applies to, and can't be widened back by a `visible:` block. Where the policy hides any field on a resource, or the resource has an association to a resource closed to MCP, `search_records` refuses that resource, because its search block could match on the hidden column. Records are named `Post #12` there unless the resource's `title` is a symbol naming a field the client may read: MCP never runs a proc `title`, and on such a resource it skips a model-method `title` and the `name`, `title` and `label` methods too.
 
 A column no field declares, and a field the user may not reach, are the same thing to a client: not serialized, not accepted as a sort key, never named in `sortableColumns`, `writableFields` or a validation error, and refused on write exactly as a nonexistent field is. Two things the panel shows without a field count as declared: `created_at` stays a sort key whenever the column exists, and the timestamps or id a resource lists in `discreet_information` are read (never written) alongside its fields. A tool of your own gets the same treatment by building its payloads with `FieldSupport.record_payload` and its errors with `FieldSupport.validation_failed`; raising `ValidationFailed.new(record)` by hand still works but sends every error, not only the ones the admin may see.
+
+A `delete_record` blocked by dependent records of an association the admin can't reach doesn't name it. The client reads `Product could not be saved: it is invalid on a field outside this admin's reach.` <VersionReq package="avo-mcp_server" version="4.5.10" />
+
+### What can leak
+
+The policy governs the fields the tools read. Your own code runs with the whole record. See [Securing sensitive data from agents](./authorization.html#securing-sensitive-data-from-agents) for the full list.
+
+- **Computed fields, `format_using` and `options` procs** that read a hidden attribute.
+- **Tools you write.** Build their payloads with `FieldSupport.record_payload`, or read values with [`readable_attributes`](./authorization.html#what-the-policy-can-t-see), which returns `{}` for a resource closed to MCP.
+- **Action messages** built from the record.
+- **`to_param`** built from a hidden column.
+- **A search block or scope that reads another resource's columns**, on a resource with no hidden field of its own.
 
 ## Add tools of your own
 

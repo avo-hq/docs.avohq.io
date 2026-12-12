@@ -29,6 +29,144 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo-authorization` 4.5.1, `avo` 4.5.10, `avo-ai` 4.5.8, `avo-mcp_server` 4.5.10, `avo-api` 4.5.1 <span class="tl-date">Unreleased</span> {#avo-authorization-4-5-1 data-gems="avo-authorization avo avo-ai avo-mcp_server avo-api" data-releases="avo-authorization@4.5.1 avo@4.5.10 avo-ai@4.5.8 avo-mcp_server@4.5.10 avo-api@4.5.1"}
+
+<Option headingSize="3" name="A policy method named ui_access?, api_access?, ai_access?, mcp_access? or agent_access? now closes a resource">
+
+#### Breaking Change
+
+`avo-authorization` now asks these five method names on every policy to decide whether a whole resource is reachable on one interface. See [Close a resource to one interface](./authorization.html#close-a-resource-to-one-interface). A policy that already has a method by one of these names, for another reason, now gates that resource:
+
+- **Public, private and inherited methods all count.** A `ui_access?` on `ApplicationPolicy` applies to every policy that inherits it.
+- **`false` closes the resource on that interface.** The panel is `:ui`, so a `ui_access?` that answers `false` closes the resource's own pages and its sidebar entry. Jobs, mailers and rake tasks run as `:ui` too.
+- **Any answer other than `true` or `false` raises** `InvalidDeclarationError`, `nil` included. A method that raises, or that takes arguments, raises `ResolutionFailedError`. See [Field list errors](./authorization-api.html#field-list-errors).
+- **The method is asked about the resource, not a record.** The policy is built with the model class, so a method that reads `record` gets the class.
+
+This applies to the Pundit, Action Policy and CanCanCan clients. A policy with none of these method names is not affected.
+
+#### Steps to Update
+
+Search your policies for the five names:
+
+```bash
+grep -rnE "def (self\.)?(ui|api|ai|mcp|agent)_access\?" app/policies
+```
+
+For each match, keep it if it answers `true` or `false` about the whole resource on that interface. Otherwise rename it.
+
+</Option>
+
+<Option headingSize="3" name="Proc and model-method titles don't run for agents and the API where a field is hidden or an association is closed">
+
+#### Breaking Change
+
+A proc `title`, or a symbol `title` that calls a model method no field declares, no longer runs on the AI chat, the MCP server or the REST API when the policy hides any field on that resource there, or closes a resource it has an association field to. A polymorphic association counts when one of its `types` is closed. That code can read any attribute, the hidden one included. The record is named from its `to_param` instead, in a different form on each surface. The panel's titles don't change.
+
+| Surface                            | Name                                                                                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| REST API (a `belongs_to`'s `label`) | The bare `to_param`: `"12"`                                                                                                  |
+| MCP server                         | `"Post #12"`. MCP never ran a proc `title`; it now also skips the `name`, `title` and `label` methods it tried before.        |
+| AI chat                            | A readable `name`, `title`, `label`, `full_name`, `display_name` or `email` field, else the model name, then the `to_param`: `"Post (#12)"` |
+
+This applies to apps that already declare `whitelisted_fields` or `blacklisted_fields`, not only to the new [per-interface lists](./authorization.html#hide-a-field-from-one-interface). A field hidden with `visible:` doesn't count.
+
+#### Action Required
+
+Check the resources whose policy hides a field, or that have an association to a resource you closed with a [`*_access?` method](./authorization.html#close-a-resource-to-one-interface), and whose `title` is a proc or a model method. If the label agents and API clients see matters, point `title` at a field the interface may read:
+
+```ruby
+# app/avo/resources/user.rb
+self.title = -> { "#{record.name} (#{record.email})" } # [!code --]
+self.title = :name # [!code ++]
+```
+
+A symbol `title` naming a declared field still runs. Where that field is hidden, the panel and the API fall back to the bare `to_param`, MCP tries the other readable label fields before `"Post #12"`, and the chat names the record as in the table.
+
+</Option>
+
+<Option headingSize="3" name="Search and named scopes don't run for agents and the API where a field is hidden or an association is closed">
+
+#### Breaking Change
+
+On a resource where the interface hides any field, or that has an association to a resource closed there, the resource's `search` block no longer runs there, because it can match on the hidden column and reveal which records hold a value:
+
+| Surface                       | Before                         | Now                                                          |
+| ----------------------------- | ------------------------------ | ------------------------------------------------------------ |
+| AI chat                       | Ran the resource's search block | Uses its own search over the columns the chat may read      |
+| AI chat named model scopes    | Listed and applied             | Not listed, and refused when named                           |
+| MCP `search_records`          | Ran the resource's search block | Refuses that resource                                        |
+| REST API `?q=`                | Ran the resource's search block | `400` `{"error": "Search unavailable", "parameter": "q"}` |
+
+As with titles, `whitelisted_fields` and `blacklisted_fields` count, and `visible:` doesn't. The panel's search doesn't change.
+
+#### Action Required
+
+If an agent or an API client searches a resource whose policy hides a field, decide whether that field should stay hidden on that interface. If it can be shown there, allow it with an [interface list](./authorization.html#hide-a-field-from-one-interface), and search runs again. If it must stay hidden, have the client filter or list records instead of searching.
+
+Closing one resource turns search off on every resource with an association to it. To search those again on that interface, reopen the closed resource there, or have the client filter or list records.
+
+</Option>
+
+<Option headingSize="3" name="The REST API refuses a sort, filter or write on a field it hides">
+
+#### Breaking Change
+
+A `sort_by`, a dynamic filter or a request body key that names a field the policy hides from the API used to be applied or dropped without a word, and the request answered `200`. It now answers `400` and names only the field you sent. Nothing is written:
+
+```json
+{ "error": "Unknown field", "parameter": "sort_by", "field": "salary" }
+```
+
+`parameter` is `sort_by`, `filters`, or the body's param key (`comment`). A name the resource never had is still ignored. Fields hidden with `whitelisted_fields` and `blacklisted_fields` count, as well as the [`api_` lists](./authorization.html#hide-a-field-from-one-interface).
+
+An association to a resource closed with `api_access?` counts as a hidden field too, and so do the keys that write one without a field: `<association>_attributes` (nested forms, or a Hash `extra_params` entry) and `<singular>_ids`. A nested row that sets a field the child resource hides is refused the same way, naming the `<association>_attributes` key. A `422` never names a hidden field or a closed association: those errors, nested rows' included, become `{"base": ["A field that is not visible to you is invalid."]}`.
+
+#### Action Required
+
+Find the API clients that sort, filter or write a field the policy hides from them. Drop that name from the request, or allow the field on the API with an [interface list](./authorization.html#hide-a-field-from-one-interface). The [CLI](./cli.html) exits `1` with `HTTP 400` in the same cases.
+
+</Option>
+
+<Option headingSize="3" name="A resource closed to the REST API answers 404">
+
+#### Breaking Change
+
+When a policy answers `false` from `api_access?`, every endpoint of that resource answers `404` `{"error": "Not Found"}`, whatever the token grants. A refusal that answers `403` on other resources, from the token's grants or a policy method, is a `404` here too, so the API doesn't confirm the resource exists.
+
+A resource you closed to the API by branching on `Avo::Current.interface` inside `index?` still answers `403` `{"reason": "policy"}`.
+
+#### Action Required
+
+If you move such a branch to [`api_access?`](./authorization.html#close-a-resource-to-one-interface), update clients that tell a refusal from a missing resource by status: a closed resource is now `404`.
+
+</Option>
+
+<Option headingSize="3" name="Agents can't read avo-ai's chats, messages and feedback">
+
+#### Breaking Change
+
+The AI chat and MCP clients no longer read, list or write avo-ai's own `Chat`, `Message` and `Feedback` records, whatever your policy allows. They hold other users' conversations. A tool answers like a resource that doesn't exist, and the records are left out of every listing.
+
+The super admin pages under `/admin/avo_ai/chats` don't change.
+
+#### Action Required
+
+If an agent workflow read these records, read them in the panel instead. There is no setting to open them to agents.
+
+</Option>
+
+<Option headingSize="3" name="avo-ai tools served over MCP run as the MCP interface">
+
+#### Breaking Change
+
+An avo-ai tool called through the MCP server used to set `Avo::Current.interface` to `:ai`. It now keeps `:mcp`, so the policy's `mcp_` and `agent_` methods apply to it and the `ai_` methods don't.
+
+#### Action Required
+
+If a policy hides a field or a resource with an `ai_` method and it must stay hidden from MCP clients too, use the `agent_` method, which covers both. Check any `Avo::Current.interface == :ai` branch in a policy the same way.
+
+</Option>
+
 ## `avo` 4.5.15 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-15 data-gems="avo" data-date="2026-12-11" data-version="4.5.15"}
 
 <Option headingSize="3" name="A file field's upload policy also refuses a save and an action">

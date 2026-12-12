@@ -268,6 +268,21 @@ Run in a terminal rather than piped, the same command prints the body indented a
 
 `--verbose` logs each request and response line to stderr, so `--format json --verbose` still leaves only the body on stdout.
 
+## What the policy keeps from the CLI
+
+The CLI is a client of the [REST API](./api.html), so it has no interface of its own: the policy sees its requests as `:api`. To keep a field or a resource from the CLI while the panel keeps it, declare `api_blacklisted_fields` or `api_access?` on the resource's policy. That keeps it from every other API client too. See [Hide a field from one interface](./authorization.html#hide-a-field-from-one-interface) and [Close a resource to one interface](./authorization.html#close-a-resource-to-one-interface).
+
+- A hidden field is missing from `avo get`, `avo list` and `avo schema`. Naming it in `--sort` or `--data` exits `1` with an `HTTP 400` that names the field and the parameter it came in, and nothing is written. `--sort` is sent as `sort_by` and `--data` as the body's param key:
+
+  ```
+  HTTP 400 from <url>. Unknown field (field: salary, parameter: sort_by)
+  ```
+- A closed resource answers `Not found` and is missing from `avo schema`.
+
+### What can leak
+
+Code you write runs with the whole record, so the policy doesn't reach inside it: computed fields, `format_using`, `options` procs, a `to_param` built from a hidden column, and custom API controllers. See [What can leak](./api.html#what-can-leak) on the REST API page and [Securing sensitive data from agents](./authorization.html#securing-sensitive-data-from-agents).
+
 ## Sign out
 
 ```bash
@@ -303,7 +318,7 @@ The message is one of two kinds.
 - What each status means and where to fix it: the [status-code table](./api-api.html#status-codes)
 - The two `Forbidden` reasons: [Tell the three refusals apart](./api.html#tell-the-three-refusals-apart). `token_entitlement` suggests widening the token; `policy` suggests nothing, since another token will not help
 - `Not found` on every resource: usually an app without `avo-api` mounted and licensed
-- `HTTP 400`: also what an empty `--data` object gets
+- `HTTP 400`: also what an empty `--data` object gets, and a `--sort` or `--data` key naming a field the API hides
 
 **The app never answered.** The request did not reach a response the app meant to send:
 

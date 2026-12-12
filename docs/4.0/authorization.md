@@ -356,9 +356,9 @@ If a list can't be resolved, Avo raises instead of showing everything. See the [
 A policy that declares neither list restricts nothing, whatever `explicit_authorization` says.
 
 :::info A policy that refuses a nil user
-Some policies raise in their constructor when there is no current user (`raise Pundit::NotAuthorizedError, "must be logged in" if user.nil?`), and a resource built in a job, a mailer, a rake task or a model spec has no user. When the policy declares neither list there is nothing to read from it, so `avo-authorization` swallows that error and the answer is "no restriction". <VersionReq package="avo-authorization" version="4.2.2" />
+Some policies raise in their constructor when there is no current user (`raise Pundit::NotAuthorizedError, "must be logged in" if user.nil?`), and a resource built in a job, a mailer, a rake task or a model spec has no user. When the policy declares no list and no [`*_access?` method](#close-a-resource-to-one-interface) there is nothing to read from it, so `avo-authorization` swallows that error and the answer is "no restriction". <VersionReq package="avo-authorization" version="4.2.2" />
 
-Declare a list and the error propagates, because resolution never falls open. Hand those call sites a user, or let the constructor accept a nil user and have the list answer restrictively for it. The list's own body never runs when the constructor raises first.
+Declare a list or an `*_access?` method, on the policy or on a parent such as `ApplicationPolicy`, and the error propagates, because resolution never falls open. Hand those call sites a user, or let the constructor accept a nil user and have the list answer restrictively for it. The list's own body never runs when the constructor raises first.
 :::
 
 ### What a withheld field is withheld from
@@ -373,22 +373,65 @@ Denied means invisible and unsettable, from one list. A withheld field is:
 - Not in the changeset an [audit trail](./audit-logging.html) row previews. The stored row is unchanged.
 - Not writable by dragging a card on a [kanban board](./kanban-boards.html) grouped by it.
 
-### Trust each interface differently
+### Hide a field from one interface
 
-If a user should see more in the admin panel than through the API or an AI client, branch on [`Avo::Current.interface`](./authorization-api.html#interface):
+<VersionReq package="avo-authorization" version="4.5.1" />
+
+If a user should see more in the admin panel than through the API or an AI client, prefix the list with the interface it applies to:
 
 ```ruby
 # app/policies/user_policy.rb
 class UserPolicy < ApplicationPolicy
-  def blacklisted_fields
-    # The panel is behind SSO; a leaked API token or a connected AI client is not.
-    case Avo::Current.interface
-    when :ui then []
-    else [:home_address, :date_of_birth]
-    end
+  # The panel is behind SSO; a leaked API token or a connected AI client is not.
+  def api_blacklisted_fields
+    [:home_address, :date_of_birth]
+  end
+
+  def agent_blacklisted_fields
+    [:home_address, :date_of_birth]
   end
 end
 ```
+
+The other prefixes work the same way. Each example below is one method on a resource's policy:
+
+```ruby
+# app/policies/user_policy.rb
+class UserPolicy < ApplicationPolicy
+  # Only the panel: admins see every field, everyone else the contact details.
+  def ui_whitelisted_fields
+    user.admin? ? :all : [:id, :name, :email]
+  end
+
+  # Only the AI chat: the assistant never reads the salary.
+  def ai_blacklisted_fields
+    [:salary]
+  end
+
+  # Only the MCP server: connected clients get the public profile.
+  def mcp_whitelisted_fields
+    [:id, :name, :team]
+  end
+end
+```
+
+Each interface reads the general lists and its own:
+
+| Prefix   | Applies to                                                              | `Avo::Current.interface` |
+| -------- | ----------------------------------------------------------------------- | ------------------------ |
+| `ui_`    | The admin panel, and code that runs outside a request (jobs, mailers)   | `:ui`                    |
+| `api_`   | The [REST API](./api.html) and the [CLI](./cli.html)                 | `:api`                   |
+| `ai_`    | The [AI chat](./ai.html)                                                  | `:ai`                    |
+| `mcp_`   | The [MCP server](./mcp.html)                                              | `:mcp`                   |
+| `agent_` | Both agent interfaces: the AI chat and the MCP server                   | `:ai` or `:mcp`          |
+
+So the chat reads `whitelisted_fields`, `ai_whitelisted_fields` and `agent_whitelisted_fields`, and the same three denylists. A field is reachable when every allowlist that applies names it and no denylist that applies does. An interface list can only narrow what the general lists allow, never widen it. One list covers reads and writes on its interface.
+
+Each list takes the same values as the general ones: `:all`, `:none`, or an `Array` of field ids. A list that raises or answers anything else raises, as the general lists do.
+
+The CLI has no interface of its own. It is a client of the REST API, so `api_` lists govern it.
+
+Branching on [`Avo::Current.interface`](./authorization-api.html#interface) inside `blacklisted_fields` keeps working, but it can't close a whole resource. For that, see [Close a resource to one interface](#close-a-resource-to-one-interface).
 
 ### Combine with `visible:`
 
@@ -397,10 +440,142 @@ The policy removes fields first, then any `visible:` block narrows what's left. 
 ### Limits
 
 - **Without a client, it's inert.** While [`authorization_client`](./authorization-api.html#authorization_client) is `nil`, or left unset on a license without the `avo-authorization` add-on, every policy check is skipped, these lists included, so they aren't a security boundary. A client your initializer sets on a license without the add-on refuses every resource instead; see [When the license lapses](#when-the-license-lapses).
-- **Only Avo's surfaces.** `record.ssn` in a custom partial, a `self.search[:item]` block, a background job or raw SQL reads the attribute regardless.
+- **Only Avo's surfaces.** `record.ssn` in a custom partial, a `self.search[:item]` block, a background job or raw SQL reads the attribute regardless. See [What the policy can't see](#what-the-policy-can-t-see).
 - **A column no field declares can't be governed.** To govern a column, declare a field for it.
 - **"May see but may not write"** isn't expressible in one list. See [Let a user see a field but not change it](#let-a-user-see-a-field-but-not-change-it).
 - **Kanban's read side.** The column a card sits in discloses the value of the board's grouping property. A drag that would write a withheld field is refused, but the board still renders.
+
+## Close a resource to one interface
+
+<VersionReq package="avo-authorization" version="4.5.1" />
+
+To keep a whole resource away from one interface while the panel keeps it, answer `false` from the policy's `*_access?` method for that interface:
+
+```ruby
+# app/policies/payroll_policy.rb
+class PayrollPolicy < ApplicationPolicy
+  def agent_access?
+    false
+  end
+end
+```
+
+The methods take the same prefixes as [the field lists](#hide-a-field-from-one-interface): `ui_access?`, `api_access?`, `ai_access?`, `mcp_access?` and `agent_access?`. The chat asks `ai_access?` and `agent_access?`, and both must answer `true`.
+
+On an interface whose method answers `false`, every policy method refuses for that resource and its scope returns no records. The resource answers as if it didn't exist:
+
+- The [AI chat](./ai.html) doesn't list it, and its tools answer as they do for a name that doesn't exist.
+- The [MCP server](./mcp.html) answers `Unknown resource`.
+- The [REST API](./api.html) answers `404` on every endpoint, and the resource leaves the schema and the OpenAPI document.
+- On those three, an association to it is left out of every record, with no id, title or count, it can't be filtered, sorted or grouped by, and a write that sets it is refused. A polymorphic association is judged per record: it is left out on the records that point at the closed resource, a write can't name that type or move a record away from it, and it can't be sorted, filtered or grouped by while one of its `types` is closed. The chat also counts a type a record stores that `types` doesn't list.
+- On those three, a [nested](./associations/has_many.html#nested-in-forms) field whose child resource is closed is ignored, and the REST API refuses its `<association>_attributes` key.
+- A resource with an association to it counts as hiding a field there, so its proc or model-method `title` and its `search` block don't run. See [What the policy can't see](#what-the-policy-can-t-see).
+
+`ui_access?` closes the resource's own pages and its sidebar entry. Association fields on other resources that point at it still render in the panel.
+
+### Allowlist or denylist
+
+The example above is the denylist form: `false` on one policy closes that resource. For sensitive data, use the allowlist form: `false` on the base policy, and `true` on the policies that opt in. A resource you add later stays closed to agents until its policy says otherwise.
+
+```ruby
+# app/policies/application_policy.rb
+class ApplicationPolicy
+  def agent_access?
+    false
+  end
+end
+```
+
+```ruby
+# app/policies/post_policy.rb
+class PostPolicy < ApplicationPolicy
+  def agent_access?
+    true
+  end
+end
+```
+
+### How the method is asked
+
+- **About the resource, never a record.** It's asked with the model class, so read `user` and leave `record` alone.
+- **`true` or `false`, nothing else.** Any other answer raises `InvalidDeclarationError`, `nil` included, so `user&.admin?` raises when there is no user. A method that raises raises `ResolutionFailedError`. See [Field list errors](./authorization-api.html#field-list-errors).
+- **A missing method allows.** A policy with none of these five method names changes nothing on upgrade. One that already has a method by one of these names, public, private or inherited, is asked on upgrade: see the [upgrade notes](./upgrade.html#avo-authorization-4-5-1).
+
+### Resources with no policy class
+
+A resource with no policy class of its own isn't covered. Pundit looks a policy up by the model's name and never falls back to `ApplicationPolicy`, so the allowlist form above doesn't reach it. It follows [`explicit_authorization`](./authorization-api.html#explicit_authorization) like every other check: on, every interface is refused; off, every interface is allowed, agents included.
+
+To find those resources instead of guessing, set [`raise_error_on_missing_policy`](./authorization-api.html#raise_error_on_missing_policy), and Avo raises `Avo::NoPolicyError` for a resource with no policy class:
+
+```ruby
+# config/initializers/avo.rb
+Avo.configure do |config|
+  config.raise_error_on_missing_policy = true
+end
+```
+
+## Securing sensitive data from agents
+
+The field lists and `*_access?` methods govern what Avo reads. To keep a value away from the AI chat, the MCP server and the API, use them this way, and check the code they can't see.
+
+### Use the allowlist forms
+
+Close every resource to agents on `ApplicationPolicy` and open the ones they need, as in [Allowlist or denylist](#allowlist-or-denylist). On an open resource that holds sensitive columns, list the fields agents may read with `agent_whitelisted_fields` instead of the ones they may not:
+
+```ruby
+# app/policies/user_policy.rb
+class UserPolicy < ApplicationPolicy
+  def agent_access?
+    true
+  end
+
+  def agent_whitelisted_fields
+    [:id, :name, :email, :team]
+  end
+end
+```
+
+An allowlist fails closed. A field you add to the resource later stays hidden from agents, and a mistyped id hides that field. In a denylist, a mistyped id hides nothing. A misspelled method name is ignored in both forms, so ask the chat or an MCP client for the record and check the field is gone.
+
+### What the policy can't see
+
+The lists cover the fields Avo reads. Code you write runs with the whole record, and the lists don't reach inside it:
+
+| Your code                                             | How it can expose a hidden value                                                       |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Computed fields                                       | The block can read any attribute.                                                      |
+| `format_using`                                        | It can read any attribute. Masking a column with it isn't a control: hide the field.   |
+| `options` procs, `help` and `description` procs       | They can interpolate record data.                                                      |
+| Action messages (`succeed`, `error`, `inform`)        | Free text, often built from the record.                                                |
+| Tools you write                                       | They read what they like. Build their output with `readable_attributes` (below).       |
+| `to_param`                                            | A slug built from a hidden column names it in every link and label.                    |
+| A search block or scope that reads another resource   | The policy is asked about the resource being searched, not the one the block joins.    |
+| [Basic filters](./basic-filters.html)                 | Their `apply` runs your query, unchecked.                                              |
+
+Avo doesn't strip a hidden value that your code copied into another field, a title or a message.
+
+On an interface that hides a field on the resource, or closes a resource it has an association to, Avo already stops two of these: a proc `title`, or a symbol `title` that calls a model method, isn't run there, and the record is named from its `to_param`: `12` in the REST API, `Post #12` over MCP, `Post (#12)` in the chat. The resource's `search` block doesn't run there either. See the [upgrade notes](./upgrade.html#avo-authorization-4-5-1).
+
+A tool of your own can read a record's values as the current interface may read them:
+
+```ruby
+# app/tools/customer_summary_tool.rb
+Avo::Authorization::FieldFiltering.readable_attributes(customer, user: Avo::Current.user)
+# => {id: 12, name: "Ada Lovelace", email: "ada@example.com"}
+```
+
+It returns each readable field's value, formatted, keyed by field id. For a resource closed on the current interface, it returns `{}`.
+
+### Delete the conversations that already hold a value
+
+A policy change applies to the next tool call. Chat messages stored before it are replayed to the model as they are. If a conversation already holds a value you now hide, delete that chat.
+
+### Check these before you rely on it
+
+- **A custom authorization client** must implement `permitted_field_ids` and `interface_access?`, or the lists and `*_access?` methods have no effect. A `permitted_field_ids` of its own reads the interface lists only if it resolves through `Avo::Authorization::FieldResolver`, as the [client contract](./authorization-api.html#permitted_field_ids) example does. The `avo-permissions` client implements neither, so these methods have no effect under it.
+- **Hiding a required field blocks creating** on that interface. The client can't send the field, so the record fails validation.
+- **`ui_` lists also apply outside a request.** A job, a mailer or a rake task runs as `:ui`, so a field a `ui_` list hides is hidden from a resource built there too.
+- **Without an authorization client, nothing applies.** See [Limits](#limits).
 
 ## Let a user see a field but not change it
 
@@ -799,6 +974,31 @@ can :read, User, [:id, :name, :email]
 - Where Avo has no record to check, such as an audit trail preview, or conditions Ruby can't check, such as raw SQL, it reads rules strictly. A `cannot` withholds its fields, and a `can` allows none unless it has no conditions and names the model itself, not a subclass. Give the fields every user may see a rule without conditions, such as `can :read, User, [:id, :name]` beside `can :read, User, [:email], id: user.id`.
 - Attribute rules on other actions aren't read. A list decides both whether a user sees a field and whether they can set it, so `cannot :update, User, [:role]` doesn't stop an edit. To show a field a user can't change, see [Let a user see a field but not change it](#let-a-user-see-a-field-but-not-change-it).
 
+### Hide from one interface in the Ability
+
+An Ability has no per-model methods, so the [interface lists](#hide-a-field-from-one-interface) and [`*_access?` methods](#close-a-resource-to-one-interface) don't apply to it. Branch on [`Avo::Current.interface`](./authorization-api.html#interface) inside the Ability instead. Put the `cannot` rules after the `can` rules they narrow:
+
+```ruby
+# app/models/ability.rb
+class Ability
+  include CanCan::Ability
+
+  def initialize(user)
+    return if user.nil?
+
+    can :read, Post
+    can :manage, :all if user.admin?
+
+    if Avo::Current.interface.in?([:ai, :mcp])
+      cannot :read, Post, [:budget, :internal_notes]
+      cannot :manage, Payroll
+    end
+  end
+end
+```
+
+`:ai` is the AI chat, `:mcp` the MCP server and `:api` the REST API and the CLI. A `cannot :manage` refuses every rule on the resource and empties its scope on those interfaces.
+
 ### Use a different Ability for a resource
 
 A resource's [`authorization_policy`](./authorization-api.html#authorization_policy) names the Ability class it asks instead of `Ability`:
@@ -836,7 +1036,7 @@ The client implements `authorize`, `policy`, `policy!` and `apply_policy`. The [
 - Every method accepts keyword arguments it doesn't use, through `**`. Avo passes keys such as `policy_class:` and `raise_exception:`.
 - Avo passes the rule as a String, such as `"index?"`. Convert it if your library looks rules up by Symbol.
 
-If you also want [field lists](#hide-fields-from-a-user), add the two optional [field methods](./authorization-api.html#permitted_field_ids) to the client.
+If you also want [field lists](#hide-fields-from-a-user), add the two optional [field methods](./authorization-api.html#permitted_field_ids) to the client. For the [`*_access?` methods](#close-a-resource-to-one-interface), add [`interface_access?`](./authorization-api.html#interface_access). A client without them ignores those policy methods.
 
 ## Manage roles with Rolify
 
