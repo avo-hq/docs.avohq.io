@@ -26,7 +26,13 @@ end
 
 <Option name="`themes_enabled`">
 
+<VersionReq package="avo" version="4.5.17" />
+
 Enables named themes and the Theme picker. When disabled, saved theme choices are ignored and the stock appearance remains active.
+
+:::warning Beta
+Themes are a beta feature of Avo core. Their options, tokens, and generated files can still change between releases.
+:::
 
 ```ruby
 config.appearance = {
@@ -66,6 +72,8 @@ Unless locked, users can change the scheme from the navbar switcher.
 </Option>
 
 <Option name="`theme`">
+
+<VersionReq package="avo" version="4.5.17" />
 
 The default [theme](./themes.html) — the look a user lands on before picking one, and the forced value when `:theme` is locked.
 
@@ -203,6 +211,8 @@ When either palette is set, Avo renders it as an inline `:root` `<style>` block 
 
 <Option name="`themes`">
 
+<VersionReq package="avo" version="4.5.17" />
+
 Restrict the [themes](./themes.html) the picker offers, and order them within each scheme group (Light & dark, Light, Dark).
 
 ```ruby
@@ -267,7 +277,7 @@ config.appearance = {
 | `:scheme`      | Hides the light/dark/auto switcher                    |
 | `:neutral`     | Hides the neutral picker; forces the configured value |
 | `:accent`      | Hides the accent picker; forces the configured value  |
-| `:theme`       | Hides the theme picker; forces the configured `theme:` |
+| `:theme`       | <VersionReq package="avo" version="4.5.17" /> Hides the theme picker; forces the configured `theme:` |
 
 - **Type:** Array of Symbols, any subset of `[:scheme, :neutral, :accent, :theme]`
 - **Default:** `[]`
@@ -341,7 +351,7 @@ config.appearance = {
 
 | Value       | Behavior                                                                |
 | ----------- | ----------------------------------------------------------------------- |
-| `:cookie`   | Persisted in a cookie scoped to the Avo mount point (default)           |
+| `:cookie`   | Persisted in session cookies at path `/`, with no expiry date (default) |
 | `:database` | Persisted via `load_settings`/`save_settings` blocks (see below)        |
 
 - **Type:** Symbol — `:cookie` or `:database`

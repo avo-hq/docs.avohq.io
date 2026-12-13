@@ -1,5 +1,6 @@
 ---
 license: community
+betaStatus: Beta
 outline: [2, 3]
 guide: ./themes.html
 prev:
@@ -11,6 +12,10 @@ next: false
 # Themes API
 
 Per-option reference for theme classes, the theme keys of `config.appearance`, the built-in themes, and the generators. For task-oriented documentation and worked examples, see the [Themes guide](./themes.html).
+
+:::warning Beta
+Themes are a beta feature of Avo core, off unless `config.appearance` sets [`themes_enabled: true`](./appearance-api.html#themes_enabled). Their options, tokens, and generated files can still change between releases.
+:::
 
 A theme is a class that inherits from `Avo::BaseTheme`. In the host app it lives in `app/avo/themes/` under the `Avo::Themes` namespace; in a gem it is `Avo::<Name>Theme::Theme`. Every attribute is set as a class-level assignment and has a default derived from the class name.
 
@@ -111,6 +116,8 @@ end
 <Option name="`self.views`">
 
 Directory prepended to the view path while the theme is active. It mirrors Avo's `app/views` tree, so a partial at `<views>/avo/partials/_logo.html.erb` replaces `avo/partials/logo`. The directory is prepended ahead of the host app's `app/views`, per request, only when the theme is the current one.
+
+<VersionReq package="avo" version="4.5.18" /> The host app's own `app/views/avo/themes/<id>` goes ahead of `views` whenever it exists, so an app overrides a partial of a gem or built-in theme there. That is where [`avo:eject --theme`](#avo-eject-theme) writes.
 
 ```ruby
 class Avo::Themes::Ocean < Avo::BaseTheme
@@ -292,7 +299,7 @@ Twenty-two themes ship with Avo, under `Avo::BuiltinThemes`. Their stylesheet bl
 
 Monokai, Dracula, and Nord have no upstream light variant and ship dark only. The editor palettes are reused under their licenses (MIT, and the freely reused 2006 Monokai values), credited in each class's `attribution` and in the gem's `NOTICE`.
 
-Every built-in theme except Paper sets its own heading font (`--font-heading`) and body font (`--font-sans`), loaded through a Google Fonts stylesheet at `fonts.googleapis.com`, with font binaries from `fonts.gstatic.com`; no font is bundled. Inter is only Paper's font. A strict CSP must permit the stylesheet origin in `style-src` and the binaries origin in `font-src`. Playfair Display also sets `--font-description` to `--font-heading` for page-header descriptions; field help and body text stay in its body font.
+Every built-in theme except Paper sets its own heading font (`--font-heading`) and body font (`--font-sans`), loaded through a Google Fonts stylesheet at `fonts.googleapis.com`, with font binaries from `fonts.gstatic.com`; no font is bundled. <VersionReq package="avo" version="4.5.18" /> The layout links that stylesheet only for the fonts of the themes a page can show: every offered theme while the picker is there, the active theme alone when `:theme` is locked. With only Paper and your own themes offered, there is no link. Inter is only Paper's font. A strict CSP must permit the stylesheet origin in `style-src` and the binaries origin in `font-src`. Playfair Display also sets `--font-description` to `--font-heading` for page-header descriptions; field help and body text stay in its body font.
 
 Built-in ids are reserved: a local or gem theme with one of these ids raises at boot.
 
@@ -317,7 +324,7 @@ bin/rails generate avo:theme NAME [--scheme light|dark] [--gem] [--path DIR]
 
 ### `avo:eject --theme`
 
-The [eject generator](./eject-views.html) copies a partial into a theme's views directory instead of `app/views/`.
+The [eject generator](./eject-views.html) copies a partial into your app's views directory for a theme instead of `app/views/`.
 
 ```bash
 bin/rails generate avo:eject --partial :logo --theme ocean
@@ -325,7 +332,7 @@ bin/rails generate avo:eject --partial :logo --theme ocean
 
 | Flag      | Effect                                                                                                                                                                                                                                       |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--theme` | The id of an installed theme. The partial is written under that theme's views directory — `app/views/avo/themes/<id>/` for a local theme, the gem's `app/views/avo/themes/<id>/` for a gem theme — at the same path it has inside Avo. |
+| `--theme` | A theme id. The partial is written to your app's `app/views/avo/themes/<id>/`, at the same path it has inside Avo, for a local, gem, or built-in theme alike. The copy starts from the theme's own version of the partial when the theme ships one (since `avo` 4.5.18), Avo's otherwise. That directory goes ahead of the theme's own views while the theme is active. |
 
 `--theme` combines with `--partial` only, and only with views: components, controllers, and the `:avo_overrides_css` / `:avo_overrides_js` / `:asset_overrides` templates are loaded by the app, not by a theme, so the generator declines them with a message rather than ejecting.
 
@@ -333,7 +340,7 @@ bin/rails generate avo:eject --partial :logo --theme ocean
 
 | Key         | Where                                           | Holds                                                                                                                                   |
 | ----------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `avo.theme` | Cookie, scoped to the Avo mount point           | The picked theme id under cookie persistence. Set by the picker; read on every request.                                                |
+| `avo.theme` | Session cookie at path `/`, with no expiry date | The picked theme id under cookie persistence. Set by the picker; read on every request.                                                |
 | `:theme`    | The settings Hash under `persistence: :database` | The picked theme id. [`load_settings`](./appearance-api.html#load_settings) may return it and [`save_settings`](./appearance-api.html#save_settings) receives it in the partial `settings` Hash, alongside `:color_scheme`, `:neutral`, and `:accent`. |
 
 A stored value is honored only when themes are enabled, `:theme` is unlocked, and it matches the id format and names a theme that is both installed and offered. Anything else is ignored and the request falls back to [`theme`](#theme), or the stock appearance when themes are disabled.

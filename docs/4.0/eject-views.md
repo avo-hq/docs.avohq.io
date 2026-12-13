@@ -59,7 +59,7 @@ bin/rails generate avo:eject --partial :logo --theme ocean
       create  app/views/avo/themes/ocean/avo/partials/_logo.html.erb
 ```
 
-The path under the theme directory mirrors Avo's `app/views` tree. Prepared templates and gem paths both work; see [Override partials](./themes.html#override-partials) in the Themes guide.
+The path under the theme directory mirrors Avo's `app/views` tree. Prepared templates and gem paths both work. <VersionReq package="avo" version="4.5.18" /> The copy goes into your app for a gem or built-in theme too, and starts from the theme's own version of the partial when it ships one; see [Override partials](./themes.html#override-partials) in the Themes guide.
 
 ## Eject a component
 

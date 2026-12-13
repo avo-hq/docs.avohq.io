@@ -1,5 +1,6 @@
 ---
 license: community
+betaStatus: Beta
 outline: [2, 3]
 api_docs: ./themes-api.html
 ---
@@ -22,6 +23,10 @@ end
 ```
 
 Themes are opt-in: [`themes_enabled`](./themes-api.html#themes_enabled) defaults to `false`. Without it, Avo keeps its stock appearance and ignores saved theme picks. With themes enabled and no restricted list, the picker offers all twenty-two built-ins, Paper (Avo's stock look) is the default, and each user's pick is remembered in a cookie.
+
+:::warning Beta
+Themes are a beta feature of Avo core. Their options, tokens, and generated files can still change between releases.
+:::
 
 Paper is the one theme that is a *base* rather than a look: on Paper the user picks a neutral, an accent, and a light/dark/auto scheme. Every other theme owns those three — it is drawn for one scheme and one palette, so while it is active the neutral, accent, and scheme pickers disappear, and the scheme follows the theme (pick Dracula and the interface goes dark, whatever the OS says). Pick Paper again and the pickers come back with the user's earlier choices intact, no reload needed.
 
@@ -94,7 +99,7 @@ Locking `:theme` hides the Theme section and forces the configured value. The sc
 
 A theme pick is persisted the same way as the scheme, neutral, and accent picks, through [`persistence`](./appearance-api.html#persistence). Nothing to set up for the default:
 
-- **Cookie** (default) — the pick goes into the `avo.theme` cookie, scoped to the Avo mount point.
+- **Cookie** (default) — the pick goes into the `avo.theme` cookie. It is set at path `/` with no expiry date, so it is a session cookie the browser drops when its session ends.
 - **Database** — with `persistence: :database`, `:theme` joins the settings hash: `load_settings` may return it and `save_settings` receives it alongside `:color_scheme`, `:neutral`, and `:accent`. If you already persist appearance to a JSON column, theme persistence works with no migration.
 
 ```ruby
@@ -134,6 +139,8 @@ Enable themes with `themes_enabled: true`, then restart the server and Ocean is 
 bin/rails generate avo:theme ocean_light
 bin/rails generate avo:theme ocean_dark --scheme dark
 ```
+
+<VersionReq package="avo" version="4.5.18" /> On Sprockets, Avo adds every stylesheet in `app/assets/stylesheets/avo/themes/` to the precompile list when the app boots, since the stock `link_directory ../stylesheets` line in `manifest.js` doesn't reach that folder. On `avo` 4.5.17, add `//= link avo/themes/ocean.css` to `app/assets/config/manifest.js` yourself, or every Avo page raises `AssetNotPrecompiledError`. Propshaft needs nothing.
 
 ### The theme class
 
@@ -246,7 +253,9 @@ Reference files the theme ships from the stylesheet the way you would in `avo-ov
 Use `--font-sans` for body text, `--font-heading` for headings, and `--font-description` for page-header descriptions; `--text-sm` and `--text-base` adjust the shared text sizes. Every built-in except Paper sets its own pair: Redaction 50 uses Redaction 50 for headings and Archivo for body text, and Playfair Display uses Playfair Display and Schibsted Grotesk. Playfair Display also sets `--font-description` to `var(--font-heading)`, not field help or other body text.
 
 :::warning Google Fonts and CSP
-Every built-in theme except Paper loads its fonts through Google Fonts, not bundled files. A strict CSP must allow `https://fonts.googleapis.com` in `style-src` and `https://fonts.gstatic.com` in `font-src`. If you can't load Google Fonts, override `--font-sans` and `--font-heading` in `avo-overrides.css` with self-hosted fonts.
+Every built-in theme except Paper loads its fonts from Google Fonts, not bundled files. <VersionReq package="avo" version="4.5.18" /> Avo requests only the fonts of the themes a page can show: those of every offered theme while the picker is there, and only the active theme's when `:theme` is locked. An app that offers only Paper and its own themes sends no request to Google.
+
+A strict CSP must allow `https://fonts.googleapis.com` in `style-src` and `https://fonts.gstatic.com` in `font-src`. If you can't load Google Fonts, leave the built-ins other than Paper out of [`themes`](./themes-api.html#themes) and give your own themes self-hosted fonts.
 :::
 
 Set `--color-background`, `--color-main-content-background`, `--color-sidebar-background`, and `--color-navbar-background` independently to distinguish the page surfaces. Main content and the sidebar can also carry a background image or a gradient through the [`--main-content-background-*` and `--sidebar-background-image` tokens](./appearance-api.html#background-images). A soft gradient adds depth without competing with the data; keep it low-contrast and anchor it to the bottom, since a band at the top shows behind the sticky breadcrumbs:
@@ -273,7 +282,11 @@ bin/rails generate avo:eject --partial :logo --theme ocean
 
 The theme's views directory mirrors Avo's `app/views` tree, so `app/views/avo/themes/ocean/avo/partials/_logo.html.erb` is what `render partial: "avo/partials/logo"` finds — in layouts, in partials, and inside ViewComponents. It applies per request, per user: two admins on two themes see two logos from one process.
 
-While a theme is active, its directory goes **ahead of `app/views`**. A partial the theme ships beats one you ejected into the app; if you want to customize a themed partial, eject it into the theme with `--theme` instead. Every view [prepared template](./eject-views.html#prepared-templates) (`:logo`, `:header`, `:head`, `:scripts`, and the rest) and any `app/views` path the eject generator accepts works with `--theme`; the `:avo_overrides_css` / `:avo_overrides_js` templates don't, since stylesheets and scripts are loaded by the app, not by a theme.
+While a theme is active, two directories go **ahead of `app/views`**, in this order: your app's `app/views/avo/themes/<id>/`, then the theme's own views directory, which for a gem theme is `app/views/avo/themes/<id>/` inside the gem. For a local theme the two are the same directory. A partial the theme ships beats one you ejected into the app; to customize a themed partial, eject it with `--theme` instead.
+
+<VersionReq package="avo" version="4.5.18" /> The copy always lands in your app, so this works for a gem theme or a built-in as well. When the theme ships its own version of the partial, the copy starts from that version rather than Avo's, and the page looks the same until you edit it.
+
+Every view [prepared template](./eject-views.html#prepared-templates) (`:logo`, `:header`, `:head`, `:scripts`, and the rest) and any `app/views` path the eject generator accepts works with `--theme`; the `:avo_overrides_css` / `:avo_overrides_js` templates don't, since stylesheets and scripts are loaded by the app, not by a theme.
 
 :::info Switching reloads the page
 A CSS-only theme switches by swapping a class on `<html>`. A theme with a views directory or brand assets needs the server to render again, so picking it — or leaving it — does a full page visit after the pick is saved. Hover preview still works, since it only touches the class.
