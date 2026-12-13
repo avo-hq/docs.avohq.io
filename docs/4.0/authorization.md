@@ -286,6 +286,8 @@ end
 
 The same methods authorize file fields in [actions](./actions.html) that run on the resource. An action on `Avo::Resources::Post` with `field :cover_photo, as: :file` checks `PostPolicy#upload_cover_photo?`.
 
+`upload_{FIELD_ID}?` does more than hide the upload input. A create, an update or an action leaves out a file sent for a field it refuses, and so does the [REST API](./api.html). <VersionReq package="avo" version="4.5.15" /> A Pundit policy without the method refuses, so define it on every policy whose file fields should take uploads.
+
 The [Media Library](./media-library.html#which-files-a-user-sees) asks the record's policy too. It lists and opens a file only when the file is attached to a record inside the user's policy scope that allows `show?` and `download_{FIELD_ID}?`, and it asks `update?` to rename the file and `delete_{FIELD_ID}?` to delete it. <VersionReq package="avo" version="4.5.4" />
 
 ## Limit which records a user sees

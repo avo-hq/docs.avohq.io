@@ -47,6 +47,24 @@ A Trix field with [`attachment_key`](./fields/trix.html#file-attachments) that a
 
 </Option>
 
+## `avo-nested` 4.5.4 · `avo-ai` 4.5.11 · `avo-mcp_server` 4.5.10 · `avo-api` 4.5.3 <span class="tl-date">Dec 11, 2026</span> {#avo-nested-4-5-4 data-gems="avo-nested avo-ai avo-mcp_server avo-api" data-date="2026-12-11" data-releases="avo-nested@4.5.4 avo-ai@4.5.11 avo-mcp_server@4.5.10 avo-api@4.5.3"}
+
+<Option headingSize="3" name="Nested forms, the AI assistant and MCP clients write only the fields the form shows">
+
+#### Breaking Change
+
+These gems now follow the rule `avo` 4.5.14 brought to the panel's own saves: [a save writes only the fields its form shows](#a-save-writes-only-the-fields-its-form-shows). Before, a hand-built request could still write a field the form hides through them. The advisory is [GHSA-82f6-4v95-fqj3](https://github.com/avo-hq/avo/security/advisories/GHSA-82f6-4v95-fqj3).
+
+- **`avo-nested`**: a [nested form](./associations/has_many.html#nested-in-forms) row writes only the child fields it renders, and never the `belongs_to` pointing back at the parent, so a row can't move a child to another parent. A nested field in a panel or tab the parent's form hides takes no rows.
+- **`avo-ai`** and **`avo-mcp_server`**: a create or an update refuses a field in a panel, card, tab or tab group that the resource's <New /> or <Edit /> form hides, as it refuses a name that doesn't exist. A create judges those containers on a new record.
+- **`avo-api`**: the `create` and `update` views of [`_schema`](./api.html#one-resource-s-fields) leave out such a field too, so they list only what a write takes.
+
+#### Action Required
+
+None for fields the forms show. The assistant and MCP clients now refuse a field in a hidden container by name. A nested row leaves out, with no error, a child field it doesn't render and the `belongs_to` back to the parent, and a nested field in a hidden container saves no rows. If a script, a prompt or a client relied on writing one of these, show the field on the <New /> or <Edit /> form, or move it out of the container that hides it.
+
+</Option>
+
 ## `avo` 4.5.15 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-15 data-gems="avo" data-date="2026-12-11" data-version="4.5.15"}
 
 <Option headingSize="3" name="A file field's upload policy also refuses a save and an action">
@@ -105,6 +123,8 @@ end
 ```
 
 A dropped value raises no error. The form still saves, and a create fails validation instead when the value is required. Rails logs `Unpermitted parameter: :population` in development and test and nothing in production, unless your app sets `config.action_controller.action_on_unpermitted_parameters = :raise`.
+
+Also look for a container `visible` block that reads a value the same form changes, such as `-> { resource.record.status == "running" }`. The save asks it about the record as it was loaded. So when a failed save re-renders the form with that panel showing, what the admin types into the panel is not saved until the record holds that value. Keep such a container shown on the forms, as the panel's [`visible`](./fields-layout-api.html#visible) option describes.
 
 </Option>
 
@@ -205,6 +225,45 @@ config.per_page_steps = [12, 24, 48, 72, 200] # [!code focus]
 
 </Option>
 
+<Option headingSize="3" name="The `:id` discreet information item shows the record's `to_param`">
+
+#### Breaking Change
+
+The [`:id`](./discreet-information-api.html#id) item of `discreet_information` now shows the record's `to_param`, the value in its URL ([#5139](https://github.com/avo-hq/avo/pull/5139)). Before, it showed the primary key. Nothing changes on a model that keeps Rails' own `to_param`. On a model with friendly_id slugs or prefixed ids, the ID next to the title now shows the slug or the prefixed id.
+
+#### Action Required
+
+None, unless your admins read the primary key there. Show it with your own key-value item:
+
+```ruby
+# app/avo/resources/post.rb
+self.discreet_information = :id # [!code --]
+self.discreet_information = {as: :key_value, key: "ID", value: -> { record.id }} # [!code ++]
+```
+
+</Option>
+
+## `avo-ai` 4.5.4 · `avo-mcp_server` 4.5.4 · `avo-kanban` 4.5.1 · `avo-audit_logging` 4.5.2 <span class="tl-date">Dec 8, 2026</span> {#avo-ai-4-5-4 data-gems="avo-ai avo-mcp_server avo-kanban avo-audit_logging" data-date="2026-12-08" data-releases="avo-ai@4.5.4 avo-mcp_server@4.5.4 avo-kanban@4.5.1 avo-audit_logging@4.5.2"}
+
+<Option headingSize="3" name="Writes from the assistant, MCP, Kanban and undo go through the resource's `save_record` and `destroy_record`">
+
+#### Breaking Change
+
+A resource's [`new_record`, `save_record` and `destroy_record`](./resources.html#change-how-records-are-saved-or-destroyed) now run for these writes, as they do in the panel. Before, each gem saved or destroyed the model directly.
+
+- **`avo-ai`**: the assistant's creates, updates, deletes, imports and undos.
+- **`avo-mcp_server`**: `create_record`, `update_record` and `delete_record`.
+- **`avo-kanban`**: moving a card to another column.
+- **`avo-audit_logging`**: **Undo change**. A `save_record` that fails rolls the whole undo back.
+
+So a resource that archives in `destroy_record` now archives on a delete from the chat or an MCP client, where the row used to be removed ([avo#5095](https://github.com/avo-hq/avo/issues/5095)).
+
+#### Action Required
+
+None, unless a resource defines `new_record`, `save_record` or `destroy_record`. Check that each one does what you want for these writes too. Code meant only for the panel's own requests belongs in the controller's [`save_record_action`](./controllers-api.html#save_record_action) or [`destroy_record_action`](./controllers-api.html#destroy_record_action).
+
+</Option>
+
 ## `avo` 4.5.4 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-4 data-gems="avo" data-date="2026-12-07" data-version="4.5.4"}
 
 <Option headingSize="3" name="The Media Library follows your record policies">
@@ -293,6 +352,18 @@ The `avo.per_page` translation, shown in the pagination's per page menu, now ren
 #### Action Required
 
 If you overrode `avo.per_page` with HTML in it, remove the tags. A translation with no HTML needs no change.
+
+</Option>
+
+<Option headingSize="3" name="A record created through a parent is attached only from that parent's panel">
+
+#### Breaking Change
+
+A record created from an association panel's **Create new** button is attached to the parent its form names in the `via_*` params only when the parent's resource has a panel for it over that association and the user may [create from that panel](./authorization.html#authorize-association-controls). A `has_one` panel counts only while it is visible and empty. `create?` is then asked again with the parent set. Before, the `via_*` params could name any parent over any `belongs_to`, and the parent was written after the form's fields, past a [`disabled`](./field-options-api.html#disabled) field or one the resource doesn't declare. The advisory is [GHSA-588g-rm6g-9xrw](https://github.com/avo-hq/avo/security/advisories/GHSA-588g-rm6g-9xrw).
+
+#### Action Required
+
+None for the panels' own **Create new** buttons. A link you build yourself with `via_record_id` to a parent whose resource has no such panel now creates the record without that parent, unless the record's own `belongs_to` field is editable on the form, which then posts it. Over a join table (`has_many :through`, `has_and_belongs_to_many`) the link has to carry the same `via_relation` as the panel's own. See [`via_record`](./controllers-api.html#via_record).
 
 </Option>
 

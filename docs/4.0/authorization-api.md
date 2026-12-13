@@ -414,9 +414,10 @@ Inside a Pundit policy, each delegate is called as `CommentPolicy.new(user, reco
 
 <Option name="`upload_{FIELD_ID}?`" headingSize="3">
 
-Controls whether a file can be uploaded to the field.
+Controls whether a file can be uploaded to the field. When it refuses, the form draws no upload input for the field, and a create, an update or an action leaves out a file sent for it. <VersionReq package="avo" version="4.5.15" /> A file sent through the [REST API](./api.html) is left out the same way, and the [AI assistant](./ai.html) asks the method before it attaches a file.
 
 - **Type:** `Boolean`
+- **Missing method:** a Pundit policy that doesn't define it refuses, whether `explicit_authorization` is on or off.
 
 </Option>
 

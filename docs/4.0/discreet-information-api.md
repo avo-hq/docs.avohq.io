@@ -32,7 +32,7 @@ end
 
 <Option name="`:id`" headingSize="3">
 
-Displays the record's `to_param` as a key-value pair labeled `ID`. That's the value in the record's URL. It's the primary key unless your model overrides `to_param`, as it does with friendly_id slugs or prefixed ids.
+Displays the record's `to_param` as a key-value pair labeled `ID`. <VersionReq package="avo" version="4.5.11" /> That's the value in the record's URL. It's the primary key unless your model overrides `to_param`, as it does with friendly_id slugs or prefixed ids.
 
 ```ruby
 self.discreet_information = :id

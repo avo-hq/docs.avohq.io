@@ -86,8 +86,30 @@ panel title: "User information", visible: -> { resource.record.enabled? } do
 end
 ```
 
+The block also decides what a save writes. <VersionReq package="avo" version="4.5.14" /> A field inside a panel the form hides is not written when the form is saved. The save asks the block again: an update with the record as it was loaded, before the submitted values are assigned, and a create on the `new` view with a new record holding the form's default values. `params` are the save request's. See [A save writes only the fields its form shows](./upgrade.html#a-save-writes-only-the-fields-its-form-shows).
+
 - **Type:** Boolean or Proc
 - **Default:** `true`
+
+:::warning A block that reads a value the same form changes
+Take a panel with `visible: -> { resource.record.status == "running" }`. An admin sets the status to "running" on a record that is "waiting" and saves, and another field fails validation. The form comes back with the panel showing, because it now draws the values they typed. What they type into the panel is not saved by the next save, with no error, and stays unsaved until the record itself is "running". A field's own [`visible`](./field-options-api.html#visible) block works the same way.
+
+To let the form fill such a panel, keep it shown on the forms and let the block decide on the <Show /> page only:
+
+```ruby
+panel title: "Running", visible: -> { resource.view.form? || resource.record.status == "running" } do
+  field :budget, as: :text
+end
+```
+
+With the `avo-reactive_fields` add-on you can put the condition on the field instead, with [`react_on`](./field-options-api.html#react_on). The field shows as soon as the status changes, and a save writes it whatever the stored record says.
+
+```ruby
+panel title: "Running" do
+  field :budget, as: :text, react_on: :status, visible: -> { resource.record.status == "running" }
+end
+```
+:::
 
 </Option>
 
@@ -101,7 +123,7 @@ Panels also accept the standard view-visibility options (`only_on`, `except_on`,
 card(title: nil, **args, &block)
 ```
 
-A lightweight grouping that sections fields visually without opening a full panel. Unlike `sidebar`, `card` can be placed at the root level, inside a `panel`, inside a `sidebar`, or inside a `tab`. Takes `title` and `description` (same as [`panel`](#panel)).
+A lightweight grouping that sections fields visually without opening a full panel. Unlike `sidebar`, `card` can be placed at the root level, inside a `panel`, inside a `sidebar`, or inside a `tab`. Takes `title`, `description` and `visible` (same as [`panel`](#panel)). When `visible` hides the card, a save leaves out the fields inside it, as it does for a [panel](#visible).
 
 ```ruby
 card title: "Personal information" do
@@ -213,6 +235,8 @@ tabs visible: -> { resource.record.enabled? } do
   end
 end
 ```
+
+The block also decides what a save writes, as a [panel's `visible`](#visible) does. <VersionReq package="avo" version="4.5.14" /> A field inside a hidden group or tab is not written when the form is saved. The save asks the block before the submitted values are assigned, so a block that reads a value the same form changes needs the same care.
 
 - **Type:** Boolean or Proc
 - **Default:** `true`
