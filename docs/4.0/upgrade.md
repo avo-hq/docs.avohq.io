@@ -29,7 +29,7 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
-## `avo` 4.5.18 <span class="tl-date">Unreleased</span> {#avo-4-5-18 data-gems="avo" data-version="4.5.18"}
+## `avo` 4.5.18 <span class="tl-date">Dec 13, 2026</span> {#avo-4-5-18 data-gems="avo" data-date="2026-12-13" data-version="4.5.18"}
 
 <Option headingSize="3" name="A Trix editor a resource tool or an action draws uploads again">
 
