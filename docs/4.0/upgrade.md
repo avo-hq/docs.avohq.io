@@ -80,7 +80,7 @@ A field the <Edit /> form [disables](./field-options-api.html#disabled) keeps it
 
 None for Trix and file fields declared on the resource and shown on the <Edit /> form.
 
-A Trix field with [`attachment_key`](./fields/trix.html#file-attachments) that a resource tool or an action draws, over an attachment no field on the <Edit /> form writes, now has its uploads refused. Show a field that writes that attachment on the <Edit /> form, or leave out `attachment_key` so the editor [uploads without attaching to the record](./fields/trix.html#attachments-without-an-attachment-key).
+A Trix field with [`attachment_key`](./fields/trix.html#file-attachments) that a resource tool or an action draws, over an attachment no field on the <Edit /> form writes, has its uploads refused in this release. `avo` `4.5.18` accepts them again, so upgrade to it instead of changing the field. The editor sends a signed proof that Avo drew it for that record and attachment, and a hand-built upload without one is still refused.
 
 </Option>
 

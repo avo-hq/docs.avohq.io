@@ -18,7 +18,7 @@ A nested form in `avo-advanced` `3.35.13` saves from each row only the fields th
 
 ### Action Required
 
-None for Trix and file fields declared on the resource and shown on the <Edit /> form. A Trix field with `attachment_key` that a resource tool or an action draws, over an attachment no field on the <Edit /> form writes, now has its uploads refused. Show a field that writes that attachment on the <Edit /> form.
+None for Trix and file fields declared on the resource and shown on the <Edit /> form. A Trix field with `attachment_key` that a resource tool or an action draws, over an attachment no field on the <Edit /> form writes, has its uploads refused in this release. `avo` `3.35.14` accepts them again, so upgrade to it instead of changing the field.
 
 </Option>
 
