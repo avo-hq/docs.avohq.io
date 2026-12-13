@@ -11,6 +11,8 @@ docs/.vuepress/dist
 docs/.vitepress/dist
 docs/.vitepress/cache
 settings.json
+!.amp/settings.json
+!.claude/settings.json
 
 docs/public/2.0/llms-full.txt
 docs/public/3.0/llms-full.txt
