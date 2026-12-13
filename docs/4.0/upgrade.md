@@ -29,6 +29,16 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.18 <span class="tl-date">Unreleased</span> {#avo-4-5-18 data-gems="avo" data-version="4.5.18"}
+
+<Option headingSize="3" name="A Trix editor a resource tool or an action draws uploads again">
+
+A [Trix](./fields/trix.html) field with [`attachment_key`](./fields/trix.html#file-attachments) attaches uploads again when a resource tool draws it with [`avo_edit_field`](./native-field-components.html#save-a-field-the-form-hides), or when an action shows it. Since `avo` `4.5.17` those uploads were refused whenever no field on the <Edit /> form writes that attachment. Avo now gives each editor it draws a signed proof for that record and attachment, and the upload sends it along. An upload without the proof is judged as before, so an editor you write by hand over such an attachment stays refused.
+
+**Action required:** None. If you worked around [the `4.5.17` change](#a-file-upload-or-delete-needs-a-field-the-page-shows) by showing a field on the <Edit /> form or leaving out `attachment_key`, you can undo that.
+
+</Option>
+
 ## `avo-api` 4.5.4 · `avo-mcp_server` 4.5.11 <span class="tl-date">Dec 12, 2026</span> {#avo-api-4-5-4 data-gems="avo-api avo-mcp_server" data-date="2026-12-12" data-releases="avo-api@4.5.4 avo-mcp_server@4.5.11"}
 
 <Option headingSize="3" name="A read leaves out a field in a panel or tab the page hides">
@@ -80,7 +90,7 @@ A field the <Edit /> form [disables](./field-options-api.html#disabled) keeps it
 
 None for Trix and file fields declared on the resource and shown on the <Edit /> form.
 
-A Trix field with [`attachment_key`](./fields/trix.html#file-attachments) that a resource tool or an action draws, over an attachment no field on the <Edit /> form writes, has its uploads refused in this release. `avo` `4.5.18` accepts them again, so upgrade to it instead of changing the field. The editor sends a signed proof that Avo drew it for that record and attachment, and a hand-built upload without one is still refused.
+A Trix field with [`attachment_key`](./fields/trix.html#file-attachments) that a resource tool or an action draws, over an attachment no field on the <Edit /> form writes, has its uploads refused in this release. [`avo` `4.5.18`](#a-trix-editor-a-resource-tool-or-an-action-draws-uploads-again) accepts them again from an editor a resource tool draws with `avo_edit_field` and from an action's Trix field, so upgrade instead of changing the field. An editor you write by hand stays refused.
 
 </Option>
 
