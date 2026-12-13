@@ -6,7 +6,7 @@ api_docs: ./themes-api.html
 
 # Themes
 
-<VersionReq version="4.3.11" />
+<VersionReq package="avo" version="4.5.17" />
 
 A theme is a named, finished look for Avo: a stylesheet drawn for one color scheme, and optionally a set of partial overrides and brand assets, bundled under one id. When themes are enabled, Avo discovers every installed theme, lists it in the appearance picker with a live preview tile, remembers each user's pick, and applies the theme's scheme, partials, and assets only while it is active. Themes come from three places — the twenty-two Avo ships, `app/avo/themes/` in your app, and gems — and the picker treats them all the same.
 

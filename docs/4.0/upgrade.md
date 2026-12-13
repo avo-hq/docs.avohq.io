@@ -29,6 +29,43 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo-api` 4.5.4 · `avo-mcp_server` 4.5.11 <span class="tl-date">Dec 12, 2026</span> {#avo-api-4-5-4 data-gems="avo-api avo-mcp_server" data-date="2026-12-12" data-releases="avo-api@4.5.4 avo-mcp_server@4.5.11"}
+
+<Option headingSize="3" name="A read leaves out a field in a panel or tab the page hides">
+
+#### Breaking Change
+
+A read now judges a field by the [panel, card, tab or tab group](./fields-layout.html) holding it, as the <Show /> page does. A field inside a container the page hides from this user and record, through the container's own [`visible:`](./field-options-api.html#visible) block or through the views it is declared for, is no longer returned.
+
+```ruby
+# app/avo/resources/project.rb
+class Avo::Resources::Project < Avo::BaseResource
+  def fields
+    field :name, as: :text
+
+    # `margin` was returned by the API and by MCP for every caller.
+    # Now only an admin gets it, as on the Show page.
+    panel title: "Finance", visible: -> { current_user.admin? } do
+      field :margin, as: :number
+    end
+  end
+end
+```
+
+For `avo-api` that covers the index and show responses, the record a create or an update sends back, and the read views of [`_schema`](./api.html#one-resource-s-fields). For `avo-mcp_server` it covers `show_record`, `list_records` and the field names `list_resources` reports. Writes already followed the containers, in `avo` `4.5.14` and `avo-mcp_server` `4.5.10`.
+
+#### Action Required
+
+Check any client that reads a field declared inside a container with a `visible:` block. A key it used to find in the payload is absent now for the callers the page hides it from, and a client that treats a missing key as an error needs to tolerate it.
+
+A field a container hides that a client genuinely needs over the API or MCP belongs outside that container, or in one whose block is true for the token's owner. Field visibility is the only lever here: there is no API-only or MCP-only override.
+
+:::info `_schema` answers without a record
+The listing is built against a blank in-memory record, so a container block that reads the record's data is judged on that blank record. A block that raises on it is read as hiding everything and the view comes back with `"fields": []`, so guard it with `&.`. See [One resource's fields](./api.html#one-resource-s-fields).
+:::
+
+</Option>
+
 ## `avo` 4.5.17 <span class="tl-date">Dec 12, 2026</span> {#avo-4-5-17 data-gems="avo" data-date="2026-12-12" data-version="4.5.17"}
 
 <Option headingSize="3" name="A file upload or delete needs a field the page shows">
@@ -44,6 +81,33 @@ A field the <Edit /> form [disables](./field-options-api.html#disabled) keeps it
 None for Trix and file fields declared on the resource and shown on the <Edit /> form.
 
 A Trix field with [`attachment_key`](./fields/trix.html#file-attachments) that a resource tool or an action draws, over an attachment no field on the <Edit /> form writes, now has its uploads refused. Show a field that writes that attachment on the <Edit /> form, or leave out `attachment_key` so the editor [uploads without attaching to the record](./fields/trix.html#attachments-without-an-attachment-key).
+
+</Option>
+
+<Option headingSize="3" name="A field in a `tabs` block inside a panel is saved again">
+
+Field discovery now walks a [`tabs`](./fields-layout-api.html#tabs) block wherever it is declared, a [`panel`](./fields-layout-api.html#panel) or [`card`](./fields-layout-api.html#card) included. The <Edit /> form has always rendered such a block, but since `avo` `4.5.14` the save [took only the fields the form shows](#a-save-writes-only-the-fields-its-form-shows) and those fields were not among them, so edits made in them were dropped without an error.
+
+The <Index /> table is unchanged: its walk still stops at a `tabs` block, wherever it sits, so no column appears for a field inside one. A field in a tab the form hides is still refused.
+
+**Action required:** None. If you edited records through such a form on `4.5.14`, `4.5.15` or `4.5.16`, check those fields for values that never landed.
+
+</Option>
+
+<Option headingSize="3" name="The appearance picker's neutral section reads Neutral">
+
+[Themes](./themes.html) arrive in this release and bring a **Themes** section to the appearance picker, so the section listing the neutral palettes reads **Neutral** instead of **Theme**. The translation moved with it: `avo.appearance.neutrals` is now "Neutral", and `avo.appearance.themes`, `avo.appearance.theme_picker` and `avo.appearance.light_and_dark` are new. Every locale Avo ships was updated.
+
+**Action required:** None unless your app carries its own value for `avo.appearance.neutrals`, from [`bin/rails generate avo:locales`](./i18n.html#customize-the-locale) or your own translation. It still wins, so the picker keeps calling that section "Theme" next to the new "Themes" one. Update the key.
+
+```yaml
+# config/locales/avo.en.yml
+en:
+  avo:
+    appearance:
+      neutrals: Theme # [!code --]
+      neutrals: Neutral # [!code ++]
+```
 
 </Option>
 

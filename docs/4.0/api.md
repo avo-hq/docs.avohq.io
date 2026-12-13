@@ -206,6 +206,12 @@ GET    /api/resources/v1/_openapi                   # the same, as one OpenAPI d
 
 Each field's `field_type` says what to put under its `field_id` in a `POST` or `PATCH` body: see [Field value formats](#field-value-formats).
 
+<VersionReq package="avo-api" version="4.5.4" /> Every view leaves out a field the page hides with its [panel, card, tab or tab group](./fields-layout.html), the read views as well as the form ones. The listing is built against a blank in-memory record, so a container whose `visible:` block reads the record's own data is judged on that blank record here, while [a response](#field-serialization) is judged on the record it returns.
+
+:::warning A container block that cannot take a blank record empties the listing
+`_schema` has no saved record to offer a `visible:` block, only an unsaved one. A block that raises on it, `-> { record.author.admin? }` where the association is still empty, is read as hiding everything, and the view comes back with `"fields": []` rather than an error. Guard the block (`record.author&.admin?`) and the listing fills again.
+:::
+
 :::info Refusals
 - `403` with `reason: "token_entitlement"` when the token lacks the action the view is named after.
 - `403` with `reason: "policy"` when the token's owner cannot index the resource.
@@ -463,6 +469,8 @@ end
 ```
 
 Writes follow the same settings. <VersionReq package="avo" version="4.5.14" /> A create or an update takes a field only when the resource's New or Edit form shows it, so a field hidden from the forms, or placed in a panel or tab that the form leaves out, is dropped from the request.
+
+<VersionReq package="avo-api" version="4.5.4" /> Reads follow the containers too. A field inside a [panel, card, tab or tab group](./fields-layout.html) that the page hides, through the container's own `visible:` block or through the views it is declared for, is left out of the index and show responses and of what a create or an update sends back. The question is asked per record, as the <Show /> page asks it. Before, only the field's own visibility was consulted, so a field in a panel the page hid was returned anyway.
 
 A policy can also withhold a field from a user outright, with `whitelisted_fields` / `blacklisted_fields` on the resource's policy. A withheld field is absent from every response and refused on write, so a client cannot set it by naming it in a payload. `Avo::Current.interface` is `:api` for every request this add-on serves, so a policy can withhold more from a token than from the panel. See [Field authorization](./authorization.html#hide-fields-from-a-user).
 
