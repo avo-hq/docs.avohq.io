@@ -226,6 +226,8 @@ A write that is allowed is saved through your fields, the way the edit form save
 
 <VersionReq package="avo-mcp_server" version="4.5.10" /> A write takes a field only when the resource's New or Edit form shows it. A field in a panel or tab that form leaves out is refused like one that does not exist.
 
+<VersionReq package="avo-mcp_server" version="4.5.11" /> Reads follow the containers the same way. `show_record`, `list_records` and `list_resources` leave out a field the page hides with its [panel, card, tab or tab group](./fields-layout.html), whether the container is hidden by its own `visible:` block or by the view it is declared for, asked per record as the page asks it. Before, only the field's own visibility was consulted, so a field in a panel this admin never sees was returned anyway.
+
 The converse is the rule too: a field the panel **does** render this admin is returned, credentials included. There is no MCP-only redaction list — to keep something out of an AI client's reach, hide it with `visible:`, the same block that hides it from a person.
 
 When the rule is about *who* rather than *when*, the resource's policy can name the fields directly with `whitelisted_fields` / `blacklisted_fields`. A field it withholds is kept from every Avo surface at once, this one included, and cannot be widened back by a `visible:` block. `Avo::Current.interface` is `:mcp` for every call this add-on serves, so a policy that trusts the panel more than a connected client can say so in one place. See [Field authorization](./authorization.html#hide-fields-from-a-user).
