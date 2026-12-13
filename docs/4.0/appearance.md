@@ -268,7 +268,7 @@ config.appearance = {
 }
 ```
 
-No setup required. Picks are stored in a cookie scoped to the Avo mount point.
+No setup required. Picks are stored in session cookies at path `/`, with no expiry date, so the browser drops them when its session ends.
 
 ### Database
 
