@@ -345,6 +345,8 @@ These attachment authorization methods also apply to file fields in [actions](./
 <Option name="`upload_{FIELD_ID}?`">
 
 Controls whether the user can upload the attachment.
+
+<VersionReq version="3.35.11" /> When it refuses, a create, an update or an action also leaves out a file sent for the field. Before, it only hid the upload input.
 </Option>
 
 <Option name="`download_{FIELD_ID}?`">
