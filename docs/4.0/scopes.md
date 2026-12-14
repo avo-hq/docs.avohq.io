@@ -270,6 +270,28 @@ end
 
 The header follows every tab change, including on a [lazy-loaded index](./resources-api.html#self.index_view_loading) from `avo` <Version version="4.3.11" />.
 
+## Give each tab its own URL
+
+<VersionReq package="avo-scopes" version="4.5.3" />
+
+A tab link keeps the current page's query params, so a sort or a search survives a tab change. That goes wrong when each scope stands for a saved view whose id lives in the URL: going from one view to the next carries the old view's id and filters along. Give the scope [`url_params`](./scopes-api.html#url_params) and its tab opens the view's own URL:
+
+```ruby{5}
+# app/avo/scopes/my_list.rb
+class Avo::Scopes::MyList < Avo::Scopes::BaseScope
+  self.name = "My list"
+  self.scope = -> { query.where(saved_list: SavedList.mine(current_user)) }
+  self.url_params = -> { {list_id: SavedList.mine(current_user).to_param, filters: nil} }
+end
+```
+
+The tab sets `list_id` to this list and drops the previous list's filters. Name the param of the filters you use: `filters` holds [dynamic filters](./dynamic-filters.html) and `encoded_filters` holds [basic filters](./basic-filters.html).
+
+- Read the view's id from the scope's own data, as above, never from `params`. `params` is the request of the tab the user is leaving.
+- The `All` tab has no `url_params` and keeps the current params, view id included. When `All` must not carry it, [remove the "All" scope](#remove-the-all-scope) and register an all-records scope of your own that sets `list_id: nil`.
+- `nil` removes a param from the link only. With [persistence](./customization.html#persist-ui-state) on, Avo restores filters and sorting from the session when their params are missing, so a tab that must start clean also sets `reset_filter: true`, `reset_dynamic_filters: true` or `reset_sorting: true`.
+- The proc runs for each tab on every render. [Counters](#show-record-counts) ignore `url_params`: a count always covers the whole scope.
+
 ## Full example
 
 ```ruby

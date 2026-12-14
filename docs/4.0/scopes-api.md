@@ -330,6 +330,27 @@ The same **display only** caveat as [`field_whitelist`](#field_whitelist) applie
 
 </Option>
 
+<Option name="`url_params`">
+
+Query params for the scope's own tab link, merged over the params the tab keeps from the current URL. A key replaces the kept param of the same name, a nested one such as `filters` or `encoded_filters` as a whole, and `nil` removes it. `scope` and `page` stay Avo's, so the tab always opens its own scope on page 1. Accepts a hash or a proc, resolved through the [execution context](#execution-context) on every render.
+
+<VersionReq package="avo-scopes" version="4.5.3" />
+
+```ruby
+# app/avo/scopes/my_list.rb
+class Avo::Scopes::MyList < Avo::Scopes::BaseScope
+  self.scope = -> { query.where(saved_list: SavedList.mine(current_user)) }
+  self.url_params = -> { {list_id: SavedList.mine(current_user).to_param, filters: nil} }
+end
+```
+
+- **Type:** Hash or Proc
+- **Default:** `nil`, the tab keeps the current query params
+
+The `All` tab takes no `url_params`. See [Give each tab its own URL](./scopes.html#give-each-tab-its-own-url) for the saved-views recipe and its limits.
+
+</Option>
+
 ## Registration options
 
 Options passed when registering a scope on a resource, inside the `scopes` method.
