@@ -133,7 +133,7 @@ config.time_format = "HH:mm"
 
 <Option name="`field_defaults`" headingSize="3">
 
-The options every field of a type starts with, keyed by the field type you pass to `as:`. A field's own options win, `false` and `nil` included. See [Field defaults](./customization.html#field-defaults). <VersionReq package="avo" version="4.4.5" />
+The options every field of a type starts with, keyed by the field type you pass to `as:`. A field's own options win, `false` and `nil` included. See [Field defaults](./customization.html#field-defaults). <VersionReq package="avo" version="4.5.19" />
 
 ```ruby
 config.field_defaults = {

@@ -88,7 +88,7 @@ The options change Index and Show only. The picker on New and Edit uses [flatpic
 
 ## Field defaults
 
-To give every field of a type the same options, set them once in the initializer instead of repeating them on each field. Key them by the field type you pass to `as:`. <VersionReq package="avo" version="4.4.5" />
+To give every field of a type the same options, set them once in the initializer instead of repeating them on each field. Key them by the field type you pass to `as:`. <VersionReq package="avo" version="4.5.19" />
 
 ```ruby
 # config/initializers/avo.rb
@@ -117,6 +117,7 @@ A few things to keep in mind:
 - A field declared without `as:` is a `text` field, so it gets the `text` defaults.
 - A field declared with a class, like `as: Avo::Fields::TextField`, gets the defaults of that class's field name (`text`). For a [custom field](./custom-fields.html), use the name you pass to `as:`.
 - The defaults aren't deep merged. A field that sets its own `html:` replaces the default `html:` hash.
+- The defaults reach every field of the type, the ones Avo and its add-ons declare included. A `text` default also shows on the [Media Library](./media-library.html) form, and a `select` default on the attach modal.
 
 ## Resource Index view
 
