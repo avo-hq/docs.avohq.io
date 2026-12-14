@@ -35,7 +35,7 @@ prompt: |
   - Write a policy for each resource that has none, giving the access people have today and no more. Before authorization, anyone who can sign in to Avo can do everything. List each policy in the report so I can tighten it.
 
   5. Onboard the AI assistant
-  Out of the box it knows Avo, not this app. Run the `avo-ai-onboarding` skill ("Onboard the Avo AI assistant onto this app."). It audits the app, checks what it thinks the app is with me, interviews me in short rounds, writes `app/prompts/avo/ai/chat_agent/app_context.txt.erb`, and adds `def chip` to the resources people look up. Ask, don't guess.
+  Out of the box it knows Avo, not this app. Follow "Teach the assistant your app" on https://docs.avohq.io/4.0/ai.html#teach-the-assistant-your-app step by step: run the `avo-ai-onboarding` skill it describes (the same as "Onboard the Avo AI assistant onto this app."), let it audit the app with `bin/rails avo:ai:inventory`, check what it thinks the app is with me, interview me in short rounds, write `app/prompts/avo/ai/chat_agent/app_context.txt.erb`, and add `def chip` to the resources people look up. Ask, don't guess, and keep the file to structure only, never a record's values or a secret.
 
   6. Check and report
   - Boot the app and load Avo. Confirm `bin/rails routes` lists `/avo/mcp` and the API under `/api`. Run the test suite again and compare it with the baseline.
