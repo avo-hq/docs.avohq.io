@@ -225,7 +225,7 @@ const config = {
           text: "Configuration",
           items: [
             { text: "Installation", link: "/4.0/installation.html" },
-            { text: "Install with a coding agent", link: "/4.0/agent-installation.html" },
+            { text: "Manual installation", link: "/4.0/manual-installation.html" },
             { text: "Routing", link: "/4.0/routing.html" },
             { text: "Gem server authentication", link: "/4.0/gem-server-authentication.html" },
             { text: "License troubleshooting", link: "/4.0/license-troubleshooting.html" },

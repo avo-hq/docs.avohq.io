@@ -22,7 +22,7 @@ Entries are in release order, newest first. Find the release you're on, then wor
 
 To see which versions you run, open your app's [status page](./license-troubleshooting.html#check-the-license-status-page) at `/avo/status` (or `/<your mount path>/status`). It lists every Avo gem you have installed and marks the ones with a newer release.
 
-Upgrading with an AI coding agent? Copy the prompt under the title and give it to your agent **before** you run [`bin/rails avo:update`](./installation.html#update-avo), so it can record the versions you're upgrading from.
+Upgrading with an AI coding agent? Copy the prompt under the title and give it to your agent **before** you run [`bin/rails avo:update`](./manual-installation.html#update-avo), so it can record the versions you're upgrading from.
 
 To open this page at your release, add `?since=` with a date or a gem version: `upgrade.html?since=2026-10-14` or `upgrade.html?since=avo@4.3.2`.
 :::
