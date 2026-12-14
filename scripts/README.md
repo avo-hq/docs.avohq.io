@@ -253,8 +253,6 @@ The tool includes comprehensive error handling:
 yarn test
 ```
 
-This runs `scripts/generate-docs-map.test.js`, which builds the 4.0 docs map through the config parser and checks the result.
-
 ## Troubleshooting
 
 ### Common Issues
