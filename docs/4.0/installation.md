@@ -4,7 +4,7 @@ prompt: |
   Install Avo in this Rails app and set it up with every add-on, AI included. Use ${link} and the pages it links to as the source of truth, and follow the skills that ship inside the installed Avo gems over what you remember about Avo. You may run shell commands (bundle, the generators, migrations, the test suite, git) without asking each time. Ask before anything destructive.
 
   1. Before you change anything
-  - Ask me once, in one message: my Avo license key and where to keep it (an environment variable or Rails credentials), whether Bundler on this machine has my gem server token (https://docs.avohq.io/4.0/gem-server-authentication.html), which LLM provider the AI chat should use, and which environment variable holds that key. Never write a secret into a file git tracks.
+  - Ask me once, in one message: my Avo license key (I find it, or start a new one, at https://avohq.io/licenses) and where to keep it (an environment variable or Rails credentials), whether Bundler on this machine has my gem server token (https://docs.avohq.io/4.0/gem-server-authentication.html), which LLM provider the AI chat should use, and which environment variable holds that key. Never write a secret into a file git tracks.
   - Check the app against the Requirements on https://docs.avohq.io/4.0/manual-installation.html#requirements. The AI chat needs PostgreSQL.
   - Create a branch and run the test suite for a baseline. If it's red, stop and tell me. Commit after each step.
 
@@ -12,7 +12,7 @@ prompt: |
   - If the Gemfile has no Avo gems, add `avo` and every add-on below, all at ">= 4.0.0", with the add-ons inside `source "https://packager.dev/avo-hq/" do ... end`. Add `avo-cli` to the development group. Run `bundle install`, then `bin/rails generate avo:install`.
     avo-advanced_search, avo-ai, avo-api, avo-audit_logging, avo-authorization, avo-calendar_view, avo-collaboration, avo-custom_controls, avo-dashboards, avo-dynamic_filters, avo-forms, avo-http_resource, avo-kanban, avo-mcp_server, avo-menu, avo-nested, avo-notifications, avo-reactive_fields, avo-record_reordering, avo-scopes
   - If Avo is already there: on Avo 3, stop and point me to https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html. On Avo 4, update with `bin/rails avo:update` (not `bundle update avo`) and add only the add-ons that are missing.
-  - If Bundler answers 403 for an add-on, my license doesn't include it. Leave it out and list it in the report.
+  - If Bundler answers 403 for an add-on, my license doesn't include it. Leave it out, list it in the report, and point me to https://avohq.io/licenses to add it.
   - Set `config.license_key` from where I chose, and install the Avo skills with `bin/rails generate avo:skills`.
 
   3. Run each add-on's installer
@@ -62,7 +62,7 @@ It works on a branch and commits after each step, so you can review the result l
 
 ## Have these ready
 
-- Your license key. No license yet? Start a trial from [avohq.io/pricing](https://avohq.io/pricing).
+- Your license key, from [avohq.io/licenses](https://avohq.io/licenses). No license yet? Start one there.
 - Your [gem server token](./gem-server-authentication.html), set up for Bundler on the machine the agent runs on.
 - An API key for an LLM provider [RubyLLM](https://rubyllm.com) supports (OpenAI, Anthropic, Gemini and others).
 - PostgreSQL. The AI chat stores its conversations there.
