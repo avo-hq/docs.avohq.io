@@ -39,7 +39,7 @@ Then tell Avo who the user is, so policies, audit logs, and the profile widget c
 - **No user model yet:** [HTTP basic authentication](./guides/basic-authentication.html) protects a small internal panel in a few lines.
 - **Admins and developers:** Avo's [user roles](./authentication.html#user-roles) control what `is_admin?` and `is_developer?` unlock, such as the debug pages.
 - **Sign out:** point Avo at your [sign-out route](./authentication.html#customize-the-sign-out-link).
-- **Different path or subdomain:** see [Routing](./routing.html) and [Mount Avo to a subdomain](./installation.html#mount-avo-to-a-subdomain).
+- **Different path or subdomain:** see [Routing](./routing.html) and [Mount Avo to a subdomain](./manual-installation.html#mount-avo-to-a-subdomain).
 
 ### 2. Decide who can do what
 

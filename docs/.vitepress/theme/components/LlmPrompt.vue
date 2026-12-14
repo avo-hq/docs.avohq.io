@@ -90,15 +90,17 @@ function copy() {
   white-space: pre-wrap;
   word-break: break-word;
   overflow: hidden;
-  /* Collapsed: one row, faded out at the bottom */
-  max-height: 1.5em;
-  mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, black 30%, transparent 100%);
+  /* Collapsed: two rows, the second faded out */
+  max-height: 3em;
+  mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
   transition: max-height 0.25s ease;
 }
 
-.llm-prompt:hover .llm-prompt__text {
-  max-height: 120em;
+.llm-prompt:hover .llm-prompt__text,
+.llm-prompt:focus-visible .llm-prompt__text {
+  /* ponytail: a ceiling, not "none", so the open still animates; raise it if a prompt outgrows it */
+  max-height: 1000em;
   mask-image: none;
   -webkit-mask-image: none;
 }
