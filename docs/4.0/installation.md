@@ -4,7 +4,11 @@ prompt: |
   Install Avo in this Rails app and set it up with every add-on, AI included. Use ${link} and the pages it links to as the source of truth, and follow the skills that ship inside the installed Avo gems over what you remember about Avo. You may run shell commands (bundle, the generators, migrations, the test suite, git) without asking each time. Ask before anything destructive.
 
   1. Before you change anything
-  - Ask me once, in one message: my Avo license key (I find it, or start a new one, at https://avohq.io/licenses) and where to keep it (an environment variable or Rails credentials), whether Bundler on this machine has my gem server token (https://docs.avohq.io/4.0/gem-server-authentication.html), which LLM provider the AI chat should use, and which environment variable holds that key. Never write a secret into a file git tracks.
+  - Find the keys yourself, and ask me only for what you can't find. Check that each one is set, but never print a value, and never copy one into a file git tracks. If a key is only in a shell rc file, load it from there for the commands that need it.
+    - Gem server token: `bundle config get packager.dev` (it covers ~/.bundle/config, the app's .bundle/config and BUNDLE_PACKAGER__DEV in the environment), then BUNDLE_PACKAGER__DEV in my shell rc files (~/.zshrc, ~/.zprofile, ~/.bashrc, ~/.bash_profile, ~/.profile, ~/.config/fish/config.fish).
+    - License key: `config.license_key` in config/initializers/avo.rb, AVO_LICENSE_KEY in the environment, the app's .env files, my shell rc files, and the app's Rails credentials. Leave it where you found it, and have `config.license_key` read it from there (ENV["AVO_LICENSE_KEY"] for an environment variable).
+    - LLM provider key: ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY in the same places. Use the provider whose key you find. If you find more than one, use the first in that order and say so in the report.
+  - Then ask me once, in one message, for whatever is still missing. For a missing license key or gem server token, point me to https://avohq.io/licenses.
   - Check the app against the Requirements on https://docs.avohq.io/4.0/manual-installation.html#requirements. The AI chat needs PostgreSQL.
   - Create a branch and run the test suite for a baseline. If it's red, stop and tell me. Commit after each step.
 
@@ -13,12 +17,12 @@ prompt: |
     avo-advanced_search, avo-ai, avo-api, avo-audit_logging, avo-authorization, avo-calendar_view, avo-collaboration, avo-custom_controls, avo-dashboards, avo-dynamic_filters, avo-forms, avo-http_resource, avo-kanban, avo-mcp_server, avo-menu, avo-nested, avo-notifications, avo-reactive_fields, avo-record_reordering, avo-scopes
   - If Avo is already there: on Avo 3, stop and point me to https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html. On Avo 4, update with `bin/rails avo:update` (not `bundle update avo`) and add only the add-ons that are missing.
   - If Bundler answers 403 for an add-on, my license doesn't include it. Leave it out, list it in the report, and point me to https://avohq.io/licenses to add it.
-  - Set `config.license_key` from where I chose, and install the Avo skills with `bin/rails generate avo:skills`.
+  - Set `config.license_key` to read the key from where you found it, and install the Avo skills with `bin/rails generate avo:skills`.
 
   3. Run each add-on's installer
   For each add-on you added, follow the installation section on its docs page. The ones with an install command:
   - avo-authorization: add `pundit`, run `bin/rails g pundit:install` if there's no `ApplicationPolicy`, and set `config.authorization_client = :pundit`.
-  - avo-ai: `bin/rails generate avo:ai install`. Read the provider key in `config/initializers/ruby_llm.rb` from the environment variable I named, run `bin/rails ruby_llm:load_models`, and add the AI section to the menu.
+  - avo-ai: `bin/rails generate avo:ai install`. Read the provider key in `config/initializers/ruby_llm.rb` from the environment variable you found, run `bin/rails ruby_llm:load_models`, and add the AI section to the menu.
   - avo-mcp_server: `bin/rails generate avo:mcp_server install`. Put `mount_avo_mcp_server` outside the authentication block and before `mount_avo`, set `config.mcp_server.enabled = true`, and add `Avo::McpServer::ConnectionPolicy` from the MCP page's Full example.
   - avo-api: `bin/rails generate avo_api:install`, then `mount_avo_api` in the routes.
   - avo-audit_logging: `bin/rails generate avo:audit_logging install`.
@@ -67,7 +71,7 @@ It works on a branch and commits after each step, so you can review the result l
 - An API key for an LLM provider [RubyLLM](https://rubyllm.com) supports (OpenAI, Anthropic, Gemini and others).
 - PostgreSQL. The AI chat stores its conversations there.
 
-The agent asks for all of it in one message at the start, and never writes a key into a file git tracks.
+The agent looks for each key itself, in your Bundler config, your environment, your shell rc files, the app's `.env` files and its Rails credentials. It asks you, once, only for what it can't find, and never writes a key into a file git tracks.
 
 ## Install by hand instead
 
