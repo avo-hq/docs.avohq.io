@@ -35,7 +35,7 @@ end
 class Avo::Resources::Link < Avo::BaseResource
   self.search = {
     query: -> {
-      query.ransack(title_cont: q).result(distinct: false)
+      query.ransack(title_i_cont: q).result(distinct: false)
     },
     item: -> {
       {title: record.title, description: record.url}
@@ -58,7 +58,7 @@ class Avo::Resources::Review < Avo::BaseResource
       as: :belongs_to,
       searchable: {
         query: -> {
-          query.ransack(name_cont: q).result(distinct: false)
+          query.ransack(name_i_cont: q).result(distinct: false)
         },
         item: -> {
           {title: "Reviewer: #{record.first_name}", description: record.email}
@@ -89,7 +89,7 @@ Proc that filters records as the user types.
 class Avo::Resources::Review < Avo::BaseResource
   def fields
     field :user, as: :belongs_to, searchable: {
-      query: -> { query.ransack(name_cont: q).result(distinct: false) }
+      query: -> { query.ransack(name_i_cont: q).result(distinct: false) }
     }
   end
 end
@@ -110,8 +110,8 @@ class Avo::Resources::Comment < Avo::BaseResource
       searchable: {
         query: -> {
           case query.klass.name
-          when "Post"    then query.ransack(body_cont: q).result(distinct: false)
-          when "Project" then query.ransack(name_cont: q).result(distinct: false)
+          when "Post"    then query.ransack(body_i_cont: q).result(distinct: false)
+          when "Project" then query.ransack(name_i_cont: q).result(distinct: false)
           end
         }
       }

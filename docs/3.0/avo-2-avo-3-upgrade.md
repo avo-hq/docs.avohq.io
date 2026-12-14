@@ -359,7 +359,7 @@ class Avo::Resources::User < Avo::BaseResource
   self.search = {
     query: -> {
       query.order(created_at: :desc)
-        .ransack(first_name_cont: params[:q], last_name_cont: params[:q], m: "or")
+        .ransack(first_name_i_cont: params[:q], last_name_i_cont: params[:q], m: "or")
         .result(distinct: false)
     },
     item: -> do

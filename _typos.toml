@@ -1,0 +1,11 @@
+[files]
+# 2.0 and 3.0 are frozen; the video name is linked from the 2.0 upgrade guide.
+extend-exclude = ["docs/2.0/", "docs/3.0/", "docs/public/assets/img/upgrade/2_30-2_31/view_compoent_with_upgrade.webm"]
+
+# Avo's collapsable option, the hass avocado in MCP connection names, Spanish and German locale samples.
+[default.extend-words]
+collapsable = "collapsable"
+hass = "hass"
+alternar = "alternar"
+hace = "hace"
+termine = "termine"

@@ -83,7 +83,7 @@ end
 ```
 
 :::warning `Avo::Notifications.configure` is deprecated
-<VersionReq package="avo-notifications" version="4.3.2" /> The standalone `Avo::Notifications.configure` block still works, but it logs a deprecation warning and will be removed in Avo 5. Move its options into `Avo.configure` as shown above. See the [upgrade guide](./upgrade.html#upgrade-to-avo-notifications-4-3-2).
+<VersionReq package="avo-notifications" version="4.4.0" /> The standalone `Avo::Notifications.configure` block still works, but it logs a deprecation warning and will be removed in Avo 5. Move its options into `Avo.configure` as shown above. See the [upgrade guide](./upgrade.html#upgrade-to-avo-notifications-4-4-0).
 :::
 
 See the [API reference](./notifications-api.html#configuration) for each option's type, default, and behavior.
@@ -294,7 +294,7 @@ When [`config.notifications.realtime = true`](./notifications-api.html#realtime)
 
 ### How it works
 
-Each user subscribes to their own stream through `Avo::Notifications::NotificationChannel` (`stream_for current_user`), and a notification is broadcast only to its recipient — there is no shared global stream. The `notifications-cable` Stimulus controller subscribes on page load and renders incoming Turbo Stream messages.
+The bell subscribes each user to their own signed stream (`turbo_stream_from current_user, :avo_notifications`), and a notification is broadcast only to its recipient, so there is no shared global stream. Messages travel over Turbo's own `Turbo::StreamsChannel` on your app's ActionCable connection.
 
 ### ActionCable setup
 

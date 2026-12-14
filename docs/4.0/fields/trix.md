@@ -1,6 +1,6 @@
 ---
 license: community
-demo: https://trix.avodemo.com/
+demo: https://main.avodemo.com/avo/resources/posts/new
 description: "Renders the Trix WYSIWYG editor, storing its HTML content in a string or text column."
 fieldTags: [rich text, attachments]
 outline: [2, 3]
@@ -123,7 +123,7 @@ Uploads work on the `New` form, before the record is saved, and any file type is
 
 ## Demo app
 
-We prepared a [demo](https://trix.avodemo.com/) to showcase Trix's abilities to work with Action Text and Active Storage.
+The [main demo](https://main.avodemo.com/avo/resources/posts/new) has a Trix field on posts, backed by Action Text, with uploads stored in Active Storage.
 
 ## Translate upload alerts {#javascript-alert-messages}
 

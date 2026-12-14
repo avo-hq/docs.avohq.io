@@ -18,7 +18,7 @@ Resource-level options live in the `self.search` hash on the resource class; glo
 ```ruby
 class Avo::Resources::User < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_cont: q, m: "or").result(distinct: false) },
+    query: -> { query.ransack(name_i_cont: q, m: "or").result(distinct: false) },
     item: -> { {title: record.name} },
     hide_on_global: false,
     display_count: true
@@ -39,7 +39,7 @@ The search query, executed with [`Avo::ExecutionContext`](./execution-context) w
 
 ```ruby
 self.search = {
-  query: -> { query.ransack(name_cont: q, m: "or").result(distinct: false) }
+  query: -> { query.ransack(name_i_cont: q, m: "or").result(distinct: false) }
 }
 ```
 
@@ -58,7 +58,7 @@ Configures how each result row renders in the global search palette, the direct-
 
 ```ruby
 self.search = {
-  query: -> { query.ransack(name_cont: q, m: "or").result(distinct: false) },
+  query: -> { query.ransack(name_i_cont: q, m: "or").result(distinct: false) },
   item: -> do
     {
       title: "[#{record.id}] #{record.name}",
@@ -94,11 +94,11 @@ self.search = {
 
 <Option name="`display_count`" headingSize="3">
 
-Whether the global search shows result counts in each resource's header — "Users (8 of 21)". Counting runs an extra query per resource; disable it on large datasets or when a [custom search provider](#custom-search-providers) can't count.
+Whether the global search shows result counts in each resource's header. The shown count is the number of rows the palette loaded, so a resource with fewer matches than the [`search_results_count`](#search_results_count) limit shows a single number — "Users (5)" — and costs no extra query. A resource whose results fill the limit shows how many of the total matched — "Users (8 of 21)" — and pays for one `COUNT` query to get that total. Disable it on large datasets or when a [custom search provider](#custom-search-providers) can't count.
 
 ```ruby
 self.search = {
-  query: -> { query.ransack(name_cont: q, m: "or").result(distinct: false) },
+  query: -> { query.ransack(name_i_cont: q, m: "or").result(distinct: false) },
   display_count: false
 }
 ```
@@ -125,9 +125,10 @@ A local injected into the [`query`](#query) proc identifying which surface trigg
 | `:resource` | resource-index search bar |
 | `:global` | navbar ⌘K palette and its dedicated results page |
 | `:association` | [searchable association picker](./associations/searchable) on edit forms and the attach modal |
+| `:kanban` | [kanban board](./kanban-boards) card picker |
 
 :::info
-`search_type` is injected by Avo. On a Community-only install the local is not defined and referencing it in the proc raises an error. The [kanban board](./kanban-boards) card picker also does not inject `search_type` (or a `q` local) — read the term from `params[:q]` and detect the board with `params[:for_kanban_board]`.
+`search_type` is injected by add-ons: the [global search add-on](./search.html#global-search) sets it for the index, global, and association surfaces, and the kanban board sets `:kanban`. Other callers run the proc without it: Avo's own search without the global search add-on, the [AI assistant](./ai.html), and the [MCP server](./mcp.html). Referencing it there raises an error, so guard with `defined?(search_type)`.
 :::
 
 ## Global search configuration
@@ -171,6 +172,8 @@ config.global_search = {
 Whether typing in the palette triggers the search automatically. When `false`, the dropdown still opens on focus or <kbd>Cmd</kbd> + <kbd>K</kbd>, but the user must press <kbd>Enter</kbd> to run the search and navigate to the dedicated results page.
 
 For a non-empty query, "Show all results for..." is highlighted by default. Arrow keys select a matching resource in the "Go to" section; <kbd>Enter</kbd> then opens that resource instead.
+
+The palette tells users about it. It shows "Press Enter to search" under its opening hint and beside "Show all results for...", translated in every locale Avo ships.
 
 ```ruby
 config.global_search = {
@@ -225,7 +228,7 @@ Branch on [`search_type`](#search_type) so the Array is only returned where it i
 # app/avo/resources/comment.rb
 self.search = {
   query: -> do
-    case search_type
+    case (search_type if defined?(search_type))
     when :global, :association
       [
         {_id: 1, _label: "Record One", _url: "https://example.com/1"},

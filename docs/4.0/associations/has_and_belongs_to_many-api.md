@@ -89,7 +89,7 @@ field :users, as: :has_and_belongs_to_many, scope: -> { query.where(active: true
 
 <Option name="`use_resource`">
 
-Overrides the Avo resource used for the association table and related navigation.
+Overrides the Avo resource used for the association table and related navigation. A [nested form](./has_and_belongs_to_many.html#nested-in-forms) draws and saves its rows with this resource too. <VersionReq package="avo" version="4.5.11" /> <VersionReq package="avo-nested" version="4.5.3" />
 
 ```ruby
 field :users, as: :has_and_belongs_to_many, use_resource: "Avo::Resources::User"
@@ -165,7 +165,7 @@ A description that counts or loads `query` executes that database work before th
 
 <Option name="`per_page`">
 
-Sets the association's page size and includes it in the table's per-page dropdown. An explicit request parameter takes precedence, then a saved session value when pagination persistence is enabled, then this option, then `config.via_per_page`.
+Sets the association's page size and includes it in the table's per-page dropdown. An explicit request parameter takes precedence, then a saved session value when pagination persistence is enabled, then this option, then `config.via_per_page`. A request can't ask for more than the [largest page size](../customization-api.html#per_page_steps) the dropdown offers.
 
 ```ruby
 field :users, as: :has_and_belongs_to_many, per_page: 24

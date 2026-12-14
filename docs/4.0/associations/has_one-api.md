@@ -183,7 +183,7 @@ The callable runs when the header renders, even before the user clicks Load. Dat
 
 <Option name="`use_resource`">
 
-Overrides the resource used for the association instead of inferring it from Rails reflection.
+Overrides the resource used for the association instead of inferring it from Rails reflection. A [nested form](./has_one.html#nested-in-forms) draws and saves the child with this resource too. <VersionReq package="avo" version="4.5.11" /> <VersionReq package="avo-nested" version="4.5.3" />
 
 ```ruby
 field :admin, as: :has_one, use_resource: Avo::Resources::User

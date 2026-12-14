@@ -249,21 +249,9 @@ The tool includes comprehensive error handling:
 
 ## Testing
 
-### Running Tests
 ```bash
-# Run all tests
-npm test
-
-# Run specific test files
-npm test -- --testPathPattern=vitepress-parser
+yarn test
 ```
-
-### Test Coverage
-- VitePress config parsing
-- Markdown processing
-- Template generation
-- File operations
-- Version validation
 
 ## Troubleshooting
 

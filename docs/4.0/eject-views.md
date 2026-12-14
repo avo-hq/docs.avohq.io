@@ -40,6 +40,26 @@ bin/rails generate avo:eject --partial :logo
 | `:scripts` | `_scripts.html.erb` | Before `</body>` — good for extra scripts |
 | `:sidebar_extra` | `_sidebar_extra.html.erb` | Extra content after the sidebar menu |
 | `:profile_menu_extra` | `_profile_menu_extra.html.erb` | Extra items in the profile menu |
+| `:footer` | `_footer.html.erb` | Below the main content — the Avo link, the copyright line, and the version |
+
+Three more symbols eject the [no-build override files](./tailwindcss-integration.html#override-styles-and-scripts-avo-overrides-css-avo-overrides-js) instead of a partial. Avo ships both empty and loads them after its own assets, so whatever you put in your copy wins:
+
+| Template | Ejects to | Loaded |
+|:---------|:----------|:-------|
+| `:avo_overrides_css` | `app/assets/stylesheets/avo-overrides.css` | After `avo/application.css`, on every screen |
+| `:avo_overrides_js` | `app/assets/javascripts/avo-overrides.js` | After `avo/application.js`, on every screen |
+| `:asset_overrides` | Both files at once | |
+
+### Eject into a theme
+
+Add `--theme` with a [theme](./themes.html) id to copy the partial into that theme's views directory instead of `app/views/`. The copy is used only while the theme is active, and it takes precedence over a copy ejected into the app:
+
+```bash
+bin/rails generate avo:eject --partial :logo --theme ocean
+      create  app/views/avo/themes/ocean/avo/partials/_logo.html.erb
+```
+
+The path under the theme directory mirrors Avo's `app/views` tree. Prepared templates and gem paths both work. <VersionReq package="avo" version="4.5.18" /> The copy goes into your app for a gem or built-in theme too, and starts from the theme's own version of the partial when it ships one; see [Override partials](./themes.html#override-partials) in the Themes guide.
 
 ## Eject a component
 
@@ -126,8 +146,11 @@ The most common use case is ejecting the `application_controller`. It's an exten
 | Option | Description |
 |:-------|:------------|
 | `--partial` | Partial to eject: a [prepared template](#prepared-templates) symbol or a path inside the gem |
+| `--theme` | With `--partial`, the [theme](./themes.html) id whose views directory receives the copy |
 | `--component` | ViewComponent to eject: class name or underscored path |
 | `--field-components` | Field name whose components to eject |
 | `--view` | With `--field-components`, limit to `edit`, `index`, or `show` |
 | `--scope` | Namespace for the ejected `Avo::Views` / `Avo::Fields` component |
 | `--controller` | Controller to eject, e.g. `application_controller` |
+
+`bin/rails generate avo:eject --help` prints these options with an example of each, and links back to this page. <VersionReq package="avo" version="4.5.13" />

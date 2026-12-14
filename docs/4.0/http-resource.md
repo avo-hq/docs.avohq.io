@@ -117,11 +117,15 @@ self.http_adapter = {
   endpoint: "https://api.openalex.org/authors",
   model_class_eval: -> {
     define_method :to_param do
-      Base64.encode64(id)
+      Base64.encode64(id) if id
     end
   }
 }
 ```
+
+:::warning A new record has no `id` yet
+Keep the `if id`. The record behind the New form has a `nil` `id` until the API returns one, and Avo asks that record for its param too. The [global search](./search.html#global-search) does on every page, so an override that cannot take `nil` breaks the New form.
+:::
 
 ## Handle API errors
 
@@ -152,7 +156,7 @@ def destroy_record(record)
 end
 ```
 
-If your API needs different paths, extra parameters, or conditional logic, override these methods on the resource. The admin panel and the [REST API](./rest-api.html#http-resources) both call them, so one override covers both.
+If your API needs different paths, extra parameters, or conditional logic, override these methods on the resource. The admin panel and the [API](./api.html#http-resources) both call them, so one override covers both.
 
 - Both must return a **boolean** indicating whether the remote API accepted the change.
 - Use `view.create?` to tell a create from an update.
@@ -187,7 +191,7 @@ end
 Avo configures no `base_uri`, so a relative path — `HTTParty.post("/authors", ...)` — has no host to connect to and fails inside `Net::HTTP` on a nil address, long after the form was submitted. Always request the resource's full `endpoint`.
 :::
 
-A `save_record` or `destroy_model` defined in the resource's controller still works, but only in the admin panel: the REST API does not go through that controller.
+A `save_record` or `destroy_model` defined in the resource's controller still works, but only in the admin panel: the API does not go through that controller.
 
 ## Debug console
 
@@ -244,7 +248,7 @@ class Avo::Resources::Author < Avo::Core::Resources::Http
     parse_count: -> { response["meta"]["count"] },
     model_class_eval: -> {
       define_method :to_param do
-        Base64.encode64(id)
+        Base64.encode64(id) if id
       end
     },
     headers: {

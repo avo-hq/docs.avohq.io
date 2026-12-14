@@ -34,7 +34,7 @@ On new and edit forms, users choose a record from a dropdown.
 
 <Image src="/assets/img/4_0/associations/belongs-to-edit.webp" dark-src="/assets/img/4_0/associations/belongs-to-edit-dark.webp" width="1440" height="284" alt="Post edit form with the User belongs_to dropdown showing available records inside a complete card." />
 
-To hide the creation link, set [`can_create: false`](./belongs_to-api.html#can_create). To send index cell clicks to the current record instead of the associated record, set [`link_to_record: true`](./belongs_to-api.html#link_to_record); show links still open the association.
+To hide the creation link, set [`can_create: false`](./belongs_to-api.html#can_create). To send index cell clicks to the current record instead of the associated record, set [`link_to_record: true`](./belongs_to-api.html#link_to_record); show links still open the association. To show the index cell as plain text with no link, set [`link_on_index: false`](./belongs_to-api.html#link_on_index).
 
 ## Search a large set of records {#searchable}
 
@@ -152,5 +152,6 @@ See the [Belongs to API](./belongs_to-api.html) for every field-specific option,
 | <span id="use_resource"></span><span id="use-resource"></span>[`use_resource`](./belongs_to-api.html#use_resource) | Override resource inference. |
 | <span id="can_create"></span><span id="can-create"></span>[`can_create`](./belongs_to-api.html#can_create) | Control creation links. |
 | <span id="link_to_record"></span><span id="link-to-record"></span>[`link_to_record`](./belongs_to-api.html#link_to_record) | Link index cells to the current record. |
+| [`link_on_index`](./belongs_to-api.html#link_on_index) | Show index cells as plain text. |
 | <span id="link_to_child_resource"></span><span id="link-to-child-resource"></span>[`link_to_child_resource`](./belongs_to-api.html#link_to_child_resource) | Resolve STI child resources. |
 | [`target`](./belongs_to-api.html#target) | Set the show link's Turbo Frame. |

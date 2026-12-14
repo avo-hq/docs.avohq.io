@@ -42,6 +42,12 @@ class Avo::Actions::ReleaseFish < Avo::BaseAction
 end
 ```
 
+The dropdown shows the name as text, so markup stored in a record can't run as script there. A safe string renders as HTML: `safe_join(["Release ", tag.strong(record.name)])`, or `.html_safe` on markup written in the action itself. <VersionReq version="3.35.2" />
+
+:::warning
+Never call `.html_safe` on a string that interpolates record data. `"Release #{record.name}".html_safe` prints whatever is stored in `name` as HTML, scripts included.
+:::
+
 </Option>
 
 <Option name="`message`" headingSize=3>

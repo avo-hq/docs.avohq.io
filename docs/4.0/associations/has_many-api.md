@@ -53,7 +53,7 @@ field :approved_comments, as: :has_many, for_attribute: :comments,
 
 <Option name="`use_resource`">
 
-Overrides the resource used to display or redirect to the association table.
+Overrides the resource used to display or redirect to the association table. A [nested form](./has_many.html#nested-in-forms) draws and saves its rows with this resource too. <VersionReq package="avo" version="4.5.11" /> <VersionReq package="avo-nested" version="4.5.3" />
 
 ```ruby
 field :comments, as: :has_many, use_resource: Avo::Resources::PhotoComment
@@ -349,7 +349,7 @@ field :memberships, as: :has_many, linkable: true
 
 <Option name="`per_page`">
 
-Sets the association's page size ahead of `config.via_per_page`. A request's `per_page` parameter and a persisted session choice take precedence. The dropdown includes the field's page size.
+Sets the association's page size ahead of `config.via_per_page`. A request's `per_page` parameter and a persisted session choice take precedence, up to the [largest page size](../customization-api.html#per_page_steps) the dropdown offers. The dropdown includes the field's page size.
 
 ```ruby
 field :certifications, as: :has_many, per_page: 24

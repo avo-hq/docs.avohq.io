@@ -50,17 +50,26 @@ field :title, as: :text, link_to_record: true
 
 <span id="as-html"></span>
 
-Set [`as_html`](./text-api.html#as_html) to `true` to render the value as HTML on the Index and Show views. This is useful for custom markup, such as a link to another record or website.
+Set [`as_html`](./text-api.html#as_html) to `true` to render the value as HTML on the Index and Show views. This is useful for a value that holds formatting, or for custom markup such as a link to another record or website.
 
 ```ruby
 # app/avo/resources/post.rb
-field :title, as: :text, as_html: true do
-  '<a href="https://avohq.io">Avo</a>'
+field :excerpt, as: :text, as_html: true
+```
+
+<VersionReq package="avo" version="4.5.3" /> Avo passes a plain string through Rails' [`sanitize`](https://api.rubyonrails.org/classes/ActionView/Helpers/SanitizeHelper.html#method-i-sanitize) before it renders it. Formatting tags, links and images stay. Scripts, event handlers such as `onclick`, and the `style`, `target` and `data-*` attributes are removed, so markup someone stored in a record can't run as script in the browser of the admin who opens it.
+
+A safe string renders as it is. Rails helpers such as `link_to`, `tag` and `safe_join` return one, and they escape the record text you pass them. For markup you wrote yourself, call `.html_safe` on it.
+
+```ruby
+# app/avo/resources/post.rb
+field :website, as: :text, as_html: true do
+  link_to record.name, record.website, target: "_blank"
 end
 ```
 
 :::warning
-`as_html` renders the value without escaping or sanitizing it. Only render trusted HTML, or sanitize untrusted content before returning it.
+Never call `.html_safe` on a string that interpolates record data. It marks the whole string as safe, the record's part included.
 :::
 
 For combined options, see the [rendering precedence](./text-api.html#rendering-precedence). These options do not change the text input on forms.

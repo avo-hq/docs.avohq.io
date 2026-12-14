@@ -91,10 +91,20 @@ Use `[:index, :association]` to show them in both places.
 
 ## Sort the `Index` view by position
 
-Naturally, you'll want the <Index /> view to list records in their position order. You may do that in two ways:
+Naturally, you'll want the <Index /> view to list records in their position order. You may do that in three ways:
 
-1. Add a `default_scope` to your model. If you're only using this ordering scheme in Avo, this is not the recommended way — it applies the scope to every query for that model, which you probably don't want.
-2. Use [`index_query`](./resources-api.html#self.index_query) to alter the query only in Avo.
+1. Point [`self.default_sort_column`](./resources-api.html#self.default_sort_column) at the position column. It needs no field on the resource, so this is usually all you want. Set the direction too — sorting defaults to descending. <VersionReq package="avo" version="4.5.11" />
+
+   ```ruby
+   # app/avo/resources/course_link.rb
+   class Avo::Resources::CourseLink < Avo::BaseResource
+     self.default_sort_column = :position
+     self.default_sort_direction = :asc
+   end
+   ```
+
+2. Add a `default_scope` to your model. If you're only using this ordering scheme in Avo, this is not the recommended way — it applies the scope to every query for that model, which you probably don't want.
+3. Use [`index_query`](./resources-api.html#self.index_query) to alter the query only in Avo.
 
 ```ruby{3-5}
 # app/avo/resources/course_link.rb

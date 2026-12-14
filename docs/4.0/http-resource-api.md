@@ -168,11 +168,13 @@ A proc evaluated with `instance_exec` inside the dynamically generated model cla
 self.http_adapter = {
   model_class_eval: -> {
     define_method :to_param do
-      Base64.encode64(id)
+      Base64.encode64(id) if id
     end
   }
 }
 ```
+
+A record on the New form has a `nil` `id` until the API returns one, so a `to_param` that reads `id` has to take `nil`.
 
 - **Type:** Proc
 - **Default:** `-> {}`

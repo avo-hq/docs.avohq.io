@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* VitePress 2.0.0-alpha.21 moved its base styles into a cascade layer, so the unlayered Tailwind preflight above
+   wins and swaps Inter for the system font. Put VitePress's fonts back. */
+html {
+  font-family: var(--vp-font-family-base);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--vp-font-family-mono);
+}
+
 :root {
   --vp-home-hero-name-color: #0886de;
   --vp-c-brand-1: #0886de;

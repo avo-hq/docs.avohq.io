@@ -282,7 +282,42 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
-Use [`self.single_includes`](./resources-api.html#self.single_includes) and [`self.single_attachments`](./resources-api.html#self.single_attachments) when you need the same eager loading on the <Show /> and <Edit /> views.
+### Eager load on the Show and Edit views
+
+Use [`self.single_includes`](./resources-api.html#self.single_includes) and [`self.single_attachments`](./resources-api.html#self.single_attachments) when you need the same eager loading on the <Show /> and <Edit /> views. They apply when Avo loads the one record those views display, so list the associations your fields read from that record.
+
+A computed field that walks an association is the typical case. This one loads each line item's product, so it runs one query per line item unless you include them:
+
+```ruby
+# app/avo/resources/order.rb
+class Avo::Resources::Order < Avo::BaseResource
+  self.single_includes = [line_items: :product]
+
+  def fields
+    field :total_price, as: :number, only_on: :show do
+      record.line_items.sum { |line_item| line_item.product.price }
+    end
+  end
+end
+```
+
+`only_on: :show` keeps the field off the `Index` table, where `single_includes` doesn't apply and every row would run those queries again. `single_includes` still runs on <Edit />, where computed fields don't render, so Bullet may report the include as unused there.
+
+### Eager load inside `has_many` tables
+
+A [`has_many`](./associations/has_many.html) or [`has_and_belongs_to_many`](./associations/has_and_belongs_to_many.html) field loads its table later, in a request of its own. Eager loading the association on the parent's <Show /> view doesn't speed that table up, and tools like Bullet report it as an unused eager load.
+
+To avoid `n+1` queries inside that table, add the associations it displays to the **associated** resource's `self.includes`. That table is an `Index` view of the associated resource, so it uses the same setting:
+
+```ruby
+# app/avo/resources/line_item.rb
+class Avo::Resources::LineItem < Avo::BaseResource
+  # Applies to the line items table on the Order page too
+  self.includes = [:product]
+end
+```
+
+Add an association to the parent's `single_includes` only when one of the parent's own fields reads it, as in the computed field above. A `has_many` or `has_and_belongs_to_many` field with [`nested`](./associations/has_many.html#nested-in-forms) on <Edit /> is one of those: it renders the associated records inside the parent's form, from the record `single_includes` loaded.
 
 ## Control sorting
 
@@ -295,6 +330,8 @@ class Avo::Resources::Task < Avo::BaseResource
   self.default_sort_direction = :asc
 end
 ```
+
+The column needs no field on the resource, so a `position` column you never render still orders the list. <VersionReq package="avo" version="4.5.11" />
 
 If your model has a `default_scope` you don't want applied on the index, unscope it with [`self.index_query`](./resources-api.html#self.index_query):
 
@@ -415,7 +452,15 @@ end
 
 Both report success through their return value, so return something truthy, or raise to fail: the exception is caught and added to the record's errors, which surfaces in the fail flash.
 
-Every surface that writes the record goes through them, the admin panel, the [REST API](./rest-api.html) and your own controllers, so one definition covers them all. It is also what makes an [array resource](./array-resource.html#create-edit-and-delete) writable or changes the requests an [HTTP resource](./http-resource.html#customize-create-update-and-destroy) sends. For a change that belongs to a single controller, override [`save_record_action`](./controllers-api.html#save_record_action) or [`destroy_record_action`](./controllers-api.html#destroy_record_action) there instead.
+Every surface that writes the record goes through them, so one definition covers them all:
+
+- the admin panel, the [API](./api.html) and your own controllers
+- the [MCP server](./mcp-api.html)'s `create_record`, `update_record` and `delete_record` <VersionReq package="avo-mcp_server" version="4.5.4" />
+- the [AI assistant](./ai.html)'s creates, updates, deletes, imports and undos <VersionReq package="avo-ai" version="4.5.4" />
+- a card moved to another column on a [Kanban board](./kanban-boards.html#move-items-between-columns) <VersionReq package="avo-kanban" version="4.5.1" />
+- **Undo change** in the [audit log](./audit-logging.html#enable-change-logs-and-revert-changes) <VersionReq package="avo-audit_logging" version="4.5.2" />
+
+So a soft delete or an archive belongs in `destroy_record`, where an AI client deleting the record runs it too. It is also what makes an [array resource](./array-resource.html#create-edit-and-delete) writable or changes the requests an [HTTP resource](./http-resource.html#customize-create-update-and-destroy) sends. For a change that belongs to a single controller, override [`save_record_action`](./controllers-api.html#save_record_action) or [`destroy_record_action`](./controllers-api.html#destroy_record_action) there instead. That override runs for its controller only, never for MCP, the assistant, a Kanban move or an undo.
 
 ## Warn before deleting dependent records
 
@@ -488,6 +533,27 @@ Search, filters, sorting, pagination, and view switches then stay asynchronous i
 
 To add a summary or notice around the existing index UI, declare [`index_slot`](./resources-api.html#index_slot) on the resource. See [Slots](./slots.html) for partial rendering, loaded-record summaries, and custom component support.
 
+## Keep the Index up to date
+
+<VersionReq package="avo" version="4.5.6" />
+
+If people keep an `Index` open while its records change, such as orders coming in or jobs changing status, reload the records on a timer with [`self.index_refresh_every`](./resources-api.html#self.index_refresh_every):
+
+```ruby
+# app/avo/resources/order.rb
+class Avo::Resources::Order < Avo::BaseResource
+  self.index_refresh_every = 30.seconds
+end
+```
+
+Only the records of the table and grid views reload. The search, filters, scope, sorting, and page the user picked stay as they are, and association panels that list the resource refresh too. To refresh only the resource's own `Index`, return the interval from a block that checks `parent_record`:
+
+```ruby
+self.index_refresh_every = -> { 30.seconds if parent_record.nil? }
+```
+
+A reload waits for the next turn while the list isn't visible, while rows are selected or a menu in the list is open, while a row is picked with the arrow keys or being dragged, and while text in the list is selected.
+
 ## Record previews
 
 Let users peek at a record from the `Index` view without opening it. Add a [`preview` field](./fields/preview.html) to the resource and mark the fields you want in the popover with `show_on: :preview`.
@@ -525,7 +591,7 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
-Avo will display an external link button on the record that takes the user to that URL.
+Avo will display an external link button on the record that takes the user to that URL. The button shows only for a path or an `http`, `https`, `mailto` or `tel` URL.
 
 ## Swap the view components
 

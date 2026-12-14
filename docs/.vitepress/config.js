@@ -43,7 +43,7 @@ const config = {
   },
   markdown: {
     image: {
-      lazyLoading: true,
+      lazyLoad: true,
     },
     config: (md) => {
       md.use(require('markdown-it-task-lists'))
@@ -228,9 +228,18 @@ const config = {
             { text: "Routing", link: "/4.0/routing.html" },
             { text: "Gem server authentication", link: "/4.0/gem-server-authentication.html" },
             { text: "License troubleshooting", link: "/4.0/license-troubleshooting.html" },
+            { text: "Performance", link: "/4.0/performance.html" },
+          ],
+        },
+        {
+          text: "Security",
+          items: [
+            { text: "Overview", link: "/4.0/security.html" },
             { text: "Authentication", link: "/4.0/authentication.html" },
             { text: "Authorization", link: "/4.0/authorization.html" },
-            { text: "Performance", link: "/4.0/performance.html" },
+            { text: "Multitenancy", link: "/4.0/multitenancy.html" },
+            { text: "Audit Logging", link: "/4.0/audit-logging.html" },
+            { text: "Encryption service", link: "/4.0/encryption-service.html" },
           ],
         },
         {
@@ -242,6 +251,7 @@ const config = {
             { text: "Scopes", link: "/4.0/scopes.html" },
             { text: "Record reordering", link: "/4.0/record-reordering.html" },
             { text: "Discreet information", link: "/4.0/discreet-information.html" },
+            { text: "Callouts", link: "/4.0/callouts.html" },
             { text: "Custom controls", link: "/4.0/custom-controls.html" },
             { text: "Actions", link: "/4.0/actions.html" },
             { text: "Select All", link: "/4.0/select-all.html" },
@@ -309,8 +319,8 @@ const config = {
             { text: "Localization (I18n)", link: "/4.0/i18n.html" },
             { text: "Appearance", link: "/4.0/appearance.html" },
             { text: "Theming", link: "/4.0/theming.html" },
+            { text: "Themes", link: "/4.0/themes.html" },
             // { text: "User Preferences", link: "/4.0/user-preferences.html" },
-            { text: "Multitenancy", link: "/4.0/multitenancy.html" },
             {
               text: "Build your own UI",
               collapsed: false,
@@ -372,8 +382,8 @@ const config = {
               link: "/4.0/forms-and-pages.html",
             },
             {
-              text: "REST API",
-              link: "/4.0/rest-api.html",
+              text: "API",
+              link: "/4.0/api.html",
             },
             {
               text: "Collaboration",

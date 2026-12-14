@@ -1151,6 +1151,8 @@ You can use path helpers from your application (e.g., `main_app.post_path`) or a
 
 When this option is configured, Avo will display an external link button for the resource. Clicking it will take the user to the specified URL.
 
+<VersionReq version="3.35.8" /> The button shows only when the URL is a path or an `http`, `https`, `mailto` or `tel` URL. Any other scheme, such as a `javascript:` value stored in a record's column, hides it.
+
 </Option>
 
 <Option name="`self.discreet_information`">

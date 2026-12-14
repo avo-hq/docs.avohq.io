@@ -32,10 +32,16 @@ end
 
 <Option name="`:id`" headingSize="3">
 
-Displays the record's ID as a key-value pair labeled `ID`.
+Displays the record's `to_param` as a key-value pair labeled `ID`. <VersionReq package="avo" version="4.5.11" /> That's the value in the record's URL. It's the primary key unless your model overrides `to_param`, as it does with friendly_id slugs or prefixed ids.
 
 ```ruby
 self.discreet_information = :id
+```
+
+To show the primary key on a model that overrides `to_param`, use your own key-value item.
+
+```ruby
+self.discreet_information = {as: :key_value, key: "ID", value: -> { record.id }}
 ```
 
 </Option>
@@ -157,6 +163,8 @@ self.discreet_information = {
 <Option name="`url`" headingSize="3">
 
 Turns the item into a link pointing at this URL.
+
+<VersionReq package="avo" version="4.5.12" /> The item links only to a path or to an `http`, `https`, `mailto` or `tel` URL. With any other scheme, such as a `javascript:` value stored in a record's column, it shows without the link.
 
 ```ruby
 self.discreet_information = {

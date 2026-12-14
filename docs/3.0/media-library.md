@@ -69,10 +69,41 @@ end
 
 Anyone who isn't a developer then has no Media Library at all — no menu item, no button in the editors, and a 404 on every Media Library URL.
 
-`visible` defaults to `true`, so an enabled Media Library is available to everyone who can sign in to Avo. Leave it there only if every Avo user may browse, rename and delete every uploaded asset.
+`visible` defaults to `true`, so an enabled Media Library is available to everyone who can sign in to Avo. What each of them finds in it follows your record policies, as [Which files a user sees](#which-files-a-user-sees) explains. In an app with no [authorization](./authorization) client, every one of them can browse, rename and delete every uploaded asset.
 
 :::warning
 Before Avo 3.32.4, `visible` hid the menu item but left the routes reachable by URL, so any authenticated Avo user could browse, rename and delete every asset. See [GHSA-cff8-4h3c-9r4q](https://github.com/avo-hq/avo/security/advisories/GHSA-cff8-4h3c-9r4q).
+:::
+
+## Which files a user sees
+
+<VersionReq version="3.35.4" />
+
+`visible` decides who gets a Media Library. The files they find in it are decided by the [policies](./authorization) of the records those files are attached to, the same ones your resource pages ask.
+
+| In the Media Library                 | What it asks                                                                                 |
+| ------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Listing a file, in the picker too    | The file is attached to no record, or to one inside the user's [policy scope](./authorization.html#scopes) that also passes what opening it asks |
+| Opening a file                       | `show?` and `download_<field>?` on at least one record it is attached to, or `show?` alone where it is embedded in rich text |
+| Renaming it or editing its details   | `update?` on every record it is attached to                                                  |
+| Deleting it                          | `delete_<field>?` on every record it is attached to, or `update?` where it is embedded in rich text |
+
+A file the user may not open answers with a 404, like one that doesn't exist.
+
+The Media Library hands out the file itself, so it asks the same [`download_<field>?`](./authorization.html#attachments) as the Download button on the record's file field. A policy that has no such method refuses, as it does for the Download button, whether [`explicit_authorization`](./authorization.html#explicit-authorization) is on or off. The files of that field stay out of the Media Library until you add the method.
+
+The policy scope narrows the list in the database, and `show?` and `download_<field>?` are then asked for each file on the page. A page can therefore show fewer files than its count says.
+
+- **A file attached to no record is shared.** A file uploaded straight to the Media Library belongs to nothing, so everyone the library is `visible` to can see it, rename it and delete it. That is what lets it be reused in the rich text editors.
+- **A file embedded in a rich text field** follows the record the field belongs to.
+- **A file attached to several records** opens when one of them allows it. **Attached to** names only the records the user can open and lists the others as "A record you can't open". Renaming and deleting need every record to agree.
+- **A file with no policy to ask is hidden.** That is a file on a model with no Avo resource, or one whose record was removed with `delete` or `delete_all`. Nobody can open, rename or delete it from the Media Library.
+- **A file on a single table inheritance record** follows the resource of the record's own class, or the one of its base class. <VersionReq version="3.35.5" /> Before that, it needed a resource for the base class, or an entry for it in [`model_resource_mapping`](./resources.html#use-multiple-resources-for-the-same-model).
+
+Without an authorization client nothing is asked, here as everywhere else in Avo: everyone the library is `visible` to sees and manages every file.
+
+:::warning
+Before Avo 3.35.4, the Media Library asked no record policy. Everyone it was `visible` to could list, open, rename and delete every uploaded file. See [GHSA-vjc2-887v-jr32](https://github.com/avo-hq/avo/security/advisories/GHSA-vjc2-887v-jr32).
 :::
 
 ## Add it to the menu editor

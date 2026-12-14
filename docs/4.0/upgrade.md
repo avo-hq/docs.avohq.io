@@ -1,6 +1,14 @@
 ---
 outline: 2
 pageClass: upgrade-timeline
+prompt: |
+  Upgrade the Avo gems in my Rails app using the Avo upgrade guide at https://docs.avohq.io/4.0/upgrade.md. Work step by step:
+  1. Before changing anything, read Gemfile.lock and write down the version of every installed gem named `avo` or starting with `avo-`. These are the versions we upgrade from.
+  2. Run `bin/rails avo:update` (or `rails avo:update` if there's no `bin/rails`) to update every Avo gem, then read Gemfile.lock again for the new versions.
+  3. Fetch the upgrade guide. Each `##` release heading names its gem and version in `data-gems` and `data-version` (or `data-releases`). Keep only the entries for gems I have installed, newer than my old version and up to my new version.
+  4. Work through those entries oldest first. For each change, search my code for what it mentions, apply the "Steps to Update", and keep previous behavior only where the entry explains how.
+  5. Run the test suite and boot the app after the changes.
+  6. Report back with a table: gem, version, change, and what you did (changed, not applicable, or needs my decision), with the files you touched. List anything you could not verify.
 ---
 
 # Upgrade guide
@@ -14,12 +22,508 @@ Entries are in release order, newest first. Find the release you're on, then wor
 
 To see which versions you run, open your app's [status page](./license-troubleshooting.html#check-the-license-status-page) at `/avo/status` (or `/<your mount path>/status`). It lists every Avo gem you have installed and marks the ones with a newer release.
 
+Upgrading with an AI coding agent? Copy the prompt under the title and give it to your agent **before** you run [`bin/rails avo:update`](./installation.html#update-avo), so it can record the versions you're upgrading from.
+
 To open this page at your release, add `?since=` with a date or a gem version: `upgrade.html?since=2026-10-14` or `upgrade.html?since=avo@4.3.2`.
 :::
 
 <UpgradeFilter />
 
-## `avo-audit_logging` 4.4.2 <span class="tl-date">Unreleased</span> {#avo-audit-logging-4-4-2 data-gems="avo-audit_logging" data-version="4.4.2"}
+## `avo` 4.5.18 <span class="tl-date">Dec 13, 2026</span> {#avo-4-5-18 data-gems="avo" data-date="2026-12-13" data-version="4.5.18"}
+
+<Option headingSize="3" name="A Trix editor a resource tool or an action draws uploads again">
+
+A [Trix](./fields/trix.html) field with [`attachment_key`](./fields/trix.html#file-attachments) attaches uploads again when a resource tool draws it with [`avo_edit_field`](./native-field-components.html#save-a-field-the-form-hides), or when an action shows it. Since `avo` `4.5.17` those uploads were refused whenever no field on the <Edit /> form writes that attachment. Avo now gives each editor it draws a signed proof for that record and attachment, and the upload sends it along. An upload without the proof is judged as before, so an editor you write by hand over such an attachment stays refused.
+
+**Action required:** None. If you worked around [the `4.5.17` change](#a-file-upload-or-delete-needs-a-field-the-page-shows) by showing a field on the <Edit /> form or leaving out `attachment_key`, you can undo that.
+
+</Option>
+
+## `avo-api` 4.5.4 · `avo-mcp_server` 4.5.11 <span class="tl-date">Dec 12, 2026</span> {#avo-api-4-5-4 data-gems="avo-api avo-mcp_server" data-date="2026-12-12" data-releases="avo-api@4.5.4 avo-mcp_server@4.5.11"}
+
+<Option headingSize="3" name="A read leaves out a field in a panel or tab the page hides">
+
+#### Breaking Change
+
+A read now judges a field by the [panel, card, tab or tab group](./fields-layout.html) holding it, as the <Show /> page does. A field inside a container the page hides from this user and record, through the container's own [`visible:`](./field-options-api.html#visible) block or through the views it is declared for, is no longer returned.
+
+```ruby
+# app/avo/resources/project.rb
+class Avo::Resources::Project < Avo::BaseResource
+  def fields
+    field :name, as: :text
+
+    # `margin` was returned by the API and by MCP for every caller.
+    # Now only an admin gets it, as on the Show page.
+    panel title: "Finance", visible: -> { current_user.admin? } do
+      field :margin, as: :number
+    end
+  end
+end
+```
+
+For `avo-api` that covers the index and show responses, the record a create or an update sends back, and the read views of [`_schema`](./api.html#one-resource-s-fields). For `avo-mcp_server` it covers `show_record`, `list_records` and the field names `list_resources` reports. Writes already followed the containers, in `avo` `4.5.14` and `avo-mcp_server` `4.5.10`.
+
+#### Action Required
+
+Check any client that reads a field declared inside a container with a `visible:` block. A key it used to find in the payload is absent now for the callers the page hides it from, and a client that treats a missing key as an error needs to tolerate it.
+
+A field a container hides that a client genuinely needs over the API or MCP belongs outside that container, or in one whose block is true for the token's owner. Field visibility is the only lever here: there is no API-only or MCP-only override.
+
+:::info `_schema` answers without a record
+The listing is built against a blank in-memory record, so a container block that reads the record's data is judged on that blank record. A block that raises on it is read as hiding everything and the view comes back with `"fields": []`, so guard it with `&.`. See [One resource's fields](./api.html#one-resource-s-fields).
+:::
+
+</Option>
+
+## `avo` 4.5.17 <span class="tl-date">Dec 12, 2026</span> {#avo-4-5-17 data-gems="avo" data-date="2026-12-12" data-version="4.5.17"}
+
+<Option headingSize="3" name="A file upload or delete needs a field the page shows">
+
+#### Breaking Change
+
+The requests behind a [Trix](./fields/trix.html) upload and a [file](./fields/file.html) or [files](./fields/files.html) field's delete button now follow the fields the page shows. An upload is refused unless a field on the <Edit /> form writes that attachment. A delete is refused unless the <Show /> page or the <Edit /> form draws the delete button for that file. Before, a hand-built request could attach a file to a field hidden with [`hide_on`](./field-options-api.html#hide_on), [`only_on`](./field-options-api.html#only_on) or a hidden panel or tab, or delete its file.
+
+A field the <Edit /> form [disables](./field-options-api.html#disabled) keeps its files, even when the <Show /> page declares it again. A file field shown only in the preview popover can no longer be deleted from there.
+
+#### Action Required
+
+None for Trix and file fields declared on the resource and shown on the <Edit /> form.
+
+A Trix field with [`attachment_key`](./fields/trix.html#file-attachments) that a resource tool or an action draws, over an attachment no field on the <Edit /> form writes, has its uploads refused in this release. [`avo` `4.5.18`](#a-trix-editor-a-resource-tool-or-an-action-draws-uploads-again) accepts them again from an editor a resource tool draws with `avo_edit_field` and from an action's Trix field, so upgrade instead of changing the field. An editor you write by hand stays refused.
+
+</Option>
+
+<Option headingSize="3" name="A field in a `tabs` block inside a panel is saved again">
+
+Field discovery now walks a [`tabs`](./fields-layout-api.html#tabs) block wherever it is declared, a [`panel`](./fields-layout-api.html#panel) or [`card`](./fields-layout-api.html#card) included. The <Edit /> form has always rendered such a block, but since `avo` `4.5.14` the save [took only the fields the form shows](#a-save-writes-only-the-fields-its-form-shows) and those fields were not among them, so edits made in them were dropped without an error.
+
+The <Index /> table is unchanged: its walk still stops at a `tabs` block, wherever it sits, so no column appears for a field inside one. A field in a tab the form hides is still refused.
+
+**Action required:** None. If you edited records through such a form on `4.5.14`, `4.5.15` or `4.5.16`, check those fields for values that never landed.
+
+</Option>
+
+<Option headingSize="3" name="The appearance picker's neutral section reads Neutral">
+
+[Themes](./themes.html) arrive in this release and bring a **Themes** section to the appearance picker, so the section listing the neutral palettes reads **Neutral** instead of **Theme**. The translation moved with it: `avo.appearance.neutrals` is now "Neutral", and `avo.appearance.themes`, `avo.appearance.theme_picker` and `avo.appearance.light_and_dark` are new. Every locale Avo ships was updated.
+
+**Action required:** None unless your app carries its own value for `avo.appearance.neutrals`, from [`bin/rails generate avo:locales`](./i18n.html#customize-the-locale) or your own translation. It still wins, so the picker keeps calling that section "Theme" next to the new "Themes" one. Update the key.
+
+```yaml
+# config/locales/avo.en.yml
+en:
+  avo:
+    appearance:
+      neutrals: Theme # [!code --]
+      neutrals: Neutral # [!code ++]
+```
+
+</Option>
+
+## `avo-nested` 4.5.4 · `avo-ai` 4.5.11 · `avo-mcp_server` 4.5.10 · `avo-api` 4.5.3 <span class="tl-date">Dec 11, 2026</span> {#avo-nested-4-5-4 data-gems="avo-nested avo-ai avo-mcp_server avo-api" data-date="2026-12-11" data-releases="avo-nested@4.5.4 avo-ai@4.5.11 avo-mcp_server@4.5.10 avo-api@4.5.3"}
+
+<Option headingSize="3" name="Nested forms, the AI assistant and MCP clients write only the fields the form shows">
+
+#### Breaking Change
+
+These gems now follow the rule `avo` 4.5.14 brought to the panel's own saves: [a save writes only the fields its form shows](#a-save-writes-only-the-fields-its-form-shows). Before, a hand-built request could still write a field the form hides through them. The advisory is [GHSA-82f6-4v95-fqj3](https://github.com/avo-hq/avo/security/advisories/GHSA-82f6-4v95-fqj3).
+
+- **`avo-nested`**: a [nested form](./associations/has_many.html#nested-in-forms) row writes only the child fields it renders, and never the `belongs_to` pointing back at the parent, so a row can't move a child to another parent. A nested field in a panel or tab the parent's form hides takes no rows.
+- **`avo-ai`** and **`avo-mcp_server`**: a create or an update refuses a field in a panel, card, tab or tab group that the resource's <New /> or <Edit /> form hides, as it refuses a name that doesn't exist. A create judges those containers on a new record.
+- **`avo-api`**: the `create` and `update` views of [`_schema`](./api.html#one-resource-s-fields) leave out such a field too, so they list only what a write takes.
+
+#### Action Required
+
+None for fields the forms show. The assistant and MCP clients now refuse a field in a hidden container by name. A nested row leaves out, with no error, a child field it doesn't render and the `belongs_to` back to the parent, and a nested field in a hidden container saves no rows. If a script, a prompt or a client relied on writing one of these, show the field on the <New /> or <Edit /> form, or move it out of the container that hides it.
+
+</Option>
+
+## `avo` 4.5.15 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-15 data-gems="avo" data-date="2026-12-11" data-version="4.5.15"}
+
+<Option headingSize="3" name="A file field's upload policy also refuses a save and an action">
+
+#### Breaking Change
+
+A create, an update and an action now ask the file field's [`upload_{FIELD_ID}?`](./authorization.html#authorize-file-attachments) policy method before they take a file for that field, and leave the file out when it refuses. Before, the method only hid the upload input, and a request that carried a file still attached it.
+
+Every write that goes through the resource's fields asks it, so this reaches [avo-api](./api.html), the [AI assistant](./ai.html) and [MCP clients](./mcp.html) too.
+
+#### Action Required
+
+None, unless a policy refuses `upload_{FIELD_ID}?` for a file field that avo-api, the AI assistant or an MCP client writes. With Pundit a policy that has no such method refuses as well, whether `explicit_authorization` is on or off, as the field's upload input already showed. Add the method to allow those writes:
+
+```ruby
+# app/policies/post_policy.rb
+class PostPolicy < ApplicationPolicy
+  def upload_cover_photo? # [!code ++]
+    user.admin? # [!code ++]
+  end # [!code ++]
+end
+```
+
+</Option>
+
+## `avo` 4.5.14 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-14 data-gems="avo" data-date="2026-12-11" data-version="4.5.14"}
+
+<Option headingSize="3" name="A save writes only the fields its form shows">
+
+#### Breaking Change
+
+Creating or updating a record now writes a field only when the <New /> or <Edit /> form being saved shows it. A field hidden from that form with [`hide_on`](./field-options-api.html#hide_on), [`only_on`](./field-options-api.html#only_on) or [`except_on`](./field-options-api.html#except_on), or placed in a panel, card, tab or tab group that the form hides, is no longer written. Before, a hand-built request could set it. That included the record's primary key, through the `id` field. The [REST API](./api.html#writing-data) writes through the same rule.
+
+The `visible` block of a panel, card, tab or tab group is now asked when the form is saved, as a field's own `visible` already was. An update asks it with the record as it was loaded. A create asks it as the <New /> form does, on the `new` view with a new record that has the form's default values, so `default` blocks now also run when that form is saved. Blocks that read `params` see the save request's params, not the ones the page was opened with.
+
+[`readonly`](./field-options-api.html#readonly) does not change. It is a display option, and the value a `readonly` field posts is still saved. [`disabled`](./field-options-api.html#disabled) is the option that refuses a value.
+
+#### Action Required
+
+Look for fields that are hidden from the forms and still filled in on them.
+
+- An input that a [resource tool](./native-field-components.html#save-a-field-the-form-hides) draws with `avo_edit_field` keeps saving. There is nothing to change.
+- An input you write yourself for such a field, like `form.number_field :population`, is dropped. Draw it with `avo_edit_field`, or list its param in [`extra_params`](./resource-tools.html#add-custom-fields-on-forms).
+- A script or a request spec that posts to Avo's create and update URLs without loading the form can only set what the form shows.
+
+```erb
+<%# app/views/avo/resource_tools/_city_editor.html.erb %>
+<%= avo_edit_field :population, as: :number, form: form %>
+```
+
+```ruby
+# app/avo/resources/city.rb, for an input you keep writing yourself
+class Avo::Resources::City < Avo::BaseResource
+  self.extra_params = [:population] # [!code ++]
+end
+```
+
+A dropped value raises no error. The form still saves, and a create fails validation instead when the value is required. Rails logs `Unpermitted parameter: :population` in development and test and nothing in production, unless your app sets `config.action_controller.action_on_unpermitted_parameters = :raise`.
+
+Also look for a container `visible` block that reads a value the same form changes, such as `-> { resource.record.status == "running" }`. The save asks it about the record as it was loaded. So when a failed save re-renders the form with that panel showing, what the admin types into the panel is not saved until the record holds that value. Keep such a container shown on the forms, as the panel's [`visible`](./fields-layout-api.html#visible) option describes.
+
+</Option>
+
+## `avo` 4.5.13 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-13 data-gems="avo" data-date="2026-12-11" data-version="4.5.13"}
+
+<Option headingSize="3" name="A save reads `view` as the form that was submitted">
+
+#### Breaking Change
+
+While a record is created or updated, `view` now reads as the form that was submitted. It is `new` on a create and `edit` on an update, in the resource's `fields` method and in a field's [`disabled`](./field-options-api.html#disabled) block.
+
+Before, `fields` ran with `create` or `update` on a save, and a `disabled` block ran with `create` on a create. A field that only one form disabled, such as `disabled: -> { view == :new }` or `disabled: view.edit?`, was greyed out in that form and still written when the form was saved.
+
+The other way around changes too. A field that only the <New /> form leaves enabled, such as `disabled: -> { !view.new? }`, now saves the value typed into that form. Before, the value was dropped on create.
+
+A create or an update also stops reading the `view` param of the request, and attaching a record reads it only when it is `show` or `edit`. Before, a hand-built request could name another view, and the resource's `fields` and field options were read for that view while the record was saved.
+
+#### Action Required
+
+None, unless `fields` or a `disabled:` block checks for the save itself with `view.create?`, `view.update?`, `view == :create` or `view == :update`. Those checks never match there now, so check for the form instead:
+
+```ruby
+# app/avo/resources/post.rb
+field :slug, as: :text, disabled: -> { view.create? } # [!code --]
+field :slug, as: :text, disabled: -> { view.new? } # [!code ++]
+```
+
+Checks for `view.new?`, `view.edit?` or `view.form?` need no change. Neither does `view.create?` in the `save_record` of an [HTTP resource](./http-resource.html), where `view` still tells a create from an update.
+
+</Option>
+
+<Option headingSize="3" name="A disabled file field keeps its files">
+
+#### Breaking Change
+
+A [`disabled`](./field-options-api.html#disabled) [file](./fields/file.html) or [files](./fields/files.html) field no longer shows the delete button next to a file, on the <Show /> and <Edit /> views. Before, the upload input was disabled and the file could still be deleted.
+
+The button and the requests behind it follow the <Edit /> form, so a field only that form disables, such as `disabled: -> { view.edit? }`, shows no delete button on <Show /> either. A request that uploads to the field or deletes one of its files is refused when that form disables the field, and so is an upload through a disabled [Trix](./fields/trix.html) field. A disabled field inside [`attach_fields`](./associations/has_many-api.html#attach_fields) is also no longer written when a record is attached.
+
+#### Action Required
+
+None, unless a disabled file field should still let someone delete its files. Remove `disabled` from that field and refuse the upload in the [policy](./authorization.html#authorize-file-attachments) instead:
+
+```ruby
+# app/policies/post_policy.rb
+def upload_cover_photo?
+  false
+end
+
+def delete_cover_photo?
+  true
+end
+```
+
+</Option>
+
+## `avo` 4.5.12 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-12 data-gems="avo" data-date="2026-12-11" data-version="4.5.12"}
+
+<Option headingSize="3" name="`external_link` and discreet information links take only known URL schemes">
+
+#### Breaking Change
+
+[`self.external_link`](./resources-api.html#self.external_link) and the [`url`](./discreet-information-api.html#url) of a discreet information item now link only to a path or to an `http`, `https`, `mailto` or `tel` URL. With any other scheme, the external link button is hidden and the item shows without its link.
+
+This stops a `javascript:` value stored in a record's column from running when an admin clicks the link. The advisory is [GHSA-pqx3-g637-qgq7](https://github.com/avo-hq/avo/security/advisories/GHSA-pqx3-g637-qgq7).
+
+#### Action Required
+
+Links to your own pages and to websites need nothing. If a resource links to another scheme on purpose, such as `sms:` or an app's own scheme, show that link in a text field with [`as_html`](./fields/text.html#as_html) and `link_to` instead.
+
+```ruby
+# app/avo/resources/user.rb
+field :phone, as: :text, as_html: true do # [!code ++]
+  link_to record.phone, "sms:#{record.phone}" # [!code ++]
+end # [!code ++]
+```
+
+</Option>
+
+## `avo` 4.5.11 <span class="tl-date">Dec 11, 2026</span> {#avo-4-5-11 data-gems="avo" data-date="2026-12-11" data-version="4.5.11"}
+
+<Option headingSize="3" name="`per_page` stops at the largest option of the picker">
+
+#### Breaking Change
+
+A `per_page` from the URL, the cookie or the session is now lowered to the largest page size the per-page picker offers. That is the largest of [`per_page_steps`](./customization-api.html#per_page_steps) and [`per_page`](./customization-api.html#per_page), and on an association table also the field's `per_page` or [`via_per_page`](./customization-api.html#via_per_page). With the defaults it is `72`. Before, any number was accepted, so `?per_page=10000000` loaded a whole table in one request.
+
+The [REST API](./api.html) index reads `per_page` the same way, so it is capped too. The `pagination.per_page` of the response says which size was used.
+
+#### Action Required
+
+If you link to an index with a larger `per_page`, or page the REST API with larger pages, add that size to `per_page_steps`. It then shows in the picker as well.
+
+```ruby
+# config/initializers/avo.rb
+config.per_page_steps = [12, 24, 48, 72, 200] # [!code focus]
+```
+
+</Option>
+
+<Option headingSize="3" name="The `:id` discreet information item shows the record's `to_param`">
+
+#### Breaking Change
+
+The [`:id`](./discreet-information-api.html#id) item of `discreet_information` now shows the record's `to_param`, the value in its URL ([#5139](https://github.com/avo-hq/avo/pull/5139)). Before, it showed the primary key. Nothing changes on a model that keeps Rails' own `to_param`. On a model with friendly_id slugs or prefixed ids, the ID next to the title now shows the slug or the prefixed id.
+
+#### Action Required
+
+None, unless your admins read the primary key there. Show it with your own key-value item:
+
+```ruby
+# app/avo/resources/post.rb
+self.discreet_information = :id # [!code --]
+self.discreet_information = {as: :key_value, key: "ID", value: -> { record.id }} # [!code ++]
+```
+
+</Option>
+
+## `avo-ai` 4.5.4 · `avo-mcp_server` 4.5.4 · `avo-kanban` 4.5.1 · `avo-audit_logging` 4.5.2 <span class="tl-date">Dec 8, 2026</span> {#avo-ai-4-5-4 data-gems="avo-ai avo-mcp_server avo-kanban avo-audit_logging" data-date="2026-12-08" data-releases="avo-ai@4.5.4 avo-mcp_server@4.5.4 avo-kanban@4.5.1 avo-audit_logging@4.5.2"}
+
+<Option headingSize="3" name="Writes from the assistant, MCP, Kanban and undo go through the resource's `save_record` and `destroy_record`">
+
+#### Breaking Change
+
+A resource's [`new_record`, `save_record` and `destroy_record`](./resources.html#change-how-records-are-saved-or-destroyed) now run for these writes, as they do in the panel. Before, each gem saved or destroyed the model directly.
+
+- **`avo-ai`**: the assistant's creates, updates, deletes, imports and undos.
+- **`avo-mcp_server`**: `create_record`, `update_record` and `delete_record`.
+- **`avo-kanban`**: moving a card to another column.
+- **`avo-audit_logging`**: **Undo change**. A `save_record` that fails rolls the whole undo back.
+
+So a resource that archives in `destroy_record` now archives on a delete from the chat or an MCP client, where the row used to be removed ([avo#5095](https://github.com/avo-hq/avo/issues/5095)).
+
+#### Action Required
+
+None, unless a resource defines `new_record`, `save_record` or `destroy_record`. Check that each one does what you want for these writes too. Code meant only for the panel's own requests belongs in the controller's [`save_record_action`](./controllers-api.html#save_record_action) or [`destroy_record_action`](./controllers-api.html#destroy_record_action).
+
+</Option>
+
+## `avo` 4.5.4 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-4 data-gems="avo" data-date="2026-12-07" data-version="4.5.4"}
+
+<Option headingSize="3" name="The Media Library follows your record policies">
+
+#### Breaking Change
+
+With an [authorization](./authorization) client set, the Media Library now asks the policies of the records a file is attached to. It lists and opens a file only when one of those records is inside the user's policy scope and allows `show?` and `download_<field>?`, and renames it only when `update?` allows all of them. Before, everyone the library was `visible` to could list, open and rename every uploaded file. See [Which files a user sees](./media-library.html#which-files-a-user-sees).
+
+Files with no policy to ask are hidden: files on a model with no Avo resource, and files whose record was removed with `delete` or `delete_all`. Files attached to no record stay shared with everyone the library is `visible` to.
+
+Nothing changes in an app with no authorization client.
+
+#### Action Required
+
+If you use the Media Library with an authorization client, add a [`download_<field>?`](./authorization.html#authorize-file-attachments) method to the policy of every resource whose files should show there. A Pundit policy without it refuses, as it does for the field's Download button, whether `explicit_authorization` is on or off, and those files leave the Media Library.
+
+```ruby
+# app/policies/post_policy.rb
+class PostPolicy < ApplicationPolicy
+  def download_cover_photo? # [!code ++]
+    show? # [!code ++]
+  end # [!code ++]
+end
+```
+
+Then sign in as a user with a narrow policy and check that the files they need are still listed. A file missing from the list is attached to a record that is outside that user's policy scope or refuses one of the two methods, or to a model with no resource.
+
+#### Maintaining Previous Behavior
+
+There is no switch for it. To give a group of users every file again, widen their policy scope, `show?` and `download_<field>?` on the records those files are attached to.
+
+</Option>
+
+## `avo` 4.5.3 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-3 data-gems="avo" data-date="2026-12-07" data-version="4.5.3"}
+
+<Option headingSize="3" name="A text field with `as_html` sanitizes a plain string">
+
+#### Breaking Change
+
+A text field with [`as_html: true`](./fields/text.html#as_html) now passes a plain string through Rails' `sanitize` before it renders it. Before, it printed the string as it was, so a value read from a column an end user can write to ran as markup for whoever opened the record. Formatting tags, links and images still render. Scripts, event handlers and the `style`, `target` and `data-*` attributes are removed.
+
+A safe string still renders as it is, so a block that returns `link_to`, `tag` or `safe_join` output needs no change.
+
+#### Action Required
+
+Search your resources for `as: :text` fields with `as_html: true` whose value is a plain string with something `sanitize` removes. Build that markup with Rails helpers, which return a safe string and escape the record text:
+
+```ruby
+# app/avo/resources/company.rb
+field :website, as: :text, as_html: true do
+  "<a href='#{record.website}' target='_blank'>#{record.name}</a>" # [!code --]
+  link_to record.name, record.website, target: "_blank" # [!code ++]
+end
+```
+
+A block that joins several links returns a plain string too. Use `safe_join`:
+
+```ruby
+# app/avo/resources/account.rb
+field :licenses, as: :text, as_html: true do
+  record.licenses.map { |license| link_to license.name, license.url, target: "_blank" }.join(", ") # [!code --]
+  safe_join(record.licenses.map { |license| link_to license.name, license.url, target: "_blank" }, ", ") # [!code ++]
+end
+```
+
+For markup you wrote yourself, with no record data in it, call `.html_safe`. An embed is the usual case, because `sanitize` removes the `iframe`:
+
+```ruby
+# app/avo/resources/venue.rb
+field :map, as: :text, as_html: true do
+  '<iframe src="https://maps.example.com/embed" style="border: 0"></iframe>' # [!code --]
+  '<iframe src="https://maps.example.com/embed" style="border: 0"></iframe>'.html_safe # [!code ++]
+end
+```
+
+Never call `.html_safe` on a string that interpolates record data.
+
+</Option>
+
+<Option headingSize="3" name="The per page translation renders as text">
+
+#### Breaking Change
+
+The `avo.per_page` translation, shown in the pagination's per page menu, now renders as text. Before, HTML in it was printed as markup.
+
+#### Action Required
+
+If you overrode `avo.per_page` with HTML in it, remove the tags. A translation with no HTML needs no change.
+
+</Option>
+
+<Option headingSize="3" name="A record created through a parent is attached only from that parent's panel">
+
+#### Breaking Change
+
+A record created from an association panel's **Create new** button is attached to the parent its form names in the `via_*` params only when the parent's resource has a panel for it over that association and the user may [create from that panel](./authorization.html#authorize-association-controls). A `has_one` panel counts only while it is visible and empty. `create?` is then asked again with the parent set. Before, the `via_*` params could name any parent over any `belongs_to`, and the parent was written after the form's fields, past a [`disabled`](./field-options-api.html#disabled) field or one the resource doesn't declare. The advisory is [GHSA-588g-rm6g-9xrw](https://github.com/avo-hq/avo/security/advisories/GHSA-588g-rm6g-9xrw).
+
+#### Action Required
+
+None for the panels' own **Create new** buttons. A link you build yourself with `via_record_id` to a parent whose resource has no such panel now creates the record without that parent, unless the record's own `belongs_to` field is editable on the form, which then posts it. Over a join table (`has_many :through`, `has_and_belongs_to_many`) the link has to carry the same `via_relation` as the panel's own. See [`via_record`](./controllers-api.html#via_record).
+
+</Option>
+
+## `avo` 4.5.2 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-2 data-gems="avo" data-date="2026-12-07" data-version="4.5.2"}
+
+<Option headingSize="3" name="An action's name renders as text unless it is a safe string">
+
+#### Breaking Change
+
+The Actions dropdown now shows an action's [`name`](./actions-api.html#name) as text. Before, it printed the string as HTML, so a `name` block that built the text from record data let markup stored in a record run as script for whoever opened the page. The label of a `link_to` inside a custom controls [`list`](./custom-controls-api.html#list) follows the same rule. HTML still works when the value is a safe string.
+
+#### Action Required
+
+Search your actions for a `self.name` that contains HTML, and your control blocks for a `link_to` label inside a `list` that does. Each one now shows its tags in the dropdown. Mark the markup you wrote yourself with `.html_safe`:
+
+```ruby
+# app/avo/actions/release_fish.rb
+self.name = "Release <strong>now</strong>" # [!code --]
+self.name = "Release <strong>now</strong>".html_safe # [!code ++]
+```
+
+Never call `.html_safe` on a string that interpolates record data. Build that one with Rails helpers, which escape the record text:
+
+```ruby
+# app/avo/actions/release_fish.rb
+self.name = -> { "Release <strong>#{record.name}</strong>" } # [!code --]
+self.name = -> { safe_join(["Release ", tag.strong(record.name)]) } # [!code ++]
+```
+
+A name with no HTML in it needs no change. A name translated under `avo.action_translations` is always text.
+
+</Option>
+
+## `avo` 4.5.1 <span class="tl-date">Dec 7, 2026</span> {#avo-4-5-1 data-gems="avo" data-date="2026-12-07" data-version="4.5.1"}
+
+<Option headingSize="3" name="An action's fields marked `required` hold back Run">
+
+#### Breaking Change
+
+A field an action marks `required: true` now keeps the action from running until it has a value. **Run** keeps the modal open, shows "Reason can't be blank" under each empty field, and focuses the first one. Before, the modal posted to `handle` with the field blank.
+
+Only an explicit `required` holds the action back. The asterisk Avo infers from a model's presence validator doesn't, because an action never saves the record, and readonly, disabled and hidden fields are skipped. See [Require a value](./actions.html#require-a-value).
+
+#### Action Required
+
+Check the actions whose fields pass `required`. One that was meant to run with such a field empty, because `handle` filled in a default or the asterisk was only a hint, no longer runs at all. Feature specs that open the modal and click **Run** without filling the field now fail with the modal still open.
+
+#### Maintaining Previous Behavior
+
+Drop `required` from the field and keep the hint in its `help` text:
+
+```ruby
+# app/avo/actions/archive_project.rb
+field :reason, as: :textarea, required: true # [!code --]
+field :reason, as: :textarea, help: "Shown in the project's activity feed." # [!code ++]
+```
+
+</Option>
+
+<Option headingSize="3" name="Help text renders as text unless it is a safe string">
+
+#### Breaking Change
+
+A field's `help`, `label_help` and `polymorphic_help` now render as text. Before, Avo printed every string as HTML, so a block that built the text from record data let markup stored in a record run as script for whoever opened the page. HTML still works when the value is a safe string. See [HTML in help text](./field-options.html#html-in-help-text).
+
+#### Action Required
+
+Search your resources and actions for `help:`, `label_help:` and `polymorphic_help:` values that contain HTML, in a string, in a block or in a translation under `avo.field_translations`. Each one now shows its tags on the page. Mark the markup you wrote yourself with `.html_safe`:
+
+```ruby
+# app/avo/resources/user.rb
+field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.' # [!code --]
+field :password, as: :password, help: 'Verify the password strength <a href="http://www.passwordmeter.com/">here</a>.'.html_safe # [!code ++]
+```
+
+Never call `.html_safe` on a string that interpolates record data. Build that one with Rails helpers, which escape the record text:
+
+```ruby
+# app/avo/resources/post.rb
+field :body, as: :textarea, help: -> { "<b>Last edited by</b> #{record.user.name}" } # [!code --]
+field :body, as: :textarea, help: -> { safe_join([tag.b("Last edited by"), " ", record.user.name]) } # [!code ++]
+```
+
+</Option>
+
+## `avo-audit_logging` 4.5.0 <span class="tl-date">Dec 3, 2026</span> {#avo-audit-logging-4-5-0 data-gems="avo-audit_logging" data-date="2026-12-03" data-version="4.5.0"}
 
 <Option headingSize="3" name="Changes made outside Avo are logged by default">
 
@@ -69,7 +573,62 @@ end
 
 </Option>
 
-## `avo-ai` 4.4.1 <span class="tl-date">Unreleased</span> {#avo-ai-4-4-1 data-gems="avo-ai" data-version="4.4.1"}
+## `avo-calendar_view` 4.4.1 <span class="tl-date">Nov 27, 2026</span> {#avo-calendar-view-4-4-1 data-gems="avo-calendar_view" data-date="2026-11-27" data-version="4.4.1"}
+
+<Option headingSize="3" name="Calendar dates moved from `date.formats` and `time.formats` to `avo.calendar.*`">
+
+#### Breaking Change
+
+The calendar now ships in every language Avo does. In any language but English it used to render "Translation missing", because it read month and day names from Rails' `date` translations, which Avo doesn't ship. Its month and day names, heading formats and time format now live under `avo.calendar.*`, and the `date.formats.avo_calendar_month`, `date.formats.avo_calendar_week_start`, `date.formats.avo_calendar_week_end` and `time.formats.avo_calendar` keys are no longer read. See [Translate the calendar](./calendar-view.html#translate-the-calendar).
+
+#### Action Required
+
+None, unless your app overrides one of the old keys. Move each override to its new key:
+
+```yaml
+# config/locales/en.yml
+en:
+  date:
+    formats:
+      avo_calendar_month: "%B %Y" # [!code --]
+  avo:
+    calendar:
+      month_heading: "%{month} %{year}" # [!code ++]
+```
+
+| Old key | New key |
+| --- | --- |
+| `date.formats.avo_calendar_month` | `avo.calendar.month_heading` |
+| `date.formats.avo_calendar_week_start` | `avo.calendar.week_start_date` |
+| `date.formats.avo_calendar_week_end` | `avo.calendar.week_end_date` |
+| `time.formats.avo_calendar` | `avo.calendar.time_format` |
+
+The new heading keys take `%{month}`, `%{day}` and `%{year}` in place of `strftime` directives.
+
+</Option>
+
+<Option headingSize="3" name="The preview link's arrow moved into `avo.calendar.view_record`">
+
+#### Breaking Change
+
+The arrow on the preview popover's "View record" link used to be appended after the label; it is now part of the `avo.calendar.view_record` translation, so right-to-left languages can point it their way. See [Translate the calendar](./calendar-view.html#translate-the-calendar).
+
+#### Action Required
+
+None, unless your app overrides `avo.calendar.view_record`. Add the arrow to your own string to keep it:
+
+```yaml
+# config/locales/en.yml
+en:
+  avo:
+    calendar:
+      view_record: "Open record"   # [!code --]
+      view_record: "Open record →" # [!code ++]
+```
+
+</Option>
+
+## `avo-ai` 4.4.1 <span class="tl-date">Nov 17, 2026</span> {#avo-ai-4-4-1 data-gems="avo-ai" data-date="2026-11-17" data-version="4.4.1"}
 
 <Option headingSize="3" name="The chat bar yields to mobile navigation">
 
@@ -79,9 +638,47 @@ Opening the sidebar on smaller screens temporarily hides the floating chat bar s
 
 </Option>
 
-## `avo-audit_logging` 4.3.3 <span class="tl-date">Unreleased</span> {#avo-audit-logging-4-3-3 data-gems="avo-audit_logging" data-version="4.3.3"}
+## `avo-audit_logging` 4.4.1 <span class="tl-date">Nov 11, 2026</span> {#avo-audit-logging-4-4-1 data-gems="avo-audit_logging" data-date="2026-11-11" data-version="4.4.1"}
 
+<Option headingSize="3" name="A new `targeted` column needs a migration">
+
+#### Action Required
+
+Run the upgrade generator, then migrate:
+
+```bash
+bin/rails generate avo:audit_logging upgrade
+bin/rails db:migrate
+```
+
+It writes one migration that adds the boolean `targeted` column to `avo_audit_logging_activity_pivots`. The column marks the record an activity was about, apart from the records its callbacks changed on the way. The generator writes only what your app is missing, so running it again is safe. See [Already installed? Upgrade instead](./audit-logging.html#_3-migrate).
+
+The gem runs without the column, but an activity logged before the column exists never gets the mark. When such an activity changed several records, its page can't tell which one it was about. Run the migration with the update.
+
+</Option>
+
+<Option headingSize="3" name="`avo-diff_field` is no longer installed with audit logging">
+
+#### Breaking Change
+
+The audit log draws its changesets itself, so `avo-audit_logging` no longer depends on `avo-diff_field` or loads it. If your own resources declare fields with `as: :diff`, each of them shows an "Invalid field configuration" alert in its place after the upgrade.
+
+#### Action Required
+
+None, unless your own resources use `as: :diff`. Add the gem to your Gemfile and run `bundle install`:
+
+```ruby
+# Gemfile
+gem "avo-diff_field" # [!code ++]
+```
+
+</Option>
+
+## `avo-audit_logging` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-audit-logging-4-4-0 data-gems="avo-audit_logging" data-date="2026-11-09" data-version="4.4.0"}
+
+<a id="avo-audit-logging-4-3-3"></a>
 <a id="upgrade-to-avo-audit-logging-4-3-3"></a>
+<a id="upgrade-to-avo-audit-logging-4-4-0"></a>
 
 <Option headingSize="3" name="Audit logging is configured inside `Avo.configure`">
 
@@ -111,9 +708,11 @@ Code that reads `Avo::AuditLogging.configuration` keeps working and returns the 
 
 </Option>
 
-## `avo-notifications` 4.3.2 <span class="tl-date">Unreleased</span> {#avo-notifications-4-3-2 data-gems="avo-notifications" data-version="4.3.2"}
+## `avo-notifications` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-notifications-4-4-0 data-gems="avo-notifications" data-date="2026-11-09" data-version="4.4.0"}
 
+<a id="avo-notifications-4-3-2"></a>
 <a id="upgrade-to-avo-notifications-4-3-2"></a>
+<a id="upgrade-to-avo-notifications-4-4-0"></a>
 
 <Option headingSize="3" name="Notifications are configured inside `Avo.configure`">
 
@@ -144,37 +743,11 @@ Code that reads `Avo::Notifications.configuration` keeps working and returns the
 
 </Option>
 
-## `avo-meta` 0.1.3 <span class="tl-date">Unreleased</span> {#avo-meta-0-1-3 data-gems="avo-meta" data-version="0.1.3"}
+## `avo-dynamic_filters` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-dynamic-filters-4-4-0 data-gems="avo-dynamic_filters" data-date="2026-11-09" data-version="4.4.0"}
 
-<a id="upgrade-to-avo-meta-0-1-3"></a>
-
-<Option headingSize="3" name="Meta is configured inside `Avo.configure`">
-
-#### Deprecation
-
-The `fields_position` option moved under `config.meta` in `Avo.configure`. The standalone `Avo::Meta.configure` block still applies it, but logs a deprecation warning on boot. It will be removed in Avo 5.
-
-#### Action Required
-
-Only if an initializer calls `Avo::Meta.configure`. Move the option into `Avo.configure` and delete the old block.
-
-```ruby
-# config/initializers/avo.rb
-Avo.configure do |config|
-  # ...
-  config.meta.fields_position = :top # [!code ++]
-end
-
-Avo::Meta.configure do |config| # [!code --]
-  config.fields_position = :top # [!code --]
-end # [!code --]
-```
-
-</Option>
-
-## `avo-dynamic_filters` 4.3.3 <span class="tl-date">Unreleased</span> {#avo-dynamic-filters-4-3-3 data-gems="avo-dynamic_filters" data-version="4.3.3"}
-
+<a id="avo-dynamic-filters-4-3-3"></a>
 <a id="upgrade-to-avo-dynamic-filters-4-3-3"></a>
+<a id="upgrade-to-avo-dynamic-filters-4-4-0"></a>
 
 This release adds three things to the filter bar. None of them change your app until you turn them on.
 
@@ -261,9 +834,11 @@ Code that reads `Avo::DynamicFilters.configuration` keeps working and returns th
 
 </Option>
 
-## `avo-mcp_server` 4.3.0.beta.3 <span class="tl-date">Unreleased</span> {#avo-mcp-server-4-3-0-beta-3 data-gems="avo-mcp_server" data-version="4.3.0.beta.3"}
+## `avo-mcp_server` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-mcp-server-4-4-0 data-gems="avo-mcp_server" data-date="2026-11-09" data-version="4.4.0"}
 
+<a id="avo-mcp-server-4-3-0-beta-3"></a>
 <a id="upgrade-to-avo-mcp-server-4-3-0-beta-3"></a>
+<a id="upgrade-to-avo-mcp-server-4-4-0"></a>
 
 <Option headingSize="3" name="`ConnectionPolicy#use?` turns the server on or off per admin">
 
@@ -317,9 +892,11 @@ def self.resources = %w[Ticket Project] # [!code ++]
 
 </Option>
 
-## `avo-advanced_search` 4.3.3 <span class="tl-date">Unreleased</span> {#avo-advanced-search-4-3-3 data-gems="avo-advanced_search" data-version="4.3.3"}
+## `avo-advanced_search` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-advanced-search-4-4-0 data-gems="avo-advanced_search" data-date="2026-11-09" data-version="4.4.0"}
 
+<a id="avo-advanced-search-4-3-3"></a>
 <a id="upgrade-to-avo-advanced-search-4-3-3"></a>
+<a id="upgrade-to-avo-advanced-search-4-4-0"></a>
 
 <Option headingSize="3" name="Global search shortcuts target the navbar and results-page inputs separately">
 
@@ -333,7 +910,7 @@ On the dedicated results page, `Mod+k` now focuses the navbar search, just as it
 
 </Option>
 
-## `avo-api` 4.4.0 <span class="tl-date">Unreleased</span> {#avo-api-4-4-0 data-gems="avo-api" data-version="4.4.0"}
+## `avo-api` 4.4.0 <span class="tl-date">Nov 9, 2026</span> {#avo-api-4-4-0 data-gems="avo-api" data-date="2026-11-09" data-version="4.4.0"}
 
 <a id="upgrade-to-avo-api-4-4-0"></a>
 
@@ -341,13 +918,25 @@ On the dedicated results page, `Mod+k` now focuses the navbar search, just as it
 
 #### Breaking Change
 
-A `belongs_to` or `has_one` field now reads back with the related record's `to_param`, the id in its panel URL, instead of its primary key. It's always a string: `{ "id": "5", "label": "John Doe" }`, not `{ "id": 5, "label": "John Doe" }`. Where a model hides its primary key (friendly_id, a prefixed id, a custom `to_param`), the response carries the slug or prefixed id instead of the key. The OpenAPI document types both ids as strings. See [Field serialization](./rest-api.html#field-serialization).
+A `belongs_to` or `has_one` field now reads back with the related record's `to_param`, the id in its panel URL, instead of its primary key. It's always a string: `{ "id": "5", "label": "John Doe" }`, not `{ "id": 5, "label": "John Doe" }`. Where a model hides its primary key (friendly_id, a prefixed id, a custom `to_param`), the response carries the slug or prefixed id instead of the key. The OpenAPI document types both ids as strings. See [Field serialization](./api.html#field-serialization).
 
 A `belongs_to` write takes that value back, also on a resource found by slug alone. A record's own `id` field doesn't change.
 
 #### Action Required
 
 Update API clients that read these ids as numbers or compare them with numbers. Send back the value a read returns.
+
+</Option>
+
+## `avo` 4.4.2 <span class="tl-date">Nov 10, 2026</span> {#avo-4-4-2 data-gems="avo" data-date="2026-11-10" data-version="4.4.2"}
+
+<Option headingSize="3" name="Avo Status moved into the sidebar profile menu">
+
+The standalone **Avo Status** link in the sidebar footer is gone. Clicking anywhere on the profile row now opens the [profile menu](./menu-editor.html#profile-menu), which spans the row's width and holds an **Avo Status** item for the users who may see it. The colored status dot moved onto that row as a badge. A custom `config.profile_menu` keeps working — the item is added either way.
+
+The page, its `/status` path and who can reach it are unchanged. See [Admin user](./authentication.html#1-admin-user).
+
+**Action required:** None, unless your own CSS targets the old markup. The status dot's classes went from `sidebar-status__indicator--ok` to `sidebar-status--ok` (same for `--warning` and `--error`), and the `sidebar-profile__actions` wrapper is gone.
 
 </Option>
 
@@ -553,7 +1142,7 @@ None, unless you override `_avocado_icon`. If you do, override `_pit_core_icon` 
 
 #### Breaking Change
 
-An association field is now left out of a response when the record's policy refuses `view_<field>?`, or, under [`explicit_authorization`](./authorization-api.html#explicit_authorization) (the default), doesn't define it. Counts and `has_one` ids go through the related resource's `Scope`, so a `has_one` outside it is `null`. A `has_and_belongs_to_many` field is now `{ "count": 12 }`, like a `has_many`, instead of the related rows. See [Field serialization](./rest-api.html#field-serialization).
+An association field is now left out of a response when the record's policy refuses `view_<field>?`, or, under [`explicit_authorization`](./authorization-api.html#explicit_authorization) (the default), doesn't define it. Counts and `has_one` ids go through the related resource's `Scope`, so a `has_one` outside it is `null`. A `has_and_belongs_to_many` field is now `{ "count": 12 }`, like a `has_many`, instead of the related rows. See [Field serialization](./api.html#field-serialization).
 
 #### Action Required
 
@@ -992,7 +1581,7 @@ None for the modal's own list, which offers only records inside the `attach_scop
 _a `belongs_to` value that matches no record is a form error_
 
 
-<Option headingSize="3" name="The form comes back with the error on the field, and the REST API answers `422`">
+<Option headingSize="3" name="The form comes back with the error on the field, and the API answers `422`">
 
 #### What changed
 
@@ -1029,7 +1618,7 @@ _a field declared once per view saves through the form's declaration_
 
 When a resource declares the same field more than once for different views, saving the form now goes through the declaration the form shows. Before, the last declaration wrote the value, whichever view it was for, so the form's `attach_scope`, `update_using` and other save rules could be skipped. See [Show and hide fields on different views](./field-options.html#show-and-hide-fields-on-different-views).
 
-A money field that receives only one of its params now keeps the record's current value for the other, and a polymorphic `belongs_to` that receives only its `<as>_id` keeps the current type. An `<as>_type` sent alone keeps the current record when it is the current type. A new type needs its `<as>_id`, since the current id would name a different record: a linked record sent a new type alone gets "is invalid" on the field, and nothing is saved. Before, an `<as>_id` or a currency sent alone was dropped, an `<as>_type` sent alone cleared the id, and an amount sent alone cleared the currency. The panel's forms always send both; this shows in the [REST API](./rest-api.html), the assistant and MCP clients.
+A money field that receives only one of its params now keeps the record's current value for the other, and a polymorphic `belongs_to` that receives only its `<as>_id` keeps the current type. An `<as>_type` sent alone keeps the current record when it is the current type. A new type needs its `<as>_id`, since the current id would name a different record: a linked record sent a new type alone gets "is invalid" on the field, and nothing is saved. Before, an `<as>_id` or a currency sent alone was dropped, an `<as>_type` sent alone cleared the id, and an amount sent alone cleared the currency. The panel's forms always send both; this shows in the [API](./api.html), the assistant and MCP clients.
 
 `Avo::BaseResource#fields_by_database_id` is replaced by `fields_by_param`, which maps every form param to the field that writes it.
 
@@ -1276,7 +1865,7 @@ config.locale = :"pt-BR"
 
 #### What changed
 
-An activity now carries an **origin**: `origin`, a short name for whatever acted, and the optional `origin_record` pointing at the thing itself. A change made in the panel has none. A change made through an [MCP connection](./mcp.html#trace-changes-back-to-a-connection), an [API token](./rest-api.html#see-what-a-token-changed) or an [Avo AI chat](./ai.html#tracing-what-it-changed) is marked `mcp_connection`, `api_token` (or `api`) and `ai_chat`, and links back to it — a record's timeline reads *Ada Lovelace through MCP connection*. Until this version an MCP client's changes were deliberately indistinguishable from the admin's own.
+An activity now carries an **origin**: `origin`, a short name for whatever acted, and the optional `origin_record` pointing at the thing itself. A change made in the panel has none. A change made through an [MCP connection](./mcp.html#trace-changes-back-to-a-connection), an [API token](./api.html#see-what-a-token-changed) or an [Avo AI chat](./ai.html#tracing-what-it-changed) is marked `mcp_connection`, `api_token` (or `api`) and `ai_chat`, and links back to it — a record's timeline reads *Ada Lovelace through MCP connection*. Until this version an MCP client's changes were deliberately indistinguishable from the admin's own.
 
 The two columns are a new migration. A **first** install writes one migration with them included; an app that installed an earlier version has the table without them.
 
@@ -1323,10 +1912,10 @@ The rename reaches the database column, the panel, the `403` body, and the token
 | ---------------------------------- | ------------------------------------------------------------------------ |
 | `avo_api_tokens.scopes` column | `avo_api_tokens.entitlements` |
 | `token.scopes` | `token.entitlements` |
-| `edit_scopes?` on your token policy | [`edit_entitlements?`](./rest-api.html#who-may-change-entitlements) |
+| `edit_scopes?` on your token policy | [`edit_entitlements?`](./api.html#who-may-change-entitlements) |
 | `"reason": "token_scope"` in a `403` | `"reason": "token_entitlement"` |
 | `scopes_grid` in a form post | `entitlements_grid` |
-| The **Scopes** panel | The [**Entitlements**](./rest-api.html#entitle-a-token) panel |
+| The **Scopes** panel | The [**Entitlements**](./api.html#entitle-a-token) panel |
 
 #### Action Required
 
@@ -1339,7 +1928,7 @@ rails db:migrate
 
 Then grep your app for the left-hand column above. Two are worth checking before the others:
 
-- **`edit_scopes?` on your token policy.** Nothing asks that method any more, so the question falls back to the [permissive default](./rest-api.html#who-may-change-entitlements) and every panel user may edit entitlements. Rename it.
+- **`edit_scopes?` on your token policy.** Nothing asks that method any more, so the question falls back to the [permissive default](./api.html#who-may-change-entitlements) and every panel user may edit entitlements. Rename it.
 - **A client branching on `"reason": "token_scope"`.** It now reads `"token_entitlement"` and a branch matching the old string falls through.
 
 Nothing grants or revokes anything on its own: the migration renames a column and every stored grant is carried over untouched.
@@ -1725,7 +2314,7 @@ Nothing. Click **Confirm** on the card you want.
 
 #### Breaking Change
 
-`avo-api` ships [API tokens](./rest-api.html#authentication). The default `setup_authentication` on `BaseResourcesController` used to raise, closing the API until you replaced it. It now **accepts a request carrying a valid API token**, authenticated as that token's owner, and rejects everything else.
+`avo-api` ships [API tokens](./api.html#authentication). The default `setup_authentication` on `BaseResourcesController` used to raise, closing the API until you replaced it. It now **accepts a request carrying a valid API token**, authenticated as that token's owner, and rejects everything else.
 
 That changes what `super` means inside an existing override.
 
@@ -1743,7 +2332,7 @@ def setup_authentication
 end
 ```
 
-Keep it to accept tokens alongside your scheme — but note a token then reaches everything its owner reaches, since [a token acts as its owner](./rest-api.html#a-token-acts-as-its-owner).
+Keep it to accept tokens alongside your scheme — but note a token then reaches everything its owner reaches, since [a token acts as its owner](./api.html#a-token-acts-as-its-owner).
 
 </Option>
 
@@ -1766,7 +2355,7 @@ Until you do, opening the **API tokens** screen, or sending any request with an 
 
 Reach for `rails generate avo_api:install` only on a **first** install — it invokes `avo_api:generate` as well, which regenerates every resource controller and asks to overwrite the ones you have customized. `avo_api:tokens` is the upgrade path and leaves them alone.
 
-If you don't want tokens at all, [replace the authentication hook](./rest-api.html#bring-your-own-authentication) so the token lookup never runs.
+If you don't want tokens at all, [replace the authentication hook](./api.html#bring-your-own-authentication) so the token lookup never runs.
 
 </Option>
 
@@ -1780,7 +2369,7 @@ Policy *methods* (`index?`, `update?`, …) returning `false` raise `Avo::NotAut
 { "error": "Forbidden", "reason": "policy" }
 ```
 
-A [token scope refusal](./rest-api.html#tell-the-three-refusals-apart) is also a `403`, and `reason` is what tells the two apart.
+A [token scope refusal](./api.html#tell-the-three-refusals-apart) is also a `403`, and `reason` is what tells the two apart.
 
 **Action required:** None for most apps — this replaces a redirect no API client could act on. Two cases to check:
 
@@ -1793,11 +2382,11 @@ A [token scope refusal](./rest-api.html#tell-the-three-refusals-apart) is also a
 
 #### Breaking Change
 
-None — this is additive. Existing tokens carry no grants, and a token with no grants [reaches everything its owner can](./rest-api.html#entitle-a-token), exactly as before.
+None — this is additive. Existing tokens carry no grants, and a token with no grants [reaches everything its owner can](./api.html#entitle-a-token), exactly as before.
 
 **Action required:** None. Worth knowing before you use it: granting a token *anything* restricts it to what you granted, including against resources you deploy later, and removing the last grant leaves a token that refuses everything rather than one that is unrestricted again. **Make unrestricted** in the token's panel is the way back.
 
-Editing grants is gated by a policy method, which — like every other token policy method — [answers yes when no authorization client is configured](./rest-api.html#who-may-change-entitlements).
+Editing grants is gated by a policy method, which — like every other token policy method — [answers yes when no authorization client is configured](./api.html#who-may-change-entitlements).
 
 :::info Renamed in 4.3.0
 This shipped as **Scopes**, with an `edit_scopes?` policy method. Both are called *entitlements* from 4.3.0 on — see [Upgrade to 4.3.0](#upgrade-to-4-3-0).

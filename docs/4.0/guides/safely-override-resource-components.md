@@ -31,7 +31,7 @@ This will generate three files:
 # app/components/avo/views/resource_custom_index_component.rb
 # frozen_string_literal: true
 
-class Avo::Views::ResourceCustomIndexComponent < Avo::Views::ResourceIndex
+class Avo::Views::ResourceCustomIndexComponent < Avo::Views::ResourceIndexComponent
 end
 ```
 
@@ -92,7 +92,7 @@ Avo will now call this custom component first, let's update the Ruby component f
 # app/components/avo/views/resource_custom_index_component.rb
 # frozen_string_literal: true
 
-class Avo::Views::ResourceCustomIndexComponent < Avo::Views::ResourceIndex
+class Avo::Views::ResourceCustomIndexComponent < Avo::Views::ResourceIndexComponent
   def initialize(**kwargs)  # [!code ++]
     @kwargs = kwargs  # [!code ++]
   end  # [!code ++]
@@ -171,7 +171,7 @@ Let’s update the Ruby component to support this:
 # app/components/avo/views/resource_custom_index_component.rb
 # frozen_string_literal: true
 
-class Avo::Views::ResourceCustomIndexComponent < Avo::Views::ResourceIndex
+class Avo::Views::ResourceCustomIndexComponent < Avo::Views::ResourceIndexComponent
   def initialize(**kwargs)
     @kwargs = kwargs
     @index_message = kwargs[:resource].try(:index_message) # [!code ++]

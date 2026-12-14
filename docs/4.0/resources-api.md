@@ -258,7 +258,7 @@ end
 
 <Option name="`self.default_sort_column`" headingSize="3">
 
-The column records are sorted by on the `Index` view.
+The column records are sorted by on the `Index` view. The resource doesn't need a field for it. <VersionReq package="avo" version="4.5.11" />
 
 ```ruby
 class Avo::Resources::User < Avo::BaseResource
@@ -266,9 +266,10 @@ class Avo::Resources::User < Avo::BaseResource
 end
 ```
 
-- **Type:** Symbol — any sortable column on the model
+- **Type:** Symbol — any column on the model, whether or not a field renders it
 - **Default:** `:created_at`
 - **Validation:** if the column doesn't exist on the model, Avo falls back to `created_at`
+- **Not the same as the `sort_by` param:** a column a visitor sorts by from the `Index` header must have a [`sortable`](./field-options-api.html#sortable) field, or be `created_at`. This option is the resource's own default and isn't held to that.
 
 :::info
 When changing the default sort column, it's recommended to add an index to that column in your database for better query performance.
@@ -502,6 +503,37 @@ end
 
 </Option>
 
+<Option name="`self.index_refresh_every`" headingSize="3">
+
+<VersionReq package="avo" version="4.5.6" />
+
+How often the records on the `Index` view reload, without reloading the page. Only the list (the table or grid and its pagination) is replaced, so the search, filters, scope, sorting, page, and a wide table's sideways scroll stay as the user left them. Association panels that list the resource reload the same way. Other view types, such as the map, don't reload, because a reload would lose what the user did with them, like the map's zoom.
+
+```ruby
+class Avo::Resources::Order < Avo::BaseResource
+  self.index_refresh_every = 30.seconds
+end
+```
+
+The block form runs each time the list renders. It has access to `parent_record` and `parent_resource`, which are `nil` on the resource's own `Index`, so a resource can refresh in some places only:
+
+```ruby
+class Avo::Resources::Order < Avo::BaseResource
+  self.index_refresh_every = -> { 30.seconds if parent_record.nil? }
+end
+```
+
+A reload is skipped, and tried again after the next interval, while the browser tab is in the background or the list sits in an inactive tab of the page, while records are selected (so the selection isn't lost) or a menu in the list is open, while a row is picked with the arrow keys or being dragged, and while text in the list is selected. A reload that comes back after the user started one of these is dropped.
+
+A custom control in a row can hold reloads the same way. Set `aria-busy="true"` on it while it works, and remove the attribute when it's done.
+
+Each reload is a request, so it keeps the user's session active while the list is on screen. With Devise's `timeoutable`, a visible `Index` that refreshes never times out.
+
+- **Type:** Integer (seconds), `ActiveSupport::Duration`, or Proc returning one of them
+- **Default:** `nil`, which doesn't refresh. `false` and `0` don't refresh either.
+
+</Option>
+
 ## Forms and saving
 
 <Option name="`self.confirm_on_save`" headingSize="3">
@@ -580,7 +612,7 @@ end
 
 <VersionReq package="avo" version="4.3.0" />
 
-The method that persists a record on create and update. Avo calls it from the controller's [`save_record_action`](./controllers-api.html#save_record_action), so one definition covers the admin panel, the [REST API](./rest-api.html) and any controller of your own.
+The method that persists a record on create and update. Avo calls it from the controller's [`save_record_action`](./controllers-api.html#save_record_action), so one definition covers the admin panel, the [API](./api.html), any controller of your own and [every other surface](./resources.html#change-how-records-are-saved-or-destroyed) that saves the record.
 
 ```ruby
 class Avo::Resources::Course < Avo::BaseResource
@@ -605,7 +637,7 @@ A record that is not an Active Record model has no `save!`, so a resource not ba
 
 <VersionReq package="avo" version="4.3.0" />
 
-The method that removes a record on destroy. Avo calls it from the controller's [`destroy_record_action`](./controllers-api.html#destroy_record_action), so one definition covers every surface that deletes the record.
+The method that removes a record on destroy. Avo calls it from the controller's [`destroy_record_action`](./controllers-api.html#destroy_record_action), so one definition covers [every surface](./resources.html#change-how-records-are-saved-or-destroyed) that deletes the record, MCP and the AI assistant included.
 
 ```ruby
 class Avo::Resources::Course < Avo::BaseResource
@@ -625,7 +657,7 @@ end
 
 <VersionReq package="avo" version="4.3.0" />
 
-The blank record a `New` form is filled into. Override it on a resource whose records need more than `model_class.new`, such as a constructor argument or a record that is not an Active Record model.
+The blank record a `New` form is filled into, and the one MCP's `create_record` and the AI assistant's creates and imports start from. Override it on a resource whose records need more than `model_class.new`, such as a constructor argument or a record that is not an Active Record model.
 
 ```ruby
 class Avo::Resources::Invoice < Avo::BaseResource
@@ -764,6 +796,8 @@ A link to the record's public page outside the Avo interface. When configured, A
 
 The block should return a String URL. It has access to all attributes of [`Avo::ExecutionContext`](execution-context) along with `record`, so you can use your application's path helpers (e.g. `main_app.post_path`) or any external URL generator.
 
+<VersionReq package="avo" version="4.5.12" /> The button shows only when the URL is a path or an `http`, `https`, `mailto` or `tel` URL. Any other scheme, such as a `javascript:` value stored in a record's column, hides it.
+
 ```ruby
 class Avo::Resources::Post < Avo::BaseResource
   self.external_link = -> {
@@ -796,6 +830,8 @@ end
 
 We know, the array notation looks weird, but it works.
 
+It also applies to the tables `has_many` and `has_and_belongs_to_many` fields render on another resource's page, since those tables are this resource's `Index` view.
+
 - **Type:** Array — anything ActiveRecord's `includes` accepts
 - **Default:** `[]`
 
@@ -803,7 +839,21 @@ We know, the array notation looks weird, but it works.
 
 <Option name="`self.single_includes`" headingSize="3">
 
-Works the same as [`self.includes`](#self.includes), but eager loads the associations on the <Show /> and <Edit /> views only.
+Works the same as [`self.includes`](#self.includes), but eager loads the associations on the <Show /> and <Edit /> views only, when Avo loads the record those views display.
+
+```ruby
+class Avo::Resources::Order < Avo::BaseResource
+  self.single_includes = [line_items: :product]
+
+  def fields
+    field :total_price, as: :number, only_on: :show do
+      record.line_items.sum { |line_item| line_item.product.price }
+    end
+  end
+end
+```
+
+`has_many` and `has_and_belongs_to_many` fields load their tables in a separate request, so their associations don't belong here. Those tables use the associated resource's [`self.includes`](#self.includes). The exception is a field with [`nested`](./associations/has_many-api.html#nested) on <Edit />, which renders the associated records inside the parent's form, so `single_includes` applies there. See [Avoid n+1 queries](./resources.html#avoid-n-1-queries).
 
 - **Type:** Array
 - **Default:** `[]`
@@ -1201,6 +1251,14 @@ The easiest way to create a compatible component is to eject an existing one wit
 Shows information about records without adding another field.
 
 More information on the [discreet information page](./discreet-information).
+
+</Option>
+
+<Option name="`self.callouts`" headingSize="3">
+
+Shows notices above the records on the resource's <Index />, <Show />, <New /> and <Edit /> views. <VersionReq package="avo" version="4.5.11" />
+
+More information on the [callouts page](./callouts.html).
 
 </Option>
 
