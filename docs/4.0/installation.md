@@ -35,7 +35,10 @@ prompt: |
   - Write a policy for each resource that has none, giving the access people have today and no more. Before authorization, anyone who can sign in to Avo can do everything. List each policy in the report so I can tighten it.
 
   5. Onboard the AI assistant
-  Out of the box it knows Avo, not this app. Follow "Teach the assistant your app" on https://docs.avohq.io/4.0/ai.html#teach-the-assistant-your-app step by step: run the `avo-ai-onboarding` skill it describes (the same as "Onboard the Avo AI assistant onto this app."), let it audit the app with `bin/rails avo:ai:inventory`, check what it thinks the app is with me, interview me in short rounds, write `app/prompts/avo/ai/chat_agent/app_context.txt.erb`, and add `def chip` to the resources people look up. Ask, don't guess, and keep the file to structure only, never a record's values or a secret.
+  Out of the box it knows Avo, not this app. Onboard it with the `avo-ai-onboarding` skill that ships inside `avo-ai`. First make sure you can load it:
+  - The skill is in the gem: `ls "$(bundle show avo-ai)/lib/avo/ai/skills/avo-ai-onboarding/SKILL.md"`. If it isn't, run `bin/rails avo:update` and check again.
+  - The Avo skills loader is installed for your agent: `bin/rails generate avo:skills` from step 2 wrote it under .claude/skills, .agents/skills or .cursor/skills. If it's missing, run that again.
+  Then run the skill ("Onboard the Avo AI assistant onto this app."). If you still can't load it, follow "Teach the assistant your app" on https://docs.avohq.io/4.0/ai.html#teach-the-assistant-your-app by hand, which is the same flow. Either way: audit the app with `bin/rails avo:ai:inventory`, check what you think the app is with me, interview me in short rounds, write `app/prompts/avo/ai/chat_agent/app_context.txt.erb`, and add `def chip` to the resources people look up. Ask, don't guess, and keep the file to structure only, never a record's values or a secret. Say in the report whether you used the skill or the docs page.
 
   6. Check and report
   - Boot the app and load Avo. Confirm `bin/rails routes` lists `/avo/mcp` and the API under `/api`. Run the test suite again and compare it with the baseline.
