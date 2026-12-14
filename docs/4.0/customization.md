@@ -680,7 +680,7 @@ Avo sends a small usage report to Avo HQ to help the team understand how the fra
 The report contains:
 
 - **Versions:** Avo, Rails, Ruby, and the Rails environment.
-- **App identity:** the application name, the host and port, your license key (if any), and an anonymous install ID derived one-way from `secret_key_base`.
+- **App identity:** the application name, the host and port, your license key (if any), and, outside the test environment, an anonymous install ID derived one-way from `secret_key_base`.
 - **Counts:** resources, dashboards, fields and fields per resource, field types, actions, filters, scopes and scopes per resource, how many resources remove the `All` scope, boards, tools, forms, and pages.
 - **Setup:** the Avo gems you have installed and their versions, whether the main and profile menus are configured, the cache store class and whether it works, and `root_path`.
 
