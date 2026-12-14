@@ -249,21 +249,11 @@ The tool includes comprehensive error handling:
 
 ## Testing
 
-### Running Tests
 ```bash
-# Run all tests
-npm test
-
-# Run specific test files
-npm test -- --testPathPattern=vitepress-parser
+yarn test
 ```
 
-### Test Coverage
-- VitePress config parsing
-- Markdown processing
-- Template generation
-- File operations
-- Version validation
+This runs `scripts/generate-docs-map.test.js`, which builds the 4.0 docs map through the config parser and checks the result.
 
 ## Troubleshooting
 

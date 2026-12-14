@@ -34,7 +34,7 @@ import LlmPrompt from "../theme/components/LlmPrompt.vue"
 import BrandingRedirect from "../theme/components/BrandingRedirect.vue"
 import RefactoredFromBranding from "../theme/components/RefactoredFromBranding.vue"
 import InternalsList from "../theme/components/InternalsList.vue"
-import {ChatBubbleBottomCenterIcon, CheckBadgeIcon, InformationCircleIcon, BeakerIcon, PlayIcon} from "@heroicons/vue/24/outline"
+import {ChatBubbleBottomCenterIcon, CheckBadgeIcon, InformationCircleIcon, BeakerIcon} from "@heroicons/vue/24/outline"
 import './custom.css'
 import {h} from "vue"
 
@@ -100,7 +100,6 @@ export default {
     app.component("RelatedItem", RelatedItem)
 
     app.component("BeakerIcon", BeakerIcon)
-    app.component("PlayIcon", PlayIcon)
     app.component("InformationCircleIcon", InformationCircleIcon)
     app.component("CheckBadgeIcon", CheckBadgeIcon)
     app.component("ChatBubbleBottomCenterIcon", ChatBubbleBottomCenterIcon)
