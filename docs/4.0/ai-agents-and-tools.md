@@ -102,7 +102,7 @@ The same goes for a connected MCP server. Its tool descriptions and results are 
 
 ### Schema comes back with the answer
 
-Every result the query, write, and action tools return carries the resource it touched under `resource_schema`: its real columns and their types, the model's named scopes, and the attributes a create cannot omit. Success or error alike — a query that names a column you don't have comes back with the ones you do. This is done in the tools, not merely requested in the prompt, and is what makes the assistant work from your real columns and scopes instead of guessed ones, without spending a round trip asking first.
+Every result the query, write, and action tools return carries the resource it touched under `resource_schema`: its real columns and their types, the model's named scopes, and the attributes a create cannot omit. Success or error alike — a query that names a column you don't have comes back with the ones you do. A field over a store accessor is listed among the columns with the type `store`: it can be returned, not filtered or sorted by. This is done in the tools, not merely requested in the prompt, and is what makes the assistant work from your real columns and scopes instead of guessed ones, without spending a round trip asking first.
 
 It is sent once per resource per turn, and only for resources the signed-in user is allowed to list. `resource_inspector` remains for the deeper report — field types, a resource's actions and filters, its associations and attachments — when the assistant wants structure it cannot get from a result. Excluding it costs you that report, not the grounding: every result still comes back with its schema.
 
