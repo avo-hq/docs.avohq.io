@@ -4,11 +4,11 @@ prompt: |
   Install Avo in this Rails app and set it up with every add-on, AI included. Use ${link} and the pages it links to as the source of truth, and follow the skills that ship inside the installed Avo gems over what you remember about Avo. You may run shell commands (bundle, the generators, migrations, the test suite, git) without asking each time. Ask before anything destructive.
 
   1. Before you change anything
-  - Find the keys yourself, and ask me only for what you can't find. Check that each one is set, but never print a value, and never copy one into a file git tracks. If a key is only in a shell rc file, load it from there for the commands that need it.
-    - Gem server token: `bundle config get packager.dev` (it covers ~/.bundle/config, the app's .bundle/config and BUNDLE_PACKAGER__DEV in the environment), then BUNDLE_PACKAGER__DEV in my shell rc files (~/.zshrc, ~/.zprofile, ~/.bashrc, ~/.bash_profile, ~/.profile, ~/.config/fish/config.fish).
-    - License key: `config.license_key` in config/initializers/avo.rb, AVO_LICENSE_KEY in the environment, the app's .env files, my shell rc files, and the app's Rails credentials. Leave it where you found it, and have `config.license_key` read it from there (ENV["AVO_LICENSE_KEY"] for an environment variable).
+  - Find the keys yourself, and tell me only what you can't find. Only check whether each one is set, with a test that prints nothing but yes or no, such as `[ -n "$AVO_LICENSE_KEY" ]` or `grep -q AVO_LICENSE_KEY ~/.zshrc`. Never read, print, load, source, copy or pass a key's value, and never write one into a file. If a command needs a key your shell doesn't have, give me the command to run myself.
+    - Gem server token: `grep -qs packager.dev ~/.bundle/config .bundle/config`, `[ -n "$BUNDLE_PACKAGER__DEV" ]`, then BUNDLE_PACKAGER__DEV in my shell rc files (~/.zshrc, ~/.zprofile, ~/.bashrc, ~/.bash_profile, ~/.profile, ~/.config/fish/config.fish).
+    - License key: `config.license_key` in config/initializers/avo.rb, AVO_LICENSE_KEY in the environment, the app's .env files, my shell rc files, and the app's Rails credentials (check with a runner that prints only true or false, never `credentials:show`). Leave it where you found it, and have `config.license_key` read it from there (ENV["AVO_LICENSE_KEY"] for an environment variable). If the initializer has the key written into it, don't repeat it anywhere, and say in the report that it should move to an environment variable.
     - LLM provider key: ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY in the same places. Use the provider whose key you find. If you find more than one, use the first in that order and say so in the report.
-  - Then ask me once, in one message, for whatever is still missing. For a missing license key or gem server token, point me to https://avohq.io/licenses.
+  - Then tell me once, in one message, what is still missing and where to set it. Never ask me to paste a key into the chat. For a missing license key or gem server token, point me to https://avohq.io/licenses.
   - Check the app against the Requirements on https://docs.avohq.io/4.0/manual-installation.html#requirements. The AI chat needs PostgreSQL.
   - Create a branch and run the test suite for a baseline. If it's red, stop and tell me. Commit after each step.
 
@@ -71,7 +71,7 @@ It works on a branch and commits after each step, so you can review the result l
 - An API key for an LLM provider [RubyLLM](https://rubyllm.com) supports (OpenAI, Anthropic, Gemini and others).
 - PostgreSQL. The AI chat stores its conversations there.
 
-The agent looks for each key itself, in your Bundler config, your environment, your shell rc files, the app's `.env` files and its Rails credentials. It asks you, once, only for what it can't find, and never writes a key into a file git tracks.
+The agent looks for each key itself, in your Bundler config, your environment, your shell rc files, the app's `.env` files and its Rails credentials. It only checks whether each one is set: it never reads, shows or loads a key. If something is missing, it tells you once where to set it.
 
 ## Install by hand instead
 
