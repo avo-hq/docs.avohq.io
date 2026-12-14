@@ -727,6 +727,8 @@ Test it on [avodemo](https://main.avodemo.com/avo/resources/courses?filters[coun
 | `is_present` | Is present | `defaults.is_present` |
 | `is_blank` | Is blank | `defaults.is_blank` |
 
+<VersionReq package="avo-dynamic_filters" version="4.5.2" /> `Contains`, `Does not contain`, `Starts with` and `Ends with` ignore case on PostgreSQL: Avo queries them through ransack's `i_` predicates, because ransack 6 made the plain `cont`, `start` and `end` a case-sensitive `LIKE` there. MySQL and SQLite use the plain predicates, whose `LIKE` already ignores case. `Is` and `Is not` compare with `=`, which follows the column's own collation.
+
 <Image src="/assets/img/4_0/dynamic-filters/text.webp" dark-src="/assets/img/4_0/dynamic-filters/text-dark.webp" width="3268" height="1082" alt="Avo Users index with a short three-row table: the First name dynamic filter pill and open card over the table." />
 
 Test it on [avodemo](https://main.avodemo.com/avo/resources/users?filters[first_name][contains][]=Avo), check the [source code](https://github.com/avo-hq/main.avodemo.com/blob/main/app/avo/resources/user.rb#L33)
