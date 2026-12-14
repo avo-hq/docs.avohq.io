@@ -42,16 +42,12 @@ config.load_defaults 6.1 # 6.1 or higher, depending on your rails version
 Paste this prompt into your coding agent:
 
 ```text
-Install and configure the full Avo stack in this Rails app. Run:
-
-bin/rails app:template LOCATION=https://avohq.io/install/agent.rb
-
-When the command shows an activation URL and code, give them to me.
-Wait while I approve the installation. Then finish the install,
-verify the migrations and routes, and tell me what was added.
+Install and set up Avo in this Rails app, AI included, using https://docs.avohq.io/4.0/ai-setup.html as the source of truth. Finish with the report that page describes.
 ```
 
-The command opens a short-lived activation flow on Avo HQ. Sign in or create an account, review the
+It works on a new app, on an app without Avo, and on one that already runs Avo. [Set up Avo with one prompt](./ai-setup.html) lists every step the agent takes.
+
+If the app has no Avo license yet, the agent runs Avo's installer, which opens a short-lived activation flow on Avo HQ. Sign in or create an account, review the
 app name and included add-ons, and approve the installation as an admin of the selected Avo account.
 Your agent resumes automatically, so you do not need to paste a license key or gem server credential
 into the chat.

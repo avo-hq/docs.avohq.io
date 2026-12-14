@@ -214,6 +214,7 @@ const config = {
           text: "AI",
           items: [
             { text: "Overview", link: "/4.0/ai-overview.html" },
+            { text: "Set up with one prompt", link: "/4.0/ai-setup.html" },
             { text: "Chat", link: "/4.0/ai.html" },
             { text: "What you can ask", link: "/4.0/ai-what-you-can-ask.html" },
             { text: "Agents and tools", link: "/4.0/ai-agents-and-tools.html" },

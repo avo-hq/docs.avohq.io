@@ -8,6 +8,8 @@ Your team can ask the Avo app about your data in plain words: "which orders ship
 
 This section is about AI your team uses. For coding agents that write Avo code with you, see [Agentic engineering](./agentic-engineering.html).
 
+To install all of it at once, give your coding agent the prompt on [Set up Avo with one prompt](./ai-setup.html).
+
 ## Two ways in
 
 | | [The chat](./ai.html) | [The MCP server](./mcp.html) |
