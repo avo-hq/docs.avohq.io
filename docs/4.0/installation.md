@@ -14,7 +14,7 @@ prompt: |
 
   2. Install Avo and the add-ons
   - If the Gemfile has no Avo gems, add `avo` and every add-on below, all at ">= 4.0.0", with the add-ons inside `source "https://packager.dev/avo-hq/" do ... end`. Add `avo-cli` to the development group. Run `bundle install`, then `bin/rails generate avo:install`.
-    avo-advanced_search, avo-ai, avo-api, avo-audit_logging, avo-authorization, avo-calendar_view, avo-collaboration, avo-custom_controls, avo-dashboards, avo-dynamic_filters, avo-forms, avo-http_resource, avo-kanban, avo-mcp_server, avo-menu, avo-nested, avo-notifications, avo-reactive_fields, avo-record_reordering, avo-scopes
+    avo-advanced_search, avo-ai, avo-api, avo-authorization, avo-calendar_view, avo-collaboration, avo-custom_controls, avo-dashboards, avo-dynamic_filters, avo-forms, avo-http_resource, avo-kanban, avo-mcp_server, avo-menu, avo-nested, avo-notifications, avo-reactive_fields, avo-record_reordering, avo-scopes
   - If Avo is already there: on Avo 3, stop and point me to https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html. On Avo 4, update with `bin/rails avo:update` (not `bundle update avo`) and add only the add-ons that are missing.
   - If Bundler answers 403 for an add-on, my license doesn't include it. Leave it out, list it in the report, and point me to https://avohq.io/licenses to add it.
   - Set `config.license_key` to read the key from where you found it, and install the Avo skills with `bin/rails generate avo:skills`.
@@ -25,7 +25,6 @@ prompt: |
   - avo-ai: `bin/rails generate avo:ai install`. Read the provider key in `config/initializers/ruby_llm.rb` from the environment variable you found, run `bin/rails ruby_llm:load_models`, and add the AI section to the menu.
   - avo-mcp_server: `bin/rails generate avo:mcp_server install`. Put `mount_avo_mcp_server` outside the authentication block and before `mount_avo`, set `config.mcp_server.enabled = true`, and add `Avo::McpServer::ConnectionPolicy` from the MCP page's Full example.
   - avo-api: `bin/rails generate avo_api:install`, then `mount_avo_api` in the routes.
-  - avo-audit_logging: `bin/rails generate avo:audit_logging install`.
   - avo-notifications: `bin/rails generate avo:notifications install`.
   - avo-kanban: `bin/rails generate avo:kanban install`.
   - avo-collaboration: `bin/rails avo_collaboration:install:migrations`.
