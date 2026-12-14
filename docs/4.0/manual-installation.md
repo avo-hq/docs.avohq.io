@@ -67,6 +67,8 @@ Please use [this guide](./gem-server-authentication.html) to find the best authe
 This will mount the app under `/avo` path. Visit the link to see the result.
 :::
 
+5. Run `bin/rails generate avo:skills` to install the [Avo skills](./agentic-engineering.html#skills), so your coding agent follows the docs for the Avo version you run. Add-ons with skills of their own, such as `avo-ai`, need it too.
+
 ### 3. In popular Rails starter kits
 
 We have integrations with the most popular starter kits.
@@ -150,3 +152,4 @@ Please follow the next steps to ensure your app is secured and you have access t
 1. Set up [authentication](authentication.html#customize-the-current-user-method) and tell Avo who is your `current_user`. This step is required for the authorization feature to work.
 1. Set up [authorization](authorization). Don't let your data be exposed. Give users access to the data they need to see.
 1. Set up [licensing](licensing).
+1. Set up the [AI chat](./ai.html#installation), then [teach the assistant your app](./ai.html#teach-the-assistant-your-app). With the Avo skills installed, tell your coding agent "Onboard the Avo AI assistant onto this app."
