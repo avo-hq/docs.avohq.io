@@ -42,6 +42,7 @@ The assistant shows the title, description, and full instructions on a card, and
 | "Who signed up last?"                            | One record, named inline as a chip                                       |
 | "Show the latest done project and include its visibility" | A project chip with its current visibility added                 |
 | "Which cities have more than one million people?" | City chips with their current population added                          |
+| "Which posts got a comment this week?"           | The posts with at least one comment posted in the last 7 days            |
 
 <Image src="/assets/img/4_0/ai/find-records.webm" dark-src="/assets/img/4_0/ai/find-records-dark.webm" width="1600" height="1000" alt="The Avo chat open over a dashboard. The question Which cancelled projects were more than half done? gets a list of four projects, each row linking to its record. A click on the first opens that project's page with the chat still open." />
 
@@ -51,7 +52,7 @@ Ranges, sets, and emptiness all work in the same sentence-shaped way: "orders ov
 
 **Your scopes are part of the vocabulary.** Domain words like "admins", "active", or "published" are usually named scopes on the model rather than columns, and the assistant prefers the scope over guessing at a filter — so "list the published posts" runs `Post.published`, whatever that scope actually does.
 
-**Associations, without SQL.** "Which teams have no members?" and "show me users who have at least one order" are answered by checking whether the association exists, scoped to the child records you're allowed to see.
+**Associations, without SQL.** "Which teams have no members?" and "show me users who have at least one order" are answered by checking whether the association exists, scoped to the child records you're allowed to see. The check can also filter on the child records' own columns, so "which posts got a comment this week?" finds the posts with a comment posted in the last seven days. Those columns follow the same rules as a query on the child resource itself: only the ones its fields show you, and a column its Index doesn't show only matches child records you may open.
 
 **Records are named inline.** Any record the assistant mentions is rendered as a chip in the
 sentence itself — its picture, its title, and whatever its resource declares — and clicking it
