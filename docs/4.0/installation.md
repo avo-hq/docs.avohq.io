@@ -51,9 +51,9 @@ It works on a new app, on an app without Avo, and on one that already runs Avo. 
 Have these ready:
 
 - An API key for an LLM provider [RubyLLM](https://rubyllm.com) supports (OpenAI, Anthropic, Gemini and others), and PostgreSQL, where the chat stores its conversations.
-- If the app already has an Avo license, it needs to include the add-ons, and Bundler needs your [gem server token](./gem-server-authentication.html).
+- If the app already runs Avo, a license that includes the add-ons, and your [gem server token](./gem-server-authentication.html) wherever Bundler runs.
 
-If the app has no Avo license yet, the agent runs Avo's installer, which opens a short-lived activation flow on Avo HQ. Sign in or create an account, review the
+If the app doesn't have Avo yet, the agent runs Avo's installer, which opens a short-lived activation flow on Avo HQ. Sign in or create an account, review the
 app name and included add-ons, and approve the installation as an admin of the selected Avo account.
 Your agent resumes automatically, so you do not need to paste a license key or gem server credential
 into the chat.
@@ -155,20 +155,20 @@ Read the app before changing it, and keep what you find for the report:
 
 Take the path that matches what you found.
 
-**The app has no Avo license.** That covers a new app, an app without Avo, and one on Avo Community. Run Avo's installer:
+**The app doesn't have Avo yet.** That covers a new app and an existing app without Avo. Run Avo's installer:
 
 ```bash
 bin/rails app:template LOCATION=https://avohq.io/install/agent.rb
 ```
 
-It prints an activation URL and a code. Give both to the person and wait while they approve. The installer then picks up on its own: it writes the license key to `.env`, configures the gem server, adds Avo and every add-on the license includes, and runs their installers and migrations. It also adds starter configuration: the chat with a first version of its app context, the MCP server mounted and turned on, audit logging, notifications, an Overview dashboard, a Settings form and page, and the Avo skills. On an app that already runs Avo it adds only what's missing, and leaves the files it finds alone.
+It prints an activation URL and a code. Give both to the person and wait while they approve. The installer then picks up on its own: it writes the license key to `.env`, configures the gem server, adds Avo and every add-on the license includes, and runs their installers and migrations. It also adds starter configuration: the chat with a first version of its app context, the MCP server mounted and turned on, audit logging, notifications, an Overview dashboard, a Settings form and page, and the Avo skills.
 
 In the steps below, skip what the installer already did, but still finish each step and run its checks.
 
-**The app already has a license.** Don't run the installer: it starts a new trial license and replaces the key the app uses. Instead:
+**The app already runs Avo.** Don't run the installer: it is written for an app without Avo, and it starts a new trial license and replaces any key the app has. Instead:
 
 - Update Avo and every add-on to the latest 4.x with `bin/rails avo:update`, not `bundle update avo`, so each add-on's skills come along.
-- Add the missing add-ons inside the `packager.dev` source block and run `bundle install`. If Bundler answers `403` for one, the license doesn't include it: stop, and tell the person which add-ons to add to their license.
+- Add the missing add-ons inside the `packager.dev` source block and run `bundle install`. If the app has no license, or Bundler answers `403` for an add-on because the license doesn't include it, stop. Tell the person which add-ons they need, and that a trial or a license starts at [avohq.io/pricing](https://avohq.io/pricing).
 
 **Either way, the app needs resources.** Generate one for each model that has none with `bin/rails generate avo:all_resources`. If the app has no models yet, ask what it is for before going on, because the onboarding needs something to describe.
 
