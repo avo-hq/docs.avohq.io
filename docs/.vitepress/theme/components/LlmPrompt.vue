@@ -97,8 +97,10 @@ function copy() {
   transition: max-height 0.25s ease;
 }
 
-.llm-prompt:hover .llm-prompt__text {
-  max-height: 120em;
+.llm-prompt:hover .llm-prompt__text,
+.llm-prompt:focus-visible .llm-prompt__text {
+  /* ponytail: a ceiling, not "none", so the open still animates; raise it if a prompt outgrows it */
+  max-height: 1000em;
   mask-image: none;
   -webkit-mask-image: none;
 }
