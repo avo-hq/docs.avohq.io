@@ -61,7 +61,7 @@ Follow [Manual installation](./manual-installation.html): the requirements, the 
 - Runs each add-on's installer and the migrations.
 - Generates a resource for every model when the app has none, with policies that keep the access people have today.
 - Sets up the AI chat, the [MCP server](./mcp.html) and the [REST API](./api.html).
-- Teaches the [AI assistant](./ai.html) your app by interviewing you.
+- Teaches the [AI assistant](./ai.html) your app. It runs the `avo-ai-onboarding` skill that ships in `avo-ai`, after checking the skill is installed, or else follows [Teach the assistant your app](./ai.html#teach-the-assistant-your-app) by hand. Either way it interviews you, then writes the assistant's app context.
 - Ends with `avo-setup.md`, a report of what it did, what it left out and what is left for you.
 
 It works on a branch and commits after each step, so you can review the result like any other change.
