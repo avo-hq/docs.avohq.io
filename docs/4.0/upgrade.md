@@ -29,7 +29,7 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
-## `avo` 4.5.21 <span class="tl-date">Unreleased</span> {#avo-4-5-21 data-gems="avo" data-version="4.5.21"}
+## `avo` 4.5.21 <span class="tl-date">Dec 15, 2026</span> {#avo-4-5-21 data-gems="avo" data-date="2026-12-15" data-version="4.5.21"}
 
 <Option headingSize="3" name="Root-level fields next to a declared panel render inside a card">
 
