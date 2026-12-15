@@ -627,6 +627,21 @@ field :status, as: :custom_status, meta: {foo: :bar}
 
 </Option>
 
+<Option name="`value_format`" headingSize="3">
+
+<VersionReq package="avo" version="4.5.20" />
+
+States what the field's value is written in, as short text, for anything that writes it without the form's editor, such as the [Avo AI assistant](./ai.html#rich-text-and-other-formatted-fields). The field's own value replaces its type's. See [State the format of the value](./field-options.html#state-the-format-of-the-value).
+
+```ruby
+field :body, as: :rich_editor, value_format: "HTML"
+```
+
+- **Type:** String
+- **Default:** what the field type states (`"HTML"` for `trix`, `tiptap` and `rhino`, `"Markdown"` for `easy_mde` and `markdown`), otherwise `nil`
+
+</Option>
+
 <Option name="`react_on`" headingSize="3">
 
 Re-evaluates the field when other fields change in the form, refreshing `@record` with the latest form values. Requires the **`avo-reactive_fields`** add-on gem (see the [Avo 4 upgrade guide](./avo-3-avo-4-upgrade.html#upgrade-your-gems) for the `packager.dev` source).

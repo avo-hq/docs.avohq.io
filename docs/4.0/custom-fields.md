@@ -410,6 +410,25 @@ end
 
 The selector is resolved inside the field wrapper *after* the editor boots, so editors that render themselves client-side work too.
 
+## State the format of the value
+
+<VersionReq package="avo" version="4.5.20" />
+
+If your field stores formatted text, state the format on the field class. Anything that writes the value without your editor reads it. The [Avo AI assistant](./ai.html#rich-text-and-other-formatted-fields) is told the format before it proposes or saves a value, so it sends HTML to an HTML field instead of Markdown.
+
+```ruby{3}
+# app/avo/fields/my_editor_field.rb
+class Avo::Fields::MyEditorField < Avo::Fields::BaseField
+  self.value_format = "HTML"
+end
+```
+
+It is short free text, so it can say more than the format's name (`"HTML. Keep the existing tags."`). Subclasses inherit it, and a single field replaces it with the [`value_format`](./field-options.html#state-the-format-of-the-value) option. A field type that states none reports `nil`, and nothing changes for it.
+
+:::warning
+The text is sent to your AI model provider, so don't put anything secret in it.
+:::
+
 ## Use pre-built Stimulus controllers
 
 Avo ships with a few Stimulus controllers that help you build more dynamic fields.

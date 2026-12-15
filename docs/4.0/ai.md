@@ -312,6 +312,22 @@ The chat runs in a background job, with no request. A resource whose field defin
 
 For the full reference — both agents, every tool and its gates, and how conversations get their names — see [Agents and tools](./ai-agents-and-tools.html).
 
+### Rich text and other formatted fields
+
+<VersionReq package="avo-ai" version="4.5.18" />
+
+A rich text field holds HTML or Markdown, and the assistant writes the value in the field's own format. The database column only says `text`, so the format comes from the field: each one states it with [`value_format`](./field-options.html#state-the-format-of-the-value). Avo's `trix` and `tiptap` fields state HTML and `easy_mde` states Markdown, so those work with no setup. So do the `rhino` field from `avo-rhino_field 4.1.3` and the `markdown` field from `marksmith 1.0.3`.
+
+A field type that states no format needs it set once. That covers a field type you built, where you can also set it [on the field class](./custom-fields.html#state-the-format-of-the-value), and the `rhino` and `markdown` fields on older versions of their gems:
+
+```ruby
+field :body, as: :rich_editor, value_format: "HTML"
+```
+
+The assistant is told the format wherever it learns about a resource's fields, and always before it writes one. When it sends a create or an update that sets a formatted field before it has seen that resource in the reply, the tool answers with the format and saves nothing, and the assistant sends the write again. That is one extra step, at most once per resource in a reply. A write that sets only other fields, or clears the formatted one, goes straight through.
+
+This needs `avo` 4.5.20 or newer. On an older version no format is listed and nothing is held back.
+
 ### Record chips
 
 A record the assistant mentions is drawn inline as a chip. By default it contains the record's
@@ -715,7 +731,7 @@ That writes `app/tools/crm_tool.rb`, defining `CrmTool` — a `RubyLLM::Tool` th
 | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | `Avo::Ai::ToolSupport` | `json_result` for the reply shape, plus resource lookup and schema introspection helpers |
 | `Avo::Ai::ToolAuthorization` | The acting user, and the gates to reach data through: `require_acting_user!`, `authorized_relation`, `authorize_record_action!`, `find_authorized_record_by_param` |
-| `Avo::Ai::InspectionAware` | Answers with the touched resource's real columns, scopes, and required attributes under `resource_schema` — once per run per resource. It reads the resource name from your tool's own `resource:` argument |
+| `Avo::Ai::InspectionAware` | Answers with the touched resource's real columns, scopes, required attributes and each [formatted field's value format](#rich-text-and-other-formatted-fields) under `resource_schema` — once per run per resource. It reads the resource name from your tool's own `resource:` argument |
 
 Fill in the `description` — the model reads it to decide whether to call the tool, and a vague one is the usual reason a tool never gets called — then the `parameters` schema and `execute`.
 
