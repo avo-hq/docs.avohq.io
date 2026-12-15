@@ -18,8 +18,8 @@ const site = path.resolve(process.argv[2] ?? path.join(docs, "../avohq.io-v3"));
 const { chromium } = await import(path.join(site, "node_modules/playwright/index.mjs"));
 
 const cards = [
-  { file: "default", kicker: "Avo docs", headline: "Run your business from your Rails app", spot: "wave",
-    description: "Screens, actions, dashboards and an AI assistant, in plain Ruby. Free to start." },
+  { file: "default", kicker: "Avo docs", headline: "Avo documentation", spot: "wave",
+    description: "Run your business from your Rails app, securely, with an AI assistant that stays inside your policies." },
   { file: "4.0/index", headline: "Getting started", spot: "wave",
     description: "Describe your data in small Ruby files, and your team gets the screens to run the business." },
   { file: "4.0/installation", headline: "Installation", spot: "amazed",
