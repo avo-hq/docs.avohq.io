@@ -46,6 +46,8 @@ end
 
 The block exposes the `q` local, which contains the stripped search string, and the `query` local, the base scope to run the search on — using it ensures [authorization scopes](./authorization.html#limit-which-records-a-user-sees) are applied. If you need the unstripped search string, use `params[:q]`.
 
+Avo keeps the first 200 characters of the search string, in both `q` and `params[:q]`, because a long string sent to a broad query costs seconds on a large table. <VersionReq package="avo" version="4.5.23" />
+
 Make the search as strict or as loose as you need — [ransack's search matchers](https://github.com/activerecord-hackery/ransack#search-matchers) help you compose the query.
 
 :::warning
