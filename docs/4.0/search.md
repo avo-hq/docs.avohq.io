@@ -168,9 +168,15 @@ The global search palette searches every resource that has `self.search` configu
 - <kbd>Enter</kbd> - Visit the selected record
 - <kbd>Esc</kbd> - Close the search modal
 
-The dropdown shows a limited number of quick results per resource, with each resource's header displaying the result count — "Users (8 of 21)" when the resource has more matches than the dropdown shows, a single number when it doesn't — and a link to a dedicated results page that lists every match without limits and can be sorted by newest or oldest. Only a resource whose results fill the limit costs a `COUNT` query for its total; turn the counting off per resource with [`display_count`](./search-api.html#display_count) if that is still expensive on large datasets.
+The dropdown shows a limited number of quick results per resource, with each resource's header displaying the result count — "Users (8 of 21)" when the resource has more matches than the dropdown shows, a single number when it doesn't — and a link to a dedicated results page that lists up to 100 matches per resource and can be sorted by newest or oldest. Each resource's header there links to its Index, filtered by the same search, for the rest. Only a resource whose results fill the limit costs a `COUNT` query for its total; turn the counting off per resource with [`display_count`](./search-api.html#display_count) if that is still expensive on large datasets.
 
 If the palette looks like it's searching resources it shouldn't (or missing ones it should), note that in development Avo renders a dismissible panel inside the palette listing resources with no search configuration and resources hidden from global search.
+
+### Limits per search
+
+<VersionReq package="avo-advanced_search" version="4.5.3" />
+
+Every keystroke in the palette runs one search per searchable resource, so Avo bounds what a single search can ask for. A search string is cut to its first 200 characters, the results page lists at most 100 matches per resource, and the direct record lookup below tries at most 5 IDs from one search.
 
 ### Direct record lookup
 
@@ -264,5 +270,5 @@ end
 ```
 
 :::warning
-With array results, the result count is not available and Avo does not auto-apply [`search_results_count`](./search-api.html#search_results_count) — cap the array yourself with `.first(N)` if needed.
+Avo trims array results to [`search_results_count`](./search-api.html#search_results_count) in the palette and the association picker, and to 100 on the results page <VersionReq package="avo-advanced_search" version="4.5.3" />. It can only trim the array after your proc has built it, so limit the query before you map it, or a broad search still builds an item for every match.
 :::
