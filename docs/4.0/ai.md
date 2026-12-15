@@ -314,7 +314,7 @@ For the full reference — both agents, every tool and its gates, and how conver
 
 ### Rich text and other formatted fields
 
-<VersionReq package="avo-ai" version="4.5.17" />
+<VersionReq package="avo-ai" version="4.5.18" />
 
 A rich text field holds HTML or Markdown, and the assistant writes the value in the field's own format. The database column only says `text`, so the format comes from the field: each one states it with [`value_format`](./field-options.html#state-the-format-of-the-value). Avo's `trix` and `tiptap` fields state HTML and `easy_mde` states Markdown, so those work with no setup.
 
