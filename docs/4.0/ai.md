@@ -1348,7 +1348,7 @@ The row carries one sentence, chosen by what went wrong:
 | The chat was [turned off for this user](#turn-the-chat-on-or-off-per-user) while a reply was queued | Says the assistant is turned off for their account | No |
 | Anything else                                                             | Something went wrong                                           | Yes                                       |
 
-<VersionReq package="avo-ai" version="4.5.19" /> A model can also end its turn without writing anything. That is a failed run too: the row says something went wrong and offers **Try again**, and your error tracker gets `Avo::Ai::ChatResponseJob::EmptyAnswer`.
+<VersionReq package="avo-ai" version="4.5.20" /> A model can also end its turn without writing anything. That is a failed run too: the row says something went wrong and offers **Try again**, and your error tracker gets `Avo::Ai::ChatResponseJob::EmptyAnswer`.
 
 **Try again** starts a new run for the message that went unanswered. It adds nothing to the transcript. The button only shows on the last row of the conversation, and only when running the same conversation again can work: a rejected API key gets one because someone can fix the key, a conversation that is too long doesn't. Sending a new message works too. The assistant then answers both.
 
