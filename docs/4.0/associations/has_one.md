@@ -13,6 +13,8 @@ The `has_one` field displays the associated record's Show view as an unfolded pa
 
 `Create` shows only when Avo can link the new record to its parent, through the association's `inverse_of` or a `belongs_to` on the other model with the same foreign key. Over a [join model](#has-one-through) or with a custom `primary_key:`, the panel offers `Attach` only. <VersionReq package="avo" version="4.5.22" />
 
+The field can also show a `belongs_to`, where the key sits on the parent, as in `field :image, as: :has_one` for a model that `belongs_to :image`. There, `Create` saves the new record and then sets it on the parent. <VersionReq package="avo" version="4.5.24" />
+
 ```ruby
 # app/avo/resources/team.rb
 class Avo::Resources::Team < Avo::BaseResource
