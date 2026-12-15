@@ -281,6 +281,7 @@ config.appearance = {
 
 - **Type:** Array of Symbols, any subset of `[:scheme, :neutral, :accent, :theme]`
 - **Default:** `[]`
+- **Validation:** <VersionReq package="avo" version="4.5.18" /> an entry outside that list is dropped, with a warning naming it on boot. Earlier versions raise `ArgumentError`.
 
 A value not listed in `lock:` is treated as a default — users can override it via the switcher.
 

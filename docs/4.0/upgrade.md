@@ -29,6 +29,30 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo-ai` 4.5.12 <span class="tl-date">Dec 13, 2026</span> {#avo-ai-4-5-12 data-gems="avo-ai" data-date="2026-12-13" data-version="4.5.12"}
+
+<Option headingSize="3" name="A bulk update from the chat writes fields in panels and tabs whose visibility reads the record">
+
+Since `avo-ai` `4.5.11` [the assistant writes only the fields the form shows](#avo-nested-4-5-4). A bulk update checked that once, with no record in place, so a field inside a [panel, card, tab or tab group](./fields-layout.html) whose [`visible:`](./field-options-api.html#visible) block reads the record was refused for the whole batch — even when every record's own <Edit /> form shows it. Each record in the batch is now judged by its own <Edit /> form, as a single update already was.
+
+A batch is still refused as a whole, without naming the field, when one of its records has a form that hides a field the update names. The values are the same for every record in a batch, so there is nothing to write for that one.
+
+**Action required:** None.
+
+</Option>
+
+## `avo-dynamic_filters` 4.5.2 <span class="tl-date">Dec 13, 2026</span> {#avo-dynamic-filters-4-5-2 data-gems="avo-dynamic_filters" data-date="2026-12-13" data-version="4.5.2"}
+
+<Option headingSize="3" name="Text filters ignore case again on PostgreSQL with ransack 6">
+
+Ransack 6 turned its `cont`, `start` and `end` predicates into a case-sensitive `LIKE` on PostgreSQL, where every earlier version used `ILIKE`. An app that upgraded ransack therefore found the filter bar's `Contains`, `Does not contain`, `Starts with` and `Ends with` [text conditions](./dynamic-filters-api.html#text) matching case: filtering `name` on `flix` stopped finding *Netflix*.
+
+Avo now builds those four conditions with ransack's `i_` predicates on PostgreSQL, so they ignore case as they did before. MySQL and SQLite keep the plain predicates, whose `LIKE` already ignores case there.
+
+**Action required:** None. A filter that was written to match case through a custom [`query`](./dynamic-filters-api.html#query) is untouched — this covers the built-in conditions only.
+
+</Option>
+
 ## `avo` 4.5.18 <span class="tl-date">Dec 13, 2026</span> {#avo-4-5-18 data-gems="avo" data-date="2026-12-13" data-version="4.5.18"}
 
 <Option headingSize="3" name="A Trix editor a resource tool or an action draws uploads again">
