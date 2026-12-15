@@ -17,20 +17,17 @@ prompt: |
   - Create a branch and run the test suite for a baseline. If it's red, stop and tell me. Commit after each step.
 
   3. Add Avo
-  - If the Gemfile or Gemfile.lock already has an avo gem, skip this step and go to step 4.
-  - If I said "community only": add `gem "avo", ">= 4.0.0"`, run `bundle install` and `bin/rails generate avo:install`, then stop and tell me what you did.
-  - No usable license: run `bin/rails app:template LOCATION=https://avohq.io/install/agent.rb`. It prints a URL and a code, then waits while I sign in on Avo HQ and approve a 14-day trial of every add-on, with no card. Run it so you can read its output while it waits (in the background if your shell times out), and show me the URL and code as soon as they appear. The URL works once and the session lasts 15 minutes: if it expires, run it again. If it refuses with a trial limit, stop and tell me to write to hi@avohq.io. The template adds the gems, the key and the gem server token, and runs the add-on generators, the migrations and `avo:skills`. Don't run those again.
-  - A usable license: add `avo` and every add-on below, all at ">= 4.0.0", with the add-ons inside `source "https://packager.dev/avo-hq/" do ... end`. Add `avo-cli` to the development group. Run `bundle install`, then `bin/rails generate avo:install` and `bin/rails generate avo:skills`, and set `config.license_key` as in step 1. If Bundler answers 403 for an add-on, my license doesn't include it: leave it out, list it in the report, and point me to https://avohq.io/licenses to add it.
+  - Avo 3 in Gemfile.lock: stop and point me to https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html.
+  - If I said "community only": add `gem "avo", ">= 4.0.0"`, run `bundle install` and `bin/rails generate avo:install`, then stop and tell me what you did. If Avo 4 is already set up, change nothing and tell me.
+  - Avo 4 already set up (it is in Gemfile.lock and config/initializers/avo.rb exists): run `bin/rails avo:update` (not `bundle update avo`). With a usable license, continue with the "A usable license" item and add only what is missing. With none, don't run the installer template over an existing setup: stop and point me to https://avohq.io/licenses to start a trial for this app, then continue once the key is in place.
+  - No usable license and no Avo yet: run `bin/rails app:template LOCATION=https://avohq.io/install/agent.rb`. It prints a URL and a code, then waits while I sign in on Avo HQ and approve a 14-day trial of every add-on, with no card. Run it so you can read its output while it waits (in the background if your shell times out), and show me the URL and code as soon as they appear. The URL works once and the session lasts 15 minutes: if it expires, run it again. If it refuses with a trial limit, stop and tell me to write to hi@avohq.io. The template adds the gems, the key and the gem server token, and runs the add-on generators, the migrations and `avo:skills`. Don't run those again.
+  - A usable license: add `avo` and every add-on below, all at ">= 4.0.0", with the add-ons inside `source "https://packager.dev/avo-hq/" do ... end`. Add `avo-cli` to the development group. Run `bundle install`, then `bin/rails generate avo:install` and `bin/rails generate avo:skills` unless the app already has what they create, and set `config.license_key` as in step 1. If Bundler answers 403 for an add-on, my license doesn't include it: leave it out, list it in the report, and point me to https://avohq.io/licenses to add it.
     avo-advanced_search, avo-ai, avo-api, avo-authorization, avo-calendar_view, avo-collaboration, avo-custom_controls, avo-dashboards, avo-dynamic_filters, avo-forms, avo-http_resource, avo-kanban, avo-mcp_server, avo-menu, avo-nested, avo-notifications, avo-reactive_fields, avo-record_reordering, avo-scopes
 
-  4. If Avo is already there
-  - On Avo 3, stop and point me to https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html.
-  - On Avo 4, run `bin/rails avo:update` (not `bundle update avo`), then add only the add-ons that are missing, the same way as step 3.
-
-  5. Set it up for this app
+  4. Set it up for this app
   Once the avo gem is bundled, read "$(bundle show avo)/lib/avo/skills/avo-setup/SKILL.md" by its path and follow its "After install" section. If the file or that section is missing, run `bin/rails avo:update` and look again. If it is still missing, follow the "After install" section of ${link}.
 
-  6. Report
+  5. Report
   Write `avo-setup.md` in the repo root and show it to me: what the app had, which license you used and where you found it, what you installed, add-ons you left out and why, the files you changed, the decisions you made for me, what only I can do, how to try each piece, and every check with its result.
 
   Don't invent APIs. If the docs and the skills don't cover a case, stop and ask.
