@@ -316,12 +316,12 @@ For the full reference — both agents, every tool and its gates, and how conver
 
 <VersionReq package="avo-ai" version="4.5.18" />
 
-A rich text field holds HTML or Markdown, and the assistant writes the value in the field's own format. The database column only says `text`, so the format comes from the field: each one states it with [`value_format`](./field-options.html#state-the-format-of-the-value). Avo's `trix` and `tiptap` fields state HTML and `easy_mde` states Markdown, so those work with no setup.
+A rich text field holds HTML or Markdown, and the assistant writes the value in the field's own format. The database column only says `text`, so the format comes from the field: each one states it with [`value_format`](./field-options.html#state-the-format-of-the-value). Avo's `trix` and `tiptap` fields state HTML and `easy_mde` states Markdown, so those work with no setup. So do the `rhino` field from `avo-rhino_field 4.1.3` and the `markdown` field from `marksmith 1.0.3`.
 
-A field type that states no format needs it set once. That covers the `rhino` and `markdown` fields, which ship in their own gems, and a field type you built, where you can also set it [on the field class](./custom-fields.html#state-the-format-of-the-value):
+A field type that states no format needs it set once. That covers a field type you built, where you can also set it [on the field class](./custom-fields.html#state-the-format-of-the-value), and the `rhino` and `markdown` fields on older versions of their gems:
 
 ```ruby
-field :body, as: :rhino, value_format: "HTML"
+field :body, as: :rich_editor, value_format: "HTML"
 ```
 
 The assistant is told the format wherever it learns about a resource's fields, and always before it writes one. When it sends a create or an update that sets a formatted field before it has seen that resource in the reply, the tool answers with the format and saves nothing, and the assistant sends the write again. That is one extra step, at most once per resource in a reply. A write that sets only other fields, or clears the formatted one, goes straight through.

@@ -634,11 +634,11 @@ field :status, as: :custom_status, meta: {foo: :bar}
 States what the field's value is written in, as short text, for anything that writes it without the form's editor, such as the [Avo AI assistant](./ai.html#rich-text-and-other-formatted-fields). The field's own value replaces its type's. See [State the format of the value](./field-options.html#state-the-format-of-the-value).
 
 ```ruby
-field :body, as: :rhino, value_format: "HTML"
+field :body, as: :rich_editor, value_format: "HTML"
 ```
 
 - **Type:** String
-- **Default:** what the field type states (`"HTML"` for `trix` and `tiptap`, `"Markdown"` for `easy_mde`), otherwise `nil`
+- **Default:** what the field type states (`"HTML"` for `trix`, `tiptap` and `rhino`, `"Markdown"` for `easy_mde` and `markdown`), otherwise `nil`
 
 </Option>
 

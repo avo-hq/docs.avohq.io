@@ -593,13 +593,13 @@ Within your field template you can now access the `@field.meta` attribute:
 A rich text field stores formatted text, and its database column only says `text`. The [`value_format`](./field-options-api.html#value_format) option states what the value is written in, for anything that writes it without the form's editor. The [Avo AI assistant](./ai.html#rich-text-and-other-formatted-fields) reads it before it proposes or saves a value, so an HTML field gets HTML and not Markdown.
 
 ```ruby
-field :body, as: :rhino, value_format: "HTML"
+field :body, as: :rich_editor, value_format: "HTML"
 
 # It is free text, so it can say more
 field :summary, as: :trix, value_format: "HTML. Keep the existing tags."
 ```
 
-The [`trix`](./fields/trix.html) and [`tiptap`](./fields/tip_tap.html) fields already state `"HTML"` and [`easy_mde`](./fields/easy_mde.html) states `"Markdown"`, so they need nothing. Set the option on a field whose type states no format, such as `rhino` or `markdown`, or to replace what its type states. For a field type of your own, [state it once on the field class](./custom-fields.html#state-the-format-of-the-value).
+The [`trix`](./fields/trix.html) and [`tiptap`](./fields/tip_tap.html) fields already state `"HTML"` and [`easy_mde`](./fields/easy_mde.html) states `"Markdown"`, so they need nothing. The `rhino` field states `"HTML"` from `avo-rhino_field 4.1.3` and the `markdown` field states `"Markdown"` from `marksmith 1.0.3`. Set the option on a field whose type states no format, or to replace what its type states. For a field type of your own, [state it once on the field class](./custom-fields.html#state-the-format-of-the-value).
 
 The option takes a plain string, not a block, and changes nothing in the panel.
 
