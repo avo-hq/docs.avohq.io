@@ -11,6 +11,8 @@ api_docs: ./has_one-api.html
 
 The `has_one` field displays the associated record's Show view as an unfolded panel on its parent's page. Users can attach or create a record when the association is empty, and detach an existing record, subject to authorization.
 
+`Create` shows only when Avo can link the new record to its parent, through the association's `inverse_of` or a `belongs_to` on the other model with the same foreign key. Over a [join model](#has-one-through) or with a custom `primary_key:`, the panel offers `Attach` only. <VersionReq package="avo" version="4.5.22" />
+
 ```ruby
 # app/avo/resources/team.rb
 class Avo::Resources::Team < Avo::BaseResource
@@ -137,7 +139,7 @@ end
 field :admin, as: :has_one
 ```
 
-`Attach` and `Detach` operate on the join record for you, always through the association itself, so any scope you put on it is respected:
+The panel offers `Attach` but not `Create` here, so create the record from its own resource first. `Attach` and `Detach` operate on the join record for you, always through the association itself, so any scope you put on it is respected:
 
 - **Attaching** creates the join record through the association, which stamps the scope's attributes on it. The example above writes `level: "admin"` without you having to say so.
 - **Attaching over an existing record** replaces the join record instead of adding a second one, matching how Rails treats a singular association.
