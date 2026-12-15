@@ -545,7 +545,7 @@ A declaration on the field always wins. Places that stack by default — sidebar
 
 <Option name="`html`" headingSize="3">
 
-Attaches `style`, `classes`, and `data` HTML attributes to the field's wrapper, label, or input, per view. See the [HTML attributes page](./html.html) for the full structure.
+Attaches `style`, `classes`, and `data` HTML attributes to the field's wrapper, label, or input, per view, and any other attribute through `attributes`. See the [HTML attributes page](./html.html) for the full structure.
 
 ```ruby
 field :users_required, as: :number, html: {index: {wrapper: {classes: "text-right"}}}

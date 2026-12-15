@@ -7,9 +7,9 @@ next:
 
 # HTML attributes
 
-Using the `html` option you can attach `style`, `classes`, and `data` attributes. The `style` attribute adds the `style` tag to your element, `classes` adds the `class` tag, and the `data` attribute the `data` tag to the element you choose.
+Using the `html` option you can attach `style`, `classes`, and `data` attributes. The `style` attribute adds the `style` tag to your element, `classes` adds the `class` tag, and the `data` attribute the `data` tag to the element you choose. Any other attribute goes in [`attributes`](#any-other-attribute).
 
-Pass the `style` and `classes` attributes as strings, and the `data` attribute a Hash.
+Pass the `style` and `classes` attributes as strings, and the `data` and `attributes` attributes a Hash.
 
 ```ruby{4-11}
 field :name, as: :text, html: {
@@ -29,7 +29,7 @@ field :name, as: :text, html: {
 
 ## Declare the fields from the outside in
 
-When you add these attributes, you need to think from the outside in. So first the `view` (`index`, `show`, or `edit`), next the element to which you add the attribute (`wrapper`, `label`, `content` or `input`), and then the attribute `style`, `classes`, or `data`.
+When you add these attributes, you need to think from the outside in. So first the `view` (`index`, `show`, or `edit`), next the element to which you add the attribute (`wrapper`, `label`, `content` or `input`), and then the attribute `style`, `classes`, `data`, or `attributes`.
 
 **The `edit` value will be used for both the `Edit` and `New` views.**
 
@@ -97,6 +97,48 @@ field :has_skills,
     end
   end
 ```
+
+## Any other attribute
+
+<VersionReq package="avo" version="4.5.21" />
+
+Put every other HTML attribute in an `attributes` Hash: `maxlength`, `inputmode`, `autocapitalize`, `spellcheck`, `title`, `aria-*`, and so on. Avo writes each key and value to the element.
+
+```ruby{4}
+field :sku, as: :text, html: {
+  edit: {
+    input: {
+      attributes: {maxlength: 8, autocapitalize: "characters", spellcheck: false}
+    }
+  }
+}
+```
+
+In the block notation, call `attributes` with a Hash, or with a block that returns one.
+
+```ruby{3,6}
+field :sku, as: :text, html: -> do
+  edit do
+    input { attributes(maxlength: 8) }
+  end
+  show do
+    content { attributes { {title: "Last changed #{record.updated_at.to_fs(:long)}"} } }
+  end
+end
+```
+
+`attributes` works on the `wrapper`, `label`, and `content` of the <Show /> and <Edit /> views and on the <Index /> `wrapper`. On the `input`, it reaches the fields that render a native form control: text, textarea, number, password, select, badge, country, status, external image, boolean, hidden, progress bar, file, files, and a `belongs_to` that isn't searchable. The other fields leave their `input` alone, among them the date and time pickers, code, tags, radio, location, and the rich text editors.
+
+A few rules keep the field working:
+
+- An attribute the element gets from a field option always comes from that option, even when the option isn't set. Set `placeholder`, `disabled`, `autocomplete`, `rows`, `min`, `max`, `step`, and `accept` as field options.
+- `class`, `style`, `data`, and any `data-*` key are ignored. Set them with `classes`, `style`, and `data`.
+- `id`, `name`, `value`, `type`, `checked`, `multiple`, `form`, and `required` are ignored too, because the form sets them itself. Use `aria-required` to mark a field as required for screen readers.
+- In the block notation, the attributes of every level are merged and the most specific level wins, as it does for `data` and `style`. `edit { input { attributes(title: "Edit") } }` beats a top-level `attributes(title: "Any")`.
+
+:::info
+Avo forms are `novalidate`, so `pattern` doesn't stop a submit. Validate on the model to block a bad value.
+:::
 
 ## Where are the attributes added?
 
