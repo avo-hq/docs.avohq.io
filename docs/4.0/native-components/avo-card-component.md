@@ -148,7 +148,7 @@ to using this slot — reach for the explicit slot when you also render a `heade
 
 :::tip
 When the body holds a **list of fields**, wrap them in `ui.description_list` (the
-`Avo::UI::DescriptionListComponent`) so they render full-width with dividers, exactly
+`Avo::DescriptionListComponent`) so they render full-width with dividers, exactly
 like Avo's own field lists.
 :::
 </Option>
