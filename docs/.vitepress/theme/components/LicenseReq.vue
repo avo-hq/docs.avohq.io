@@ -12,8 +12,8 @@ const license = computed(() => props.license || "community");
 const size = computed(() => props.size || "sm");
 const links = {
   community: "https://avohq.io/pricing#comparison-heading",
-  pro: "https://avohq.io/subscriptions/new?plan=pro",
-  advanced: "https://avohq.io/subscriptions/new?plan=advanced",
+  pro: "https://avohq.io/pricing",
+  advanced: "https://avohq.io/pricing",
   kanban: "https://savvycal.com/adrianthedev/avo-addon-talk?questions[0]=kanban",
   audit_logging: "https://savvycal.com/adrianthedev/avo-addon-talk?questions[0]=audit_logging",
   custom: "https://savvycal.com/adrianthedev/avo-addon-talk?questions[0]=custom",

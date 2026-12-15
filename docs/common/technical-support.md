@@ -138,13 +138,7 @@ The easiest way for us to troubleshoot and check on an issue is to send us a rep
 
 ```bash
 # run this command to get a new Rails app with Avo installed
-rails new -m https://avo.cool/new.rb APP_NAME
-
-# run to install avo-pro
-rails new -m https://avo.cool/new-pro.rb APP_NAME
-
-# run to install avo-advanced
-rails new -m https://avo.cool/new-advanced.rb APP_NAME
+rails new -m https://avohq.io/new.rb APP_NAME
 ```
 
 <iframe width="100%" height="344" src="https://www.youtube.com/embed/_zC5Ci7t7Lo" title="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>

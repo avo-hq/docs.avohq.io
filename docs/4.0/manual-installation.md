@@ -77,18 +77,18 @@ We have integrations with the most popular starter kits.
 
 Avo comes pre-installed in all new Bullet Train applications.
 
-If you have a Bullet Train app and you'd like to add Avo, please use [this template](https://avohq.io/templates/bullet-train).
+If you have a Bullet Train app and you'd like to add Avo, please use [this template](https://avohq.io/blueprints/bullet-train).
 
 ```ruby
-bin/rails app:template LOCATION=https://v3.avohq.io/templates/bullet-train.template
+bin/rails app:template LOCATION=https://avohq.io/blueprints/bullet-train.template
 ```
 
 #### Jumpstart Pro
 
-To install Avo in a Jumpstart Pro app use [this template](https://avohq.io/templates/jumpstart-pro).
+To install Avo in a Jumpstart Pro app use [this template](https://avohq.io/blueprints/jumpstart-pro).
 
 ```ruby
-bin/rails app:template LOCATION=https://v3.avohq.io/templates/jumpstart-pro.template
+bin/rails app:template LOCATION=https://avohq.io/blueprints/jumpstart-pro.template
 ```
 
 ## Update Avo
