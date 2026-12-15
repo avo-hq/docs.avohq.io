@@ -130,9 +130,10 @@ const config = {
     ],
   },
   transformPageData(pageData) {
-    // A page with a card at public/img/og/<path>.jpg shares it; the rest share default.jpg (scripts/og-cards.mjs).
+    // A page with a card at public/img/og/<path>.jpg shares it, an <x>-api page shares <x>'s, and the rest share default.jpg (scripts/og-cards.mjs).
     const cardPath = `img/og/${pageData.relativePath.replace(/\.md$/, '')}.jpg`
-    const ogImage = `https://docs.avohq.io/${fs.existsSync(path.join(__dirname, '../public', cardPath)) ? cardPath : 'img/og/default.jpg'}`
+    const ogCard = [cardPath, cardPath.replace(/-api\.jpg$/, '.jpg'), 'img/og/default.jpg'].find((card) => fs.existsSync(path.join(__dirname, '../public', card)))
+    const ogImage = `https://docs.avohq.io/${ogCard ?? 'img/og/default.jpg'}`
     const canonicalUrl = `https://docs.avohq.io/${pageData.relativePath}`
       .replace(/index\.md$/, '')
       .replace(/\.md$/, '.html')
