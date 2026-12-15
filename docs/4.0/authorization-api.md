@@ -51,7 +51,7 @@ config.authorization_client = :action_policy
 
 <Option name="`explicit_authorization`" headingSize="3">
 
-How a missing policy class or policy method is treated.
+How a missing policy class or [association rule](#association-policy-methods) is treated.
 
 ```ruby
 config.explicit_authorization = true
@@ -59,8 +59,8 @@ config.explicit_authorization = true
 
 | Value | Behavior |
 | --- | --- |
-| `true` | A missing policy class or method denies the action. |
-| `false` | A missing policy class or method allows the action. |
+| `true` | A missing policy class or association rule denies the action. |
+| `false` | A missing policy class or association rule allows the action. |
 | `Proc` | Evaluated per request; a truthy result behaves like `true`, a falsy one like `false`. |
 
 ```ruby
@@ -72,6 +72,8 @@ config.explicit_authorization = -> {
 - **Type:** `Boolean` or `Proc`
 - **Default:** `true`
 - **Context:** the `Proc` runs in an [`Avo::ExecutionContext`](./execution-context.html)
+- **Not covered:** a missing [resource method](#resource-policy-methods) or [file rule](#attachment-policy-methods). A Pundit policy without one refuses, whatever this option says. See [Define every resource method](./authorization.html#define-every-resource-method).
+- **Exception:** a `has_one` field's Create and Attach buttons show unless `create_{association}?` or `attach_{association}?` denies, whatever this option says.
 
 :::info
 Doesn't affect [field lists](#field-lists). A policy that declares neither `whitelisted_fields` nor `blacklisted_fields` restricts no fields, whatever this option says.

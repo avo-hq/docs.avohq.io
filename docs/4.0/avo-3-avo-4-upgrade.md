@@ -4,7 +4,7 @@ prompt: |
   Upgrade this Avo 3 app to Avo 4 using https://docs.avohq.io/4.0/avo-3-avo-4-upgrade.html as the source of truth. You may run shell commands (grep, bundle, the test suite, git) without asking each time — but ask before anything destructive or ambiguous.
 
   Setup
-  - Confirm all incremental Avo 3 upgrades are applied up to the current version (https://docs.avohq.io/3.0/upgrade.html). If not, stop and tell me.
+  - If the app is on Avo 2, first apply the Avo 2 to Avo 3 guide (https://docs.avohq.io/3.0/avo-2-avo-3-upgrade.html), then the incremental Avo 3 upgrades (https://docs.avohq.io/3.0/upgrade.html), on the branch created below and committing after each, then continue with this guide. If it's on Avo 3, confirm all incremental Avo 3 upgrades are applied up to the current version (https://docs.avohq.io/3.0/upgrade.html). If not, stop and tell me.
   - Create a new branch. Run the test suite to capture a baseline; if it's already red, stop and tell me.
   - Commit after each chapter, with the chapter name in the message.
 
@@ -22,7 +22,7 @@ prompt: |
   - When a chapter links a sub-page (appearance, global search, badge, etc.), fetch and follow it rather than guessing the new API.
 
   ⚠️ Silent behavior changes — these pass tests but change runtime behavior, flag each explicitly:
-  - `explicit_authorization` now defaults to true → actions/fields/records with a missing policy method are now DENIED. Audit policies.
+  - `explicit_authorization` now defaults to true, so a missing policy class or association rule (view_comments?, create_comments? and the rest) is now DENIED. Setting it to false brings those back, but not a missing resource method (index?, show?, search?, reorder?, destroy? and the rest) or file rule (upload_/download_/delete_{field}?), which a Pundit policy refuses either way. Audit policies and define the missing methods.
   - Action `no_confirmation` → `confirmation`, default flipped (modal now shows by default).
   - `params[:via_association]` is gone → any `== 'has_many'` branch silently falls through to else. Migrate to `search_type`.
   - Dynamic filters `always_expanded` now defaults to true.
@@ -44,6 +44,10 @@ The upgrade process from Avo 3 to Avo 4 contains several important improvements 
 
 We've made these changes to improve consistency and usability of the API and we've added some new features.
 Here's what you need to know to upgrade your Avo 3 application to Avo 4.
+
+:::info Coming from Avo 2
+This guide starts from an Avo 3 app. If you're on Avo 2, apply the [Avo 2 to Avo 3 upgrade guide](/3.0/avo-2-avo-3-upgrade.html) first, then the [Avo 3 upgrade guide](/3.0/upgrade.html), then this one.
+:::
 
 Take these steps one by one in order to upgrade your app.
 You can follow it yourself or let your LLM do the heavy lifting:
@@ -1163,16 +1167,21 @@ More info on the [`always_expanded` option](./dynamic-filters-api.html#always_ex
 
 ## `explicit_authorization` default changed to `true`
 
-In Avo 3 the default for `config.explicit_authorization` was `false`, so an action whose policy class or method was missing fell back to being **authorized**. In Avo 4 the default was flipped to `true`, so any action without an explicit policy method is now **denied** by default.
+In Avo 3 the default for `config.explicit_authorization` was `false`, so a missing policy class or [association rule](./authorization.html#authorize-association-controls) (`view_comments?`, `create_comments?` and the rest) fell back to being **authorized**. In Avo 4 the default was flipped to `true`, so a missing policy class or association rule is now **denied** by default.
 
 This is a safer default, but it can hide records, fields, or actions that were previously visible if your policies are incomplete. **Review your policies** to make sure every action you expect to be available has a corresponding policy method defined.
 
-If you want to restore the previous behavior, set the option back to `false` in your `config/initializers/avo.rb`:
+If you want to keep the Avo 3 behavior for missing policy classes and association rules, set the option back to `false` in your `config/initializers/avo.rb`:
 
 ```ruby
+# config/initializers/avo.rb
 Avo.configure do |config|
   config.explicit_authorization = false
 end
 ```
+
+:::warning
+`false` doesn't cover a missing resource method (`index?`, `show?`, `search?`, `reorder?`, `destroy?` and the rest) or file rule (`upload_{FIELD_ID}?`, `download_{FIELD_ID}?`, `delete_{FIELD_ID}?`). With Pundit, a policy without one refuses whatever the setting says, so a policy with no `search?` keeps its resource out of search. Add the missing method to the policy. See [Define every resource method](./authorization.html#define-every-resource-method).
+:::
 
 More info on the [`explicit_authorization` option](./authorization-api.html#explicit_authorization) section.

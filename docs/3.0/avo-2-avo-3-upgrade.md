@@ -592,6 +592,27 @@ end
 ```
 </Option>
 
+<Option name="Removed the action `fail` method in favor of `error`">
+
+Avo 2 deprecated the action `fail` method in favor of `error`, and Avo 3 removed it ([#2044](https://github.com/avo-hq/avo/pull/2044)). A leftover `fail "message"` in an action now reaches Ruby's `Kernel#fail`, which raises a `RuntimeError` instead of showing the message.
+
+### Actions to take
+
+Replace `fail` with [`error`](./actions/execution.html#error) in your actions.
+
+```ruby
+# Before
+def handle(**args)
+  fail "Something went wrong"
+end
+
+# After
+def handle(**args)
+  error "Something went wrong"
+end
+```
+</Option>
+
 <Option name="Use the `def filters` API">
 
 Similar to how we added the `def fields` wrapper to fields you should now wrap all filters in an `filters` method.

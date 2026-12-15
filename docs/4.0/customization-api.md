@@ -1059,7 +1059,7 @@ Full guide: [Authorization](./authorization.html).
 
 <Option name="`explicit_authorization`" headingSize="3">
 
-When `true`, actions without an explicitly defined policy method are denied; when `false`, they are allowed.
+When `true`, a missing policy class or association rule denies the action; when `false`, it allows it. A Pundit policy missing a resource method or file rule refuses either way. See [Define every resource method](./authorization.html#define-every-resource-method).
 
 ```ruby
 config.explicit_authorization = true

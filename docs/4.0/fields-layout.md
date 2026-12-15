@@ -104,7 +104,7 @@ Don't confuse `header` with [`heading`](./fields/heading). `header` is the page-
 
 ## Group fields into panels
 
-Panels are the backbone of Avo's display — most information on a page lives inside one. When you don't declare any panels, Avo groups root-level fields into computed panels for you; add your own `panel` blocks to group related fields under a title and description.
+Panels are the backbone of Avo's display. Most information on a page lives inside one. Avo groups root-level fields into computed panels for you. Add your own `panel` blocks to group related fields under a title and description.
 
 ```ruby
 # app/avo/resources/user.rb
@@ -128,7 +128,7 @@ Set [`title`](./fields-layout-api.html#title) and [`description`](./fields-layou
 
 ### How Avo computes panels
 
-Avo organizes panels behind the scenes so you don't have to. As long as you haven't declared a `panel` of your own, it splits your fields into those that carry their own panel (most associations, like `field :users, as: :has_many`) and "standalone" fields, preserving declaration order, then wraps each standalone group in a computed panel. A single run of standalone fields becomes the **main panel**:
+Avo organizes panels behind the scenes so you don't have to. It splits your fields into those that carry their own panel (most associations, like `field :users, as: :has_many`) and "standalone" fields, preserving declaration order, then wraps each standalone group in a computed panel. A single run of standalone fields becomes the **main panel**:
 
 ```ruby
 def fields
@@ -157,7 +157,7 @@ end
 
 <Image src="/assets/img/4_0/resource-panels/split-panels.webp" dark-src="/assets/img/4_0/resource-panels/split-panels-dark.webp" width="1976" height="996" alt="An Avo show page with a computed main panel for ID and Name, a Reviews has_many association panel, and a second panel for User and Type." prompt="Show page with a computed main panel for id and name, a reviews has_many panel, and a simple panel for user and type fields" />
 
-To group fields under your own titled container, add a `panel` block. Declaring a panel yourself turns the automatic computing off — Avo takes it as a sign you're in control of the layout.
+To group fields under your own titled container, add a `panel` block. Fields you leave outside any panel are still wrapped in a computed panel and card, next to the panels you declare, as in the [example above](#group-fields-into-panels). <VersionReq package="avo" version="4.5.21" />
 
 ### Index view fields
 

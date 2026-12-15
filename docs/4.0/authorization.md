@@ -30,7 +30,7 @@ class PostPolicy < ApplicationPolicy
 end
 ```
 
-Authorization is off until you [set the authorization client](#set-up-authorization). Once it's on, a resource without a policy, or an action whose policy method is missing, is denied. That strictness is controlled by [`explicit_authorization`](./authorization-api.html#explicit_authorization).
+Authorization is off until you [set the authorization client](#set-up-authorization). Once it's on, a resource without a policy, or a page or control whose policy method is missing, is denied. [`explicit_authorization`](./authorization-api.html#explicit_authorization) can relax that for a missing policy class or association rule. With Pundit, a missing resource method such as `search?` is denied whatever the setting says, so [define every resource method](#define-every-resource-method) Avo calls.
 
 ## Set up authorization
 
@@ -461,7 +461,7 @@ Avo now calls `avo_index?` for the <Index /> view.
 
 ## Handle missing policies
 
-By default, a missing policy class or method denies the action. If you'd rather allow it, turn off [`explicit_authorization`](./authorization-api.html#explicit_authorization):
+By default, a missing policy class or method denies the action. [`explicit_authorization`](./authorization-api.html#explicit_authorization) covers two of those cases, a resource without a policy class and a control whose [association rule](#authorize-association-controls) is missing, such as `view_comments?`, `attach_comments?`, `detach_comments?`, `create_comments?` or `act_on_comments?`. Avo checks whether the policy defines an association rule before it asks it. If you'd rather allow a missing policy class or association rule, turn the setting off:
 
 ```ruby
 # config/initializers/avo.rb
@@ -469,6 +469,8 @@ Avo.configure do |config|
   config.explicit_authorization = false
 end
 ```
+
+A `has_one` field's Create and Attach buttons are the exception, whatever the setting says. They show unless `create_{association}?` or `attach_{association}?` denies.
 
 It also takes a lambda, if strictness should depend on who's asking:
 
@@ -488,9 +490,24 @@ Avo.configure do |config|
 end
 ```
 
+### Define every resource method
+
+`explicit_authorization` doesn't cover [resource methods](#write-a-policy) (`index?`, `show?`, `create?`, `new?`, `edit?`, `update?`, `destroy?`, `search?`, `reorder?`, `act_on?` and the rest) or [file rules](#authorize-file-attachments) (`upload_{FIELD_ID}?`, `download_{FIELD_ID}?`, `delete_{FIELD_ID}?`). With Pundit, a policy that doesn't define one raises, and Avo treats that as a refusal with the setting on or off. Setting `explicit_authorization = false` doesn't bring a missing method back, so a policy with no `search?` keeps its resource out of search either way. Define the method instead:
+
+```ruby
+# app/policies/post_policy.rb
+class PostPolicy < ApplicationPolicy
+  def search?
+    true
+  end
+end
+```
+
 :::warning
-With `explicit_authorization` on, adding a policy with only `destroy?` denies every other method, so the resource disappears from the sidebar. Define every method whose control you want to show.
+With Pundit, a policy that defines only `destroy?` denies every other resource method, whatever `explicit_authorization` says, so the resource disappears from the sidebar. Define every method whose control you want to show.
 :::
+
+[Action Policy](#use-action-policy) resolves a missing resource or file rule through its own `default_rule` (`manage?`) and pre-checks instead.
 
 ## When the license lapses
 

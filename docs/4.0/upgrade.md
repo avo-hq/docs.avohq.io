@@ -29,6 +29,38 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.21 <span class="tl-date">Unreleased</span> {#avo-4-5-21 data-gems="avo" data-version="4.5.21"}
+
+<Option headingSize="3" name="Root-level fields next to a declared panel render inside a card">
+
+Fields declared at the root of `fields`, outside any [`panel`](./fields-layout-api.html#panel), are now wrapped in a computed panel and card even when the resource also declares a `panel`. Before, declaring any root `panel` turned that wrapping off, and those fields rendered without a card. Avo 3 wrapped them too, and this release brings that back. The card is the only visible change. See [How Avo computes panels](./fields-layout.html#how-avo-computes-panels).
+
+**Action required:** None.
+
+</Option>
+
+<Option headingSize="3" name="An empty `has_one` panel renders when the association has no inverse">
+
+An empty [`has_one`](./associations/has_one.html) panel no longer raises a `NoMethodError` on the <Show /> page when Rails finds no inverse for the association, for example a `has_one` declared with `foreign_key:`. Its Create link now links the new record to the parent through the child's `belongs_to` on the same foreign key.
+
+```ruby
+# app/models/user.rb
+class User < ApplicationRecord
+  has_one :featured_post, class_name: "Post", foreign_key: :user_id
+end
+
+# app/models/post.rb
+class Post < ApplicationRecord
+  belongs_to :user
+end
+```
+
+A post created from the user's `featured_post` panel is linked to that user through `belongs_to :user`.
+
+**Action required:** None.
+
+</Option>
+
 ## `avo` 4.5.18 <span class="tl-date">Dec 13, 2026</span> {#avo-4-5-18 data-gems="avo" data-date="2026-12-13" data-version="4.5.18"}
 
 <Option headingSize="3" name="A Trix editor a resource tool or an action draws uploads again">
