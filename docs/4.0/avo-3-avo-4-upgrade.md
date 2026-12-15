@@ -59,16 +59,14 @@ Depending on how you use Avo you might not need to do all the steps.
 :::info Paid gems
 In Avo 4, each paid feature ships as its own add-on gem. Your license needs to include every add-on you install. See [Licensing](./licensing.html).
 
-Private beta gems are still served from `packager.dev`. After you enroll at [avohq.io/try-4](https://avohq.io/try-4), your licenses (including Community) include a **Gem Server Token** on your [license page](https://avohq.io/licenses). Configure Bundler with that token so `bundle install` can download private gems. Follow [Gem server authentication](./gem-server-authentication).
+Add-on gems are served from `packager.dev`. Your [license page](https://avohq.io/licenses) shows a **Gem Server Token**. Configure Bundler with it so `bundle install` can download them. Follow [Gem server authentication](./gem-server-authentication).
 :::
 
-Assuming you are upgrading your Avo 3 app, you need to do three things:
+Assuming you are upgrading your Avo 3 app, you need to do two things:
 
-1. Enroll to the Avo 4 beta program by going to [avohq.io/try-4](https://avohq.io/try-4).
+1. Upgrade your Avo gems.
 
-2. Upgrade your Avo gems
-
-3. Use this guide to upgrade your app to Avo 4.
+2. Use this guide to upgrade your app to Avo 4.
 
 ### Upgrade your Ruby version
 
