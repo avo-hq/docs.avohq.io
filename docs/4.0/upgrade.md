@@ -29,6 +29,23 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo-advanced_search` 4.5.3 <span class="tl-date">Unreleased</span> {#avo-advanced-search-4-5-3 data-gems="avo-advanced_search" data-version="4.5.3"}
+
+<Option headingSize="3" name="The search results page lists up to 100 matches per resource">
+
+The dedicated results page now lists at most 100 matches per resource instead of every match. Each resource's header still shows the full count and links to its Index, filtered by the same search. Array results from [custom search providers](./search.html#custom-search-providers) are trimmed the same way, to `search_results_count` in the palette and the association picker. A search string is cut to 200 characters, and the direct record lookup tries at most 5 IDs. See [Limits per search](./search.html#limits-per-search).
+
+**Action required:** If a `query` proc returns an array, limit the query before you map it. Avo trims the array only after your proc has built every item.
+
+```ruby
+query: -> {
+  query.ransack(body_cont: q).result(distinct: false).map { |record| {_id: record.id, _label: record.title} } # [!code --]
+  query.ransack(body_cont: q).result(distinct: false).limit(100).map { |record| {_id: record.id, _label: record.title} } # [!code ++]
+}
+```
+
+</Option>
+
 ## `avo` 4.5.21 <span class="tl-date">Dec 15, 2026</span> {#avo-4-5-21 data-gems="avo" data-date="2026-12-15" data-version="4.5.21"}
 
 <Option headingSize="3" name="Root-level fields next to a declared panel render inside a card">
