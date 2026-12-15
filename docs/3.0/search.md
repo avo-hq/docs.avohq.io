@@ -38,6 +38,8 @@ end
 
 The `query` block provides the `q` variable, which contains the stripped search query string, and the `query` variable on which you run the query. That ensures that the [authorization scopes](./authorization.html#scopes) have been appropriately applied. If you need access to the unstripped query string, you can use `params[:q]` instead of `q`.
 
+Avo keeps the first 200 characters of the search string, in both `q` and `params[:q]`, because a long string sent to a broad query costs seconds on a large table. <VersionReq version="3.35.15" />
+
 In this block, you may configure the search however strict or loose you need it. Check out [ransack's search matchers](https://github.com/activerecord-hackery/ransack#search-matchers) to compose the query better.
 
 :::warning
