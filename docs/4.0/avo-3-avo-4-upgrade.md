@@ -56,8 +56,8 @@ Depending on how you use Avo you might not need to do all the steps.
 
 ## Get started with Avo 4
 
-:::info Beta access and private gems
-During the Avo 4 open beta, you can try **all** Avo gems (including Pro, Advanced, and other private gems) **regardless of your subscription tier**, including on Community. See [Avo 4 status and feedback #4349](https://github.com/avo-hq/avo/issues/4349) for the latest. Once Avo 4 pricing is finalized, you will need an appropriate paid license to keep using paid gems.
+:::info Paid gems
+In Avo 4, each paid feature ships as its own add-on gem. Your license needs to include every add-on you install. See [Licensing](./licensing.html).
 
 Private beta gems are still served from `packager.dev`. After you enroll at [avohq.io/try-4](https://avohq.io/try-4), your licenses (including Community) include a **Gem Server Token** on your [license page](https://avohq.io/licenses). Configure Bundler with that token so `bundle install` can download private gems. Follow [Gem server authentication](./gem-server-authentication).
 :::
