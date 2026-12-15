@@ -127,7 +127,7 @@ field :sku, as: :text, html: -> do
 end
 ```
 
-`attributes` works on the `wrapper`, `label`, and `content` of the <Show /> and <Edit /> views and on the <Index /> `wrapper`. On the `input`, it reaches the fields that render a native form control: text, textarea, number, password, select, badge, country, status, external image, boolean, hidden, progress bar, file, files, and a `belongs_to` that isn't searchable. The other fields leave their `input` alone, among them the date and time pickers, code, tags, radio, location, and the rich text editors.
+`attributes` works on the `wrapper`, `label`, and `content` of the <Show /> and <Edit /> views and on the <Index /> `wrapper`. On the `input`, it reaches the fields that render a native form control: text, textarea, number, password, select, badge, country, status, external image, boolean, boolean group, checkbox list, radio, location, hidden, progress bar, file, files, and a `belongs_to` that isn't searchable. On the stars field it lands on the group of stars. The other fields leave their `input` alone, among them the date and time pickers, code, tags, and the rich text editors.
 
 A few rules keep the field working:
 
