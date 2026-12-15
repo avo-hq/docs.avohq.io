@@ -6,10 +6,10 @@ prompt: |
   Never read, print, load, source, copy or pass a key or token, and never write one into a file. Only check whether each one is set, with a test that prints nothing but yes or no, such as `grep -qs AVO_LICENSE_KEY .env`. Never ask me to paste a key into the chat. If a command needs a key your shell doesn't have, give me the command to run myself.
 
   1. Look for a license
-  - In this app: `config.license_key` in config/initializers/avo.rb, AVO_LICENSE_KEY in the app's .env files, the app's Rails credentials (check with a runner that prints only true or false, never `credentials:show`), and AVO_LICENSE_KEY in the environment the app runs in, unless my shell rc files are what set it. The gem server token: `grep -qsi packager__dev .bundle/config`.
+  - In this app: `config.license_key` in config/initializers/avo.rb, AVO_LICENSE_KEY in the app's .env files, the app's Rails credentials (check with a runner that prints only true or false, never `credentials:show`), and AVO_LICENSE_KEY in the environment the app runs in, unless my shell rc files are what set it. The gem server token: `grep -qsi packager__dev .bundle/config`, or `[ -n "$BUNDLE_PACKAGER__DEV" ]` when my shell rc files are not what set it.
   - On this machine only: AVO_LICENSE_KEY or BUNDLE_PACKAGER__DEV in my shell rc files (~/.zshrc, ~/.zprofile, ~/.bashrc, ~/.bash_profile, ~/.profile, ~/.config/fish/config.fish), and `grep -qsi packager__dev ~/.bundle/config`.
-  - A key in this app: use it. Leave it where it is and have `config.license_key` read it from there (ENV["AVO_LICENSE_KEY"] for an environment variable). If the initializer has the key written into it, don't repeat it anywhere, and say in the report that it should move to an environment variable. If there is no gem server token for it, point me to https://avohq.io/licenses.
-  - A key or token found only machine-wide: it likely belongs to another app, and a license is per site. Ask me once whether to use it or start a new trial.
+  - A key in this app: use it. Leave it where it is and have `config.license_key` read it from there (ENV["AVO_LICENSE_KEY"] for an environment variable). If the initializer has the key written into it, don't repeat it anywhere, and say in the report that it should move to an environment variable. A gem server token found machine-wide counts for it. If there is none anywhere, point me to https://avohq.io/licenses.
+  - No key in this app, and a key or token found only machine-wide: it likely belongs to another app, and a license is per site. Ask me once whether to use it or start a new trial.
   - Nothing found: start a trial in step 3, without asking.
 
   2. Before you change anything
@@ -17,6 +17,7 @@ prompt: |
   - Create a branch and run the test suite for a baseline. If it's red, stop and tell me. Commit after each step.
 
   3. Add Avo
+  - If the Gemfile or Gemfile.lock already has an avo gem, skip this step and go to step 4.
   - If I said "community only": add `gem "avo", ">= 4.0.0"`, run `bundle install` and `bin/rails generate avo:install`, then stop and tell me what you did.
   - No usable license: run `bin/rails app:template LOCATION=https://avohq.io/install/agent.rb`. It prints a URL and a code, then waits while I sign in on Avo HQ and approve a 14-day trial of every add-on, with no card. Run it so you can read its output while it waits (in the background if your shell times out), and show me the URL and code as soon as they appear. The URL works once and the session lasts 15 minutes: if it expires, run it again. If it refuses with a trial limit, stop and tell me to write to hi@avohq.io. The template adds the gems, the key and the gem server token, and runs the add-on generators, the migrations and `avo:skills`. Don't run those again.
   - A usable license: add `avo` and every add-on below, all at ">= 4.0.0", with the add-ons inside `source "https://packager.dev/avo-hq/" do ... end`. Add `avo-cli` to the development group. Run `bundle install`, then `bin/rails generate avo:install` and `bin/rails generate avo:skills`, and set `config.license_key` as in step 1. If Bundler answers 403 for an add-on, my license doesn't include it: leave it out, list it in the report, and point me to https://avohq.io/licenses to add it.
