@@ -130,6 +130,10 @@ const config = {
     ],
   },
   transformPageData(pageData) {
+    // A page with a card at public/img/og/<path>.jpg shares it, an <x>-api page shares <x>'s, and the rest share default.jpg (scripts/og-cards.mjs).
+    const cardPath = `img/og/${pageData.relativePath.replace(/\.md$/, '')}.jpg`
+    const ogCard = [cardPath, cardPath.replace(/-api\.jpg$/, '.jpg'), 'img/og/default.jpg'].find((card) => fs.existsSync(path.join(__dirname, '../public', card)))
+    const ogImage = `https://docs.avohq.io/${ogCard ?? 'img/og/default.jpg'}`
     const canonicalUrl = `https://docs.avohq.io/${pageData.relativePath}`
       .replace(/index\.md$/, '')
       .replace(/\.md$/, '.html')
@@ -142,22 +146,20 @@ const config = {
       { rel: 'canonical', href: canonicalUrl }
     ])
     pageData.frontmatter.head.push(
-      ['meta', { property: 'og:title', content: pageData.frontmatter.title }],
-      ['meta', { property: 'og:url', content: "https://docs.avohq.io/img/docs-cover.jpeg" }],
       ['meta', { name: "description", content: "Ruby on Rails Admin Panel Framework" }],
       ['meta', { name: "keywords", content: "rails admin, ruby on rails admin, rails admin gem, rails admin package, crud, dashboard, rails dashboard, rails cms, rails crm, ruby on rails, admin, make it easy" }],
       ['meta', { name: "twitter:title", content: "Avo - Ruby on Rails Admin Panel Framework" }],
       ['meta', { name: "twitter:description", content: "Ruby on Rails Admin Panel Framework" }],
       ['meta', { name: "twitter:card", content: "summary_large_image" }],
       ['meta', { name: "twitter:site", content: "@avo_hq" }],
-      ['meta', { name: "twitter:image", content: "https://docs.avohq.io/img/docs-cover.jpeg" }],
+      ['meta', { name: "twitter:image", content: ogImage }],
       ['meta', { property: "og:title", content: "Avo" }],
       ['meta', { property: "og:description", content: "Ruby on Rails Admin Panel Framework" }],
       ['meta', { property: "og:type", content: "website" }],
       ['meta', { property: "og:url", content: canonicalUrl }],
-      ['meta', { property: "og:image", content: "https://docs.avohq.io/img/docs-cover.jpeg" }],
-      ['meta', { property: "og:image:width", content: "3840" }],
-      ['meta', { property: "og:image:height", content: "1920" }],
+      ['meta', { property: "og:image", content: ogImage }],
+      ['meta', { property: "og:image:width", content: "1200" }],
+      ['meta', { property: "og:image:height", content: "630" }],
     )
   },
   themeConfig: {
