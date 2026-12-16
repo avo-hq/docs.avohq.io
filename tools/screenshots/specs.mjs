@@ -3305,7 +3305,8 @@ export const SPECS = [
   // panel with its "Attach user" trigger highlighted, and the Choose user modal open over it with two rows checked.
   // Temp demo edits: Team gets `has_many :users, through: :memberships` (the resource's users field had no
   // association), TeamPolicy view_users?/attach_users?, the users field gets attach_using, and User's search item
-  // drops the "[id]" title prefix and uses `record.avatar`, as the checkbox_list field shot does.
+  // drops the "[id]" title prefix. User#portrait_url gives each user a randomuser.me portrait (picked by first name
+  // for the modal rows), used by the search item and by an external_image Avatar column replacing the gravatar one.
   {
     id: "associations-attach-using-checkbox-list",
     path: "/avo/resources/teams/1",
@@ -3319,15 +3320,20 @@ export const SPECS = [
       async (page) => {
         await page.locator("#has_many_field_show_users").scrollIntoViewIfNeeded();
         await page.locator('#has_many_field_show_users a:has-text("Attach user")').waitFor({ state: "visible", timeout: 20000 });
-        await page.evaluate(() => {
-          const top = document.getElementById("has_many_field_show_users").getBoundingClientRect().top;
-          window.scrollBy(0, top - 120);
-        });
-        await page.waitForTimeout(400);
+        // Lazy panels above Users load after the first scroll and push it down, so settle, then scroll again.
+        for (const settle of [1200, 400]) {
+          await page.evaluate(() => {
+            const top = document.getElementById("has_many_field_show_users").getBoundingClientRect().top;
+            window.scrollBy(0, top - 120);
+          });
+          await page.waitForTimeout(settle);
+        }
+        await page.waitForFunction(() => [...document.querySelectorAll("#has_many_field_show_users img")].every((img) => img.complete && img.naturalWidth > 0), null, { timeout: 15000 });
       },
       click('#has_many_field_show_users a:has-text("Attach user")'),
       async (page) => {
         await page.locator('.modal__card[data-modal-target="card"] .checkbox-list__row').first().waitFor({ state: "visible", timeout: 10000 });
+        await page.waitForFunction(() => [...document.querySelectorAll(".modal__card img")].every((img) => img.complete && img.naturalWidth > 0), null, { timeout: 15000 });
         await page.waitForTimeout(600);
       },
       click('.modal__card .checkbox-list__row:nth-child(2) input[type="checkbox"]'),
