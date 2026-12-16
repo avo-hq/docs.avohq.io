@@ -34,6 +34,8 @@ For large collections, enable [`searchable`](./has_and_belongs_to_many-api.html#
 field :users, as: :has_and_belongs_to_many, attach_using: :checkbox_list
 ```
 
+<Image src="/assets/img/4_0/common/associations/attach-using-checkbox-list.webp" dark-src="/assets/img/4_0/common/associations/attach-using-checkbox-list-dark.webp" width="1800" height="1296" alt="A Choose user modal opened from the Attach user control, listing users with avatars, names and emails as a checkbox list with a search box and two users checked." prompt="the attach modal rendered by attach_using: :checkbox_list, with two users checked, opened from the highlighted Attach user control" />
+
 The checkbox list includes client-side search over the loaded records and respects the association lookup limit. Configure the target resource's [`self.search[:item]`](../search-api.html#item) to add row titles, descriptions, images, or avatars, using the same presentation as the [CheckboxList field](../fields/checkbox_list.html).
 
 <span id="attach_scope"></span>
