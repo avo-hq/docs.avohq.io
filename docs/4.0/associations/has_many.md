@@ -75,6 +75,8 @@ Build on `query` to preserve the policy scope. A fresh relation can widen that s
 
 For large collections, enable [`searchable`](./has_many-api.html#searchable) and follow [Searchable associations](./searchable.html) to configure the target resource's search. For selecting several records without server-side search, set [`attach_using`](./has_many-api.html#attach_using) to `:checkbox_list`. Its inline search only filters records already loaded, subject to the global association lookup limit. Customize rows through the target resource's [`self.search[:item]`](../search-api.html#item), using its title, description, image or avatar URL, image format, and image alt values. The picker uses the [CheckboxList](../fields/checkbox_list.html) presentation.
 
+<Image src="/assets/img/4_0/common/associations/attach-using-checkbox-list.webp" dark-src="/assets/img/4_0/common/associations/attach-using-checkbox-list-dark.webp" width="1800" height="1296" alt="A Choose user modal opened from the Attach user control, listing users with avatars, names and emails as a checkbox list with a search box and two users checked." />
+
 ### Run code after attaching or detaching {#attach-detach-hooks}
 
 <VersionReq package="avo" version="4.3.11" />

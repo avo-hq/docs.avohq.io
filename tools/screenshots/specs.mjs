@@ -3301,6 +3301,56 @@ export const SPECS = [
     source: { file: "docs/4.0/customization.md", prompt: "Full Avo resource index page with config.sidebar_toggle_visible = false: the sidebar is open on the left and the navbar at the top has NO collapse/expand toggle button next to the logo. Capture the entire page (sidebar + navbar + content) at a desktop width." },
   },
 
+  // attach_using: :checkbox_list (has_and_belongs_to_many.md, has_many.md share it) — the Team show page's Users
+  // panel with its "Attach user" trigger highlighted, and the Choose user modal open over it with two rows checked.
+  // Temp demo edits: Team gets `has_many :users, through: :memberships` (the resource's users field had no
+  // association), TeamPolicy view_users?/attach_users?, the users field gets attach_using, and User's search item
+  // drops the "[id]" title prefix and uses `record.avatar`, as the checkbox_list field shot does.
+  {
+    id: "associations-attach-using-checkbox-list",
+    path: "/avo/resources/teams/1",
+    viewport: { width: 900, height: 860 },
+    settle: 800,
+    prepare: compose(
+      closeSidebar,
+      matBg,
+      hideKbd,
+      injectCSS(`a[href^="cursor://"], .avo_ai_bar { display: none !important; }`),
+      async (page) => {
+        await page.locator("#has_many_field_show_users").scrollIntoViewIfNeeded();
+        await page.locator('#has_many_field_show_users a:has-text("Attach user")').waitFor({ state: "visible", timeout: 20000 });
+        await page.evaluate(() => {
+          const top = document.getElementById("has_many_field_show_users").getBoundingClientRect().top;
+          window.scrollBy(0, top - 120);
+        });
+        await page.waitForTimeout(400);
+      },
+      click('#has_many_field_show_users a:has-text("Attach user")'),
+      async (page) => {
+        await page.locator('.modal__card[data-modal-target="card"] .checkbox-list__row').first().waitFor({ state: "visible", timeout: 10000 });
+        await page.waitForTimeout(600);
+      },
+      click('.modal__card .checkbox-list__row:nth-child(2) input[type="checkbox"]'),
+      click('.modal__card .checkbox-list__row:nth-child(4) input[type="checkbox"]'),
+      async (page) => {
+        await page.evaluate(() => {
+          document.activeElement?.blur?.();
+          [...document.querySelectorAll("a, button")]
+            .find((el) => el.textContent.trim() === "Back to top")
+            ?.style.setProperty("display", "none", "important");
+        });
+        await page.mouse.move(1, 1);
+        await page.waitForTimeout(300);
+      },
+    ),
+    clip: { x: 0, y: 104, width: 900, height: 648 },
+    marks: [{ selector: '#has_many_field_show_users a:has-text("Attach user")', type: "highlight", style: "focus" }],
+    out: "docs/public/assets/img/4_0/common/associations/attach-using-checkbox-list.png",
+    display: "full",
+    alt: "A Choose user modal opened from the Attach user control, listing users with avatars, names and emails as a checkbox list with a search box and two users checked.",
+    source: { file: "docs/4.0/associations/has_and_belongs_to_many.md", prompt: "the attach modal rendered by attach_using: :checkbox_list, with two users checked, opened from the highlighted Attach user control" },
+  },
+
   // audit-logging — Stockroom demo (not main.avodemo.com). Product 151 (Google Pixel 9) through a temp resource,
   // app/avo/resources/product_timeline.rb (+ Avo::ProductTimelinesController), that holds exactly the doc's code:
   // id, name and price in a card, the Timeline tool in the sidebar, the ChangePrice action. It sorts after Product,
