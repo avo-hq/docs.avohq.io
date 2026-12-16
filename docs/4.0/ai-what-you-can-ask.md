@@ -127,6 +127,7 @@ Deletes work one record at a time. Updates work on one record or on many, and ei
 
 - **"Set the Orbit project's status to active"** — a card shows the record and each field's before → after value, with **Confirm** and **Cancel**.
 - **"Rename the post 'Hello' to 'Hello world'"** — same card.
+- **"Give each of these five posts a title that fits its body"**: <VersionReq package="avo-ai" version="4.5.21" /> one card per post, since each title is different. Confirm one and the assistant proposes the next, so you never type "continue" between them.
 - **"Rewrite this post's body as a heading and three tips"** — <VersionReq package="avo-ai" version="4.5.18" /> a rich text field is written in its own format, HTML for an HTML field and Markdown for a Markdown one. See [Rich text and other formatted fields](./ai.html#rich-text-and-other-formatted-fields).
 - **"Update the last three users and make them active"** — one card for the whole batch: the change once, then every record it will touch, with the same **Confirm** and **Cancel**.
 - **"Show me this week's signups. Mark them approved"** — the assistant looks them up first, then proposes the batch. If your app registers an approve [action](./actions.html), it runs that instead, because an action carries business logic a field edit doesn't.
