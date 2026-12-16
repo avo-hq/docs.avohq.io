@@ -224,7 +224,7 @@ On form submissions, the `visible` block is evaluated in the `create` and `updat
 
 <VersionReq package="avo" version="4.2.11" />
 
-Hides the field on the given views when its value is blank. It applies on top of the other visibility options: the field shows only when it passes all of them.
+Hides the field on the given views when the value it shows is blank, after its computed block and `format_using` run. It applies on top of the other visibility options: the field shows only when it passes all of them.
 
 ```ruby
 field :stripe_id, as: :text, hide_if_blank: :all
@@ -241,6 +241,7 @@ field :stripe_id, as: :text, hide_if_blank: :all
 - **Default:** `nil`
 - **Values:** `:index`, `:show`, `:new`, `:edit`, `:forms`, `:display`, `:all`
 - **Blank:** Rails' `blank?` — `nil`, `""`, `[]`, `{}`, and `false`, so a boolean set to `false` is hidden
+- **Computed and formatted fields:** checked on the value they show, so a computed field or a `format_using` link with no column counts as filled
 - **Associations:** association fields (`has_many` and the like) are checked with an `EXISTS` query, without loading the records
 
 </Option>

@@ -102,11 +102,31 @@ It takes `:index`, `:show`, `:new`, `:edit`, the shorthands `:forms` and `:displ
 field :notes, as: :textarea, hide_if_blank: :display
 ```
 
+It checks the value the field shows, after its [computed block](#compute-the-value-with-a-block) and [formatters](#format-displayed-values) run. A computed field or a `format_using` link counts as filled, even with no column behind it, so you can turn it on for a whole field type with [`config.field_defaults`](./customization.html#field-defaults).
+
+```ruby
+# config/initializers/avo.rb
+Avo.configure do |config|
+  config.field_defaults = {text: {hide_if_blank: :show}}
+end
+```
+
+```ruby
+# app/avo/resources/user.rb
+field :stripe_id, as: :text # hidden while the column is blank
+field :profile, as: :text do # shown, no column needed
+  link_to "Profile", "/profiles/#{record.to_param}"
+end
+field :summary, as: :text do # hidden when the block returns nil
+  record.bio&.truncate(80)
+end
+```
+
 A few things to know:
 
 - "Blank" is Rails' `blank?`: `nil`, `""`, `[]`, `{}`, and `false`. **A boolean set to `false` is hidden too.**
 - On the <Index /> view, the column shows as long as one row on the page has a value. Rows where it's blank show the usual `—`.
-- On the <Edit /> view, a field that is blank in the database is hidden, so it can't be filled in from the form.
+- On the <Edit /> view, a blank field is hidden, so it can't be filled in from the form.
 - On the <New /> view, a [`default`](./field-options-api.html#default) counts as a value, so a field with a default still shows.
 - It works on top of `visible`, `show_on`, `hide_on`, and the other visibility options. A field has to pass all of them to show.
 
