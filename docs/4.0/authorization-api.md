@@ -539,16 +539,24 @@ Checks whether `user` can perform `action`, a String such as `"index?"`, on `rec
 
 ```ruby
 def authorize(user, record, action, policy_class: nil, **)
+  policy_class ||= find_policy!(record)
   Pundit.authorize(user, record, action, policy_class: policy_class)
-rescue Pundit::NotDefinedError => error
-  raise Avo::NoPolicyError, error.message
 rescue Pundit::NotAuthorizedError => error
   raise Avo::NotAuthorizedError, error.message
+end
+
+private
+
+# Raised inside a policy method, the same error is a bug in that method, not a missing policy.
+def find_policy!(record)
+  Pundit::PolicyFinder.new(record).policy!
+rescue Pundit::NotDefinedError => error
+  raise Avo::NoPolicyError, error.message
 end
 ```
 
 - **Arguments:** `user`, `record`, `action`, `policy_class:`, `**`
-- **Raises:** `Avo::NotAuthorizedError` on denial, `Avo::NoPolicyError` when the policy is missing
+- **Raises:** `Avo::NotAuthorizedError` on denial, `Avo::NoPolicyError` when the policy for `record` is missing. Map only that lookup: a policy method that raises the library's "not found" error has a bug, and read as a missing policy it would allow the action while `explicit_authorization` is off.
 
 </Option>
 
@@ -590,13 +598,14 @@ Scopes a query to the records `user` may see. Called on the <Index />, <Show />,
 
 ```ruby
 def apply_policy(user, model, policy_class: nil, **)
-  scope_from_policy_class = scope_for_policy_class(policy_class)
+  scope = scope_for_policy_class(policy_class) || find_scope!(model)
+  scope.new(user, model).resolve
+end
 
-  if scope_from_policy_class.present?
-    scope_from_policy_class.new(user, model).resolve
-  else
-    Pundit.policy_scope!(user, model)
-  end
+private
+
+def find_scope!(model)
+  Pundit::PolicyFinder.new(model).scope!
 rescue Pundit::NotDefinedError => error
   raise Avo::NoPolicyError, error.message
 end
@@ -604,7 +613,7 @@ end
 
 - **Arguments:** `user`, `model` (a relation or model class), `policy_class:`, `**`
 - **Returns:** the scoped query
-- **Raises:** `Avo::NoPolicyError` when the policy is missing
+- **Raises:** `Avo::NoPolicyError` when the policy for `model` is missing. Map only that lookup: a `Scope` that raises it would otherwise list every row.
 
 </Option>
 

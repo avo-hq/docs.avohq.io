@@ -560,6 +560,8 @@ A policy method that raises is not a denial. Before this version, a `NoMethodErr
 
 A denial still counts as one. The method returns `false`, raises `Avo::NotAuthorizedError` or the library's own denial error, such as `Pundit::NotAuthorizedError`, or [isn't defined on the policy](#define-every-resource-method).
 
+A missing policy is only the one Avo looks up for the record. An error raised while building the policy, in its constructor say, is a policy error too, and so is a `Pundit::NotDefinedError` from a method or `Scope` that looks up another policy that doesn't exist. Read as a missing policy, they allowed the action while [`explicit_authorization`](./authorization-api.html#explicit_authorization) was off, or listed every row. Now an error in a `Scope` fails the page in every environment, as any other `Scope` error does.
+
 :::warning Your test suite can fail after the upgrade
 That is on purpose. Each failure is a policy bug that used to be hidden. Avo asks some methods about the model class instead of a record, such as `act_on?` and `search?` on the <Index /> view. A method that reads the record breaks there. With Action Policy, `manage?` answers every rule the policy doesn't define, so check it first:
 
