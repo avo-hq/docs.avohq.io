@@ -558,7 +558,7 @@ end
 
 Avo will display an external link button on the record that takes the user to that URL.
 
-Resources made with `bin/rails generate avo:resource` already carry this line, commented out, with the path helper guessed from the model's name (`Galaxy::Planet` gets `main_app.galaxy_planet_path(record)`). Uncomment it, and change the helper if your route is named differently. <VersionReq package="avo" version="4.5.11" />
+Resources made with `bin/rails generate avo:resource` already carry this line, commented out, with the path helper guessed from the model's name (`Galaxy::Planet` gets `main_app.galaxy_planet_path(record)`). Uncomment it, and change the helper if your route is named differently. <VersionReq package="avo" version="4.5.25" />
 
 ## Swap the view components
 
