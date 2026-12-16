@@ -556,7 +556,7 @@ web     | [Avo->] Unauthorized action 'act_on?' for 'UserPolicy'
 A policy method that raises is not a denial. Before this version, a `NoMethodError` from a typo, or from a `nil` the method didn't expect, hid the button or field it guarded and left only the log line above. Now Avo tells you about it:
 
 - In development and test, the error raises, so the page or the spec fails and shows it.
-- In production, Avo reports it to `Rails.error`, which your error tracker reads, and logs the error class, the policy and the method. The control stays hidden, as before, so a page that worked keeps working.
+- In production, Avo reports it to `Rails.error`, which your error tracker reads, and logs the error class, the policy and the method, once per request. The control stays hidden, as before, so a page that worked keeps working.
 
 A denial still counts as one. The method returns `false`, raises `Avo::NotAuthorizedError` or the library's own denial error, such as `Pundit::NotAuthorizedError`, or [isn't defined on the policy](#define-every-resource-method).
 
