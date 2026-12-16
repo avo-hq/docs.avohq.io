@@ -239,7 +239,7 @@ Each result row in the palette (and in [searchable association pickers](./associ
 # app/avo/resources/post.rb
 class Avo::Resources::Post < Avo::BaseResource
   self.search = {
-    query: -> { query.ransack(name_i_cont: q, body_i_cont: q, m: "or").result(distinct: false) },
+    query: -> { query.ransack(name_i_cont: q, body_i_cont: q, m: "or").result(distinct: false).with_attached_cover_photo },
     item: -> do
       {
         title: "[#{record.id}] #{record.name}",
@@ -252,6 +252,8 @@ class Avo::Resources::Post < Avo::BaseResource
   }
 end
 ```
+
+Preload in `query` what `item` reads, as `with_attached_cover_photo` does here, so each result row does not run its own queries.
 
 ## Custom search providers
 
