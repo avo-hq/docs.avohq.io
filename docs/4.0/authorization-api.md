@@ -527,10 +527,10 @@ A list that can't be resolved raises rather than falling back to no restriction.
 
 Methods a custom [`authorization_client`](#authorization_client) implements. The built-in `:pundit` and `:action_policy` clients implement all of them. The `:cancancan` client implements all of them except `policy` and `policy!`, since an Ability is not a per-record policy object.
 
-Every method must accept keyword arguments it doesn't use, usually through `**`. Avo passes keys such as `policy_class:`, `raise_exception:` and `resource_class:`, and a method that doesn't accept them raises `ArgumentError`, which a UI check can swallow as a denial.
+Every method must accept keyword arguments it doesn't use, usually through `**`. Avo passes keys such as `policy_class:`, `raise_exception:` and `resource_class:`, and a method that doesn't accept them raises `ArgumentError`.
 
 :::warning Raise on denial
-`authorize` must raise on denial. Avo ignores its return value, so a client that returns `false` authorizes the action. When Avo passes `raise_exception: false`, it still expects the client to raise, and turns the exception into `false` itself.
+`authorize` must raise on denial. Avo ignores its return value, so a client that returns `false` authorizes the action. When Avo passes `raise_exception: false`, it still expects the client to raise `Avo::NotAuthorizedError`, and turns that into `false` itself. Any other error raises in development and test, and is reported in production. See [An error raised in a policy](./authorization.html#an-error-raised-in-a-policy). <VersionReq package="avo-authorization" version="4.5.3" />
 :::
 
 <Option name="`authorize`" headingSize="3">

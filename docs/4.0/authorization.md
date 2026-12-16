@@ -549,6 +549,31 @@ In production, the entry names only the policy and the action:
 web     | [Avo->] Unauthorized action 'act_on?' for 'UserPolicy'
 ```
 
+### An error raised in a policy
+
+<VersionReq package="avo-authorization" version="4.5.3" />
+
+A policy method that raises is not a denial. Before this version, a `NoMethodError` from a typo, or from a `nil` the method didn't expect, hid the button or field it guarded and left only the log line above. Now Avo tells you about it:
+
+- In development and test, the error raises, so the page or the spec fails and shows it.
+- In production, Avo reports it to `Rails.error`, which your error tracker reads, and logs the error class, the policy and the method. The control stays hidden, as before, so a page that worked keeps working.
+
+A denial still counts as one. The method returns `false`, raises `Avo::NotAuthorizedError` or the library's own denial error, such as `Pundit::NotAuthorizedError`, or [isn't defined on the policy](#define-every-resource-method).
+
+:::warning Your test suite can fail after the upgrade
+That is on purpose. Each failure is a policy bug that used to be hidden. Avo asks some methods about the model class instead of a record, such as `act_on?` and `search?` on the <Index /> view. A method that reads the record breaks there. With Action Policy, `manage?` answers every rule the policy doesn't define, so check it first:
+
+```ruby
+# app/policies/post_policy.rb
+class PostPolicy < ApplicationPolicy
+  def manage? = record.user_id == user.id # [!code --]
+  def manage? = record.is_a?(Post) && record.user_id == user.id # [!code ++]
+end
+```
+
+A Pundit method that reads the record needs the same check when Avo asks it about the class.
+:::
+
 ## Use Action Policy
 
 <VersionReq package="avo-authorization" version="4.4.1" />
@@ -851,7 +876,7 @@ end
 
 The client implements `authorize`, `policy`, `policy!` and `apply_policy`. The [client contract](./authorization-api.html#client-contract) has the signatures. Three rules keep it working:
 
-- `authorize` raises `Avo::NotAuthorizedError` on denial. Avo ignores its return value, so a client that returns `false` allows the action.
+- `authorize` raises `Avo::NotAuthorizedError` on denial. Avo ignores its return value, so a client that returns `false` allows the action. Any other error is [an error raised in a policy](#an-error-raised-in-a-policy), not a denial.
 - Every method accepts keyword arguments it doesn't use, through `**`. Avo passes keys such as `policy_class:` and `raise_exception:`.
 - Avo passes the rule as a String, such as `"index?"`. Convert it if your library looks rules up by Symbol.
 
