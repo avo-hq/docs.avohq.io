@@ -806,7 +806,7 @@ self.components = {
 }
 ```
 
-<VersionReq version="3.11.8" /> more components can be replaced. From this version, keys must be strings that match the original component with the exception of those from the snippet above.
+<VersionReq version="3.11.9" /> more components can be replaced. From this version, keys must be strings that match the original component with the exception of those from the snippet above.
 
 Here is a list of all the supported customizable components:
 
