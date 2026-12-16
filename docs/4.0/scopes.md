@@ -223,6 +223,8 @@ sv:
 
 ## Limit index columns per scope
 
+<VersionReq package="avo-scopes" version="4.0.4" />
+
 A scope normally changes which **records** appear on the index. It can also change which **columns** appear while it's active — only on the <Index /> view; the show, new, and edit views keep the resource's normal fields.
 
 There are three ways to do it, in order of precedence:
@@ -250,7 +252,7 @@ end
 
 ## Describe the selected scope in the header
 
-<VersionReq version="4.3.2" />
+<VersionReq package="avo-scopes" version="4.3.2" />
 
 The resource reads the scope its index shows through [`resource.active_scope`](./scopes-api.html#active_scope): the scope picked in the tab bar, or the [default](./scopes-api.html#default) one when none is picked. It is `nil` on the `All` tab, and on a `?scope=` naming a scope the resource doesn't have, so a stale bookmark falls back to your unscoped wording. Use it to make the index header say what the current tab lists, for example by repeating the scope's [`description`](./scopes-api.html#description):
 
