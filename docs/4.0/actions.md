@@ -286,6 +286,34 @@ class Avo::Actions::ToggleInactive < Avo::BaseAction
 end
 ```
 
+### When `handle` raises
+
+<VersionReq package="avo" version="4.5.25" />
+
+An error raised in `handle` always shows. How it shows depends on whether Rails renders full error pages, which `config.consider_all_requests_local` turns on in development and test.
+
+- **With full error pages**, Avo raises the error, so you get Rails' error page and your specs fail on it. Rails answers `ActiveRecord::RecordInvalid` with a 422 and `ActiveRecord::RecordNotFound` with a 404, and on those the page used to reload with no sign of the error. Avo raises them as `Avo::ActionError` instead, whose message names the original error and whose backtrace points at your action.
+- **Without them**, as in production, the user sees a "Something went wrong while running the action." notification and stays on the page. Avo writes the error and its backtrace to the Rails log and reports it with `Rails.error.report`, so your error tracker receives it if it subscribes to the Rails error reporter.
+
+:::warning Sentry
+Sentry subscribes to the Rails error reporter only with `config.rails.register_error_subscriber = true`. Without it, errors raised in actions don't reach Sentry.
+:::
+
+To give the user a message they can act on, rescue the error in `handle` and call [`error`](./actions-api.html#error).
+
+```ruby
+# app/avo/actions/publish_posts.rb
+class Avo::Actions::PublishPosts < Avo::BaseAction
+  def handle(query:, **args)
+    query.each { |post| post.update!(published_at: Time.current) }
+
+    succeed "Published #{query.count} posts"
+  rescue ActiveRecord::RecordInvalid => exception
+    error "#{exception.record.name} could not be published: #{exception.record.errors.full_messages.to_sentence}"
+  end
+end
+```
+
 ## Give feedback to the user
 
 After the action runs, respond with one or more notifications: [`succeed`](./actions-api.html#succeed) (green), [`inform`](./actions-api.html#inform) (blue), [`warn`](./actions-api.html#warn) (orange), or [`error`](./actions-api.html#error) (red). With no explicit feedback, Avo shows an "Action ran successfully" info notification.
