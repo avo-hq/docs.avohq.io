@@ -29,6 +29,16 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo-ai` 4.5.23 <span class="tl-date">Unreleased</span> {#avo-ai-4-5-23 data-gems="avo-ai" data-version="4.5.23"}
+
+<Option headingSize="3" name="The full-page chat list is paginated">
+
+The [full-page chat list](./ai.html#full-page-chats) at `/chats` shows `config.per_page` chats per page (24 by default), newest first, with page links under the list, instead of every chat on one page. The header still counts all of them.
+
+**Action required:** None.
+
+</Option>
+
 ## `avo-advanced_search` 4.5.3 <span class="tl-date">Unreleased</span> {#avo-advanced-search-4-5-3 data-gems="avo-advanced_search" data-version="4.5.3"}
 
 <Option headingSize="3" name="The search results page lists up to 100 matches per resource">
