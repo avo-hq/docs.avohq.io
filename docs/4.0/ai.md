@@ -1079,7 +1079,7 @@ The shortcut is `ai.toggle_assistant` in Avo's hotkey settings. If you've set `c
 
 ## Full-page chats
 
-Chats are also real pages, at `/chats` under your Avo mount point (`/avo/chats` with the default mount). The list shows every chat you own — its model, message count, and age — and links to the conversation. It's the same chat as in the bar: same messages, same tools, same streaming, with room to read.
+Chats are also real pages, at `/chats` under your Avo mount point (`/avo/chats` with the default mount). The list shows the chats you own, newest first, with each one's model, message count, and age, and links to the conversation. <VersionReq package="avo-ai" version="4.5.23" /> It shows one page at a time, `config.per_page` chats per page (24 by default), with the page links under the list. It's the same chat as in the bar: same messages, same tools, same streaming, with room to read.
 
 <VersionReq package="avo-ai" version="4.5.8" /> While you are on a chat's own page, the bar leaves that conversation to the page. Its pill stays in the dock, but clicking it puts your cursor in the page's composer rather than opening a second copy of the chat in the window, and a reply that lands while you are reading it there doesn't mark the pill unread. Closing another chat's pill won't pull the page's conversation into the window either. Leave the page, or use **Minimize to the chat bar**, and it behaves like any other pill again.
 
