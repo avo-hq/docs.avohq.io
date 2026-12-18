@@ -144,7 +144,7 @@ class Avo::Resources::Post < Avo::BaseResource
     field :name, as: :text
     field :body, as: :textarea
     field :is_featured, as: :boolean
-    field :published_at, as: :datetime
+    field :published_at, as: :date_time
     field :user_id, as: :number
     field :status, as: :select, enum: ::Post.statuses
     field :cover_photo, as: :file
