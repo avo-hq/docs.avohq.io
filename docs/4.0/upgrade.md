@@ -29,7 +29,7 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
-## `avo-advanced_search` 4.5.3 <span class="tl-date">Unreleased</span> {#avo-advanced-search-4-5-3 data-gems="avo-advanced_search" data-version="4.5.3"}
+## `avo-advanced_search` 4.5.3 <span class="tl-date">Dec 15, 2026</span> {#avo-advanced-search-4-5-3 data-gems="avo-advanced_search" data-date="2026-12-15" data-version="4.5.3"}
 
 <Option headingSize="3" name="The search results page lists up to 100 matches per resource">
 
