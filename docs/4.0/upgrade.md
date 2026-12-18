@@ -29,6 +29,24 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.26 <span class="tl-date">Unreleased</span> {#avo-4-5-26 data-gems="avo" data-version="4.5.26"}
+
+<Option headingSize="3" name="Copyable fields read the copied-state icon from the layout">
+
+A page with [`copyable`](./field-options.html#let-users-copy-the-value) fields now carries the copied-state check icon once, in Avo's layout, instead of once inside every copy button ([#5197](https://github.com/avo-hq/avo/pull/5197)). An index with 72 copyable cells sends about 11% less HTML. Copying works and looks the same.
+
+**Action required:** Only if you [ejected](./eject-views.html#eject-a-partial) `app/views/layouts/avo/application.html.erb`. Your copy predates the shared icon, so copy buttons on those pages go blank for a moment instead of showing the check icon. Add the template to your copy, beside the confirm dialog:
+
+```erb
+<%# app/views/layouts/avo/application.html.erb %>
+<%= render partial: "avo/partials/confirm_dialog" %>
+<template id="clipboard-success-content"><%= svg "tabler/outline/clipboard-check", class: "h-4 inline" %></template> <!-- [!code ++] -->
+```
+
+An element that sets its own `data-clipboard-success-content-value` keeps it, so a component you ejected to show a different copied state still shows it.
+
+</Option>
+
 ## `avo-advanced_search` 4.5.3 <span class="tl-date">Unreleased</span> {#avo-advanced-search-4-5-3 data-gems="avo-advanced_search" data-version="4.5.3"}
 
 <Option headingSize="3" name="The search results page lists up to 100 matches per resource">
