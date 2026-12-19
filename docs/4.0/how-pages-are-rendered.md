@@ -22,7 +22,7 @@ Router
   └─► Avo::UsersController  (inherits Avo::BaseController)
         ├─ before_action chain   → builds @resource, @record, fields, authorization
         ├─ #index (the action)   → breadcrumbs, filters, actions, picks @component
-        ├─ layout :choose_layout → avo/application (or avo/modal)
+        ├─ layout :choose_layout → avo/application (avo/modal, or avo/blank for a frame)
         └─ index.html.erb        → renders @component wrapped in a Turbo frame
 ```
 
@@ -109,13 +109,15 @@ See [Customize components](./customization) for the full list of overridable key
 def choose_layout
   if params[:modal_layout].present?
     "avo/modal"
+  elsif turbo_frame_request?
+    "avo/blank"
   else
     "avo/application"
   end
 end
 ```
 
-Most requests render inside `avo/application` — the full chrome with sidebar, header, and breadcrumbs. Requests that open a record in a modal (for example, creating an associated record inline) pass `modal_layout` and render in the stripped-down `avo/modal` layout instead.
+Most requests render inside `avo/application` — the full chrome with sidebar, header, and breadcrumbs. Requests that open a record in a modal (for example, creating an associated record inline) pass `modal_layout` and render in the stripped-down `avo/modal` layout instead. A Turbo frame request, such as a lazy-loaded index or a view type's navigation, renders in `avo/blank`: the browser keeps only the frame, so the sidebar and header are not rendered for it. Since <VersionReq package="avo" version="4.5.26" />.
 
 ## 5. The ERB template
 
