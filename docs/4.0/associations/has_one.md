@@ -11,9 +11,11 @@ api_docs: ./has_one-api.html
 
 The `has_one` field displays the associated record's Show view as an unfolded panel on its parent's page. Users can attach or create a record when the association is empty, and detach an existing record, subject to authorization.
 
-`Create` shows only when Avo can link the new record to its parent, through the association's `inverse_of` or a `belongs_to` on the other model with the same foreign key. Over a [join model](#has-one-through) or with a custom `primary_key:`, the panel offers `Attach` only. <VersionReq package="avo" version="4.5.22" />
+`Create` shows only when Avo can link the new record to its parent, through the association's `inverse_of` or a `belongs_to` on the other model with the same foreign key. With a custom `primary_key:`, the panel offers `Attach` only. <VersionReq package="avo" version="4.5.22" />
 
 The field can also show a `belongs_to`, where the key sits on the parent, as in `field :image, as: :has_one` for a model that `belongs_to :image`. There, `Create` saves the new record and then sets it on the parent. <VersionReq package="avo" version="4.5.24" />
+
+Over a [join model](#has-one-through), `Create` saves the new record and then links it through the join. <VersionReq package="avo" version="4.5.26" />
 
 ```ruby
 # app/avo/resources/team.rb
@@ -141,8 +143,9 @@ end
 field :admin, as: :has_one
 ```
 
-The panel offers `Attach` but not `Create` here, so create the record from its own resource first. `Attach` and `Detach` operate on the join record for you, always through the association itself, so any scope you put on it is respected:
+`Create`, `Attach` and `Detach` operate on the join record for you, always through the association itself, so any scope you put on it is respected:
 
+- **Creating** saves the new record, then attaches it as below. If the join record is invalid, the form shows its errors and nothing is saved. <VersionReq package="avo" version="4.5.26" />
 - **Attaching** creates the join record through the association, which stamps the scope's attributes on it. The example above writes `level: "admin"` without you having to say so.
 - **Attaching over an existing record** replaces the join record instead of adding a second one, matching how Rails treats a singular association.
 - **Detaching** destroys only the join record the association points at. Other join rows linking the same two records, such as a `level: "member"` row for the same user, are left alone.
