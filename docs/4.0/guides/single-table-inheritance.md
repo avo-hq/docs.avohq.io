@@ -22,9 +22,36 @@ end
 
 # app/models/sibling.rb
 class Sibling < Person
-  has_many :spouses, foreign_key: :person_id
+  has_many :spouses, foreign_key: :person_id, inverse_of: :person
 end
 ```
+
+Note the `inverse_of:` on both `has_many` declarations. Avo asks for it on STI models — see [Set `inverse_of` on association panels](#set-inverse-of-on-association-panels) below.
+
+## Set `inverse_of` on association panels
+
+An association panel's **Create new** link prefills the parent on the new record, and on an STI model Avo reads the association's `inverse_of` to know which attribute that is. Rails infers the inverse on its own for a plain declaration, but a `foreign_key:` turns that off, so a `has_many` or `has_one` declared with one leaves it `nil`. Avo then raises in development, naming the model and the association:
+
+```
+Avo relies on the 'inverse_of' option to establish the inverse association and perform some specific logic.
+Please configure the 'inverse_of' option for the 'has_many :spouses' association in the 'Sibling' model.
+```
+
+Point `inverse_of:` at the `belongs_to` on the other side and the panel loads:
+
+```ruby
+# app/models/sibling.rb
+class Sibling < Person
+  has_many :spouses, foreign_key: :person_id # [!code --]
+  has_many :spouses, foreign_key: :person_id, inverse_of: :person # [!code ++]
+end
+```
+
+Only a direct `has_many` or `has_one` is asked for it, because those are the panels whose Create link names the inverse. A `:through` association, a `has_and_belongs_to_many`, and a [`has_one` field that shows a `belongs_to`](../associations/has_one.html) are linked another way and load without it. <VersionReq package="avo" version="4.5.26" />
+
+:::info
+The check runs in `development` only, to catch the missing option while you build the resource. It never raises in production.
+:::
 
 ## Give every model its own resource
 

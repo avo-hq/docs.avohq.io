@@ -29,6 +29,30 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.26 <span class="tl-date">Unreleased</span> {#avo-4-5-26 data-gems="avo" data-version="4.5.26"}
+
+<Option headingSize="3" name="Modules passed to an `ExecutionContext` through `include:` stay in that block">
+
+#### Breaking Change
+
+A module passed as [`include:`](./execution-context.html#include) used to be mixed into `Avo::ExecutionContext` itself. Every block that ran after it in the same process kept the module's methods, and a method of the module could replace the context's own `current_user`, `params` or `request`. Modules now reach only the block they were passed with, and the context's own objects win a name clash.
+
+#### Action Required
+
+Pass the modules on every `Avo::ExecutionContext` call whose block needs them. A block that used to borrow them from an earlier call now raises `NoMethodError`.
+
+```ruby
+Avo::ExecutionContext.new(target: block_one, include: [MarkdownHelper]).handle
+Avo::ExecutionContext.new(target: block_two).handle # worked by accident # [!code --]
+Avo::ExecutionContext.new(target: block_two, include: [MarkdownHelper]).handle # [!code ++]
+```
+
+If a module you pass defines a `current_user` of its own, as app helper modules often do, the block now gets Avo's. Rename the method in a wrapper module when the block has to reach the module's version.
+
+**Not affected:** blocks you write in a resource, field, action or filter option. Avo makes those calls and passes no modules, and the [`helpers`](./execution-context.html#helpers) object and the [`view_context`](./execution-context.html#view_context) delegation are unchanged, so view helpers stay callable inside them.
+
+</Option>
+
 ## `avo-advanced_search` 4.5.3 <span class="tl-date">Unreleased</span> {#avo-advanced-search-4-5-3 data-gems="avo-advanced_search" data-version="4.5.3"}
 
 <Option headingSize="3" name="The search results page lists up to 100 matches per resource">

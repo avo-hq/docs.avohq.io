@@ -24,7 +24,7 @@ end
 | `has_and_belongs_to_many` | [Has and belongs to many](./associations/has_and_belongs_to_many) |
 
 :::warning
-It's important to set the `inverse_of` as often as possible to your model's association attribute.
+It's important to set the `inverse_of` as often as possible to your model's association attribute. On a [Single Table Inheritance](./guides/single-table-inheritance.html#set-inverse-of-on-association-panels) model it isn't optional: a direct `has_many` or `has_one` panel raises in development without it.
 :::
 
 If the target resource has too many records for a dropdown, make the picker search-as-you-type with [Searchable associations](./associations/searchable).
