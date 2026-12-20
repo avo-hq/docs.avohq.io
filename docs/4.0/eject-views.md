@@ -11,6 +11,8 @@ For adding content or changing one region on Index, Show, Edit, or New, try [slo
 
 :::warning You take over maintenance
 Ejected files stop receiving updates on new Avo releases; keeping them in sync becomes your responsibility. That's why the generator asks you to confirm every ejection.
+
+Watch the layout in particular. Avo's JavaScript looks up shared elements in it by id, so a release that adds one adds it to the gem's layout and not to your copy, and the feature that reads it goes quiet with no error. Diff your copy against the gem after an upgrade, and read the [upgrade guide](./upgrade.html) for the releases that say which element to add.
 :::
 
 ## Eject a partial
