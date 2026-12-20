@@ -150,6 +150,8 @@ field :admin, as: :has_one
 - **Attaching over an existing record** replaces the join record instead of adding a second one, matching how Rails treats a singular association.
 - **Detaching** destroys only the join record the association points at. Other join rows linking the same two records, such as a `level: "member"` row for the same user, are left alone.
 
+Rails cannot assign a nested `has_one :through`, or one whose source is not a `belongs_to`, so the panel offers neither `Create` nor `Attach` there. <VersionReq package="avo" version="4.5.26" />
+
 :::info
 Because a singular association owns exactly one join record, detaching is checked against the record named in the URL. If the page you're looking at is stale and someone else has attached a different record in the meantime, the detach is a no-op rather than removing whatever happens to be attached now.
 :::
