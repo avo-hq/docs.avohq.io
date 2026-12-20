@@ -166,6 +166,12 @@ Avo::ExecutionContext.new(
 ).handle
 ```
 
+The modules reach that block and nothing else: another block that didn't ask for `ActionView::Helpers::SanitizeHelper` doesn't get `sanitize`. Pass the module on every call whose block needs it. <VersionReq package="avo" version="4.5.26" />
+
+:::warning The context's own objects win a name clash
+A module that defines `current_user`, `params`, `request`, or any other name from this page doesn't replace it — the block still gets Avo's. This matters most when you pass one of your app's helper modules, since those often define a `current_user` of their own. Rename the method in a small wrapper module if the block has to reach the module's version.
+:::
+
 </Option>
 
 :::info View context methods
