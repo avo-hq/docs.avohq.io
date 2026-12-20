@@ -111,7 +111,7 @@ Attaching a user stamps `level: "admin"` on the join record. Detaching removes t
 
 Creating a user from the panel adds it the same way, so the new user gets `level: "admin"` and shows in the panel. <VersionReq package="avo" version="4.5.26" />
 
-When Rails cannot add to the association from the parent, because it is nested or its source is not a `belongs_to`, the panel shows `Create` only if the child model can add the parent through its own association. Avo looks for it by the association's `inverse_of`, or by the parent resource's route key. <VersionReq package="avo" version="4.5.26" />
+When Rails cannot add to the association from the parent, because it is nested or its source is not a `belongs_to`, the panel shows `Create` only if the child model can add the parent through its own association. Avo looks for it by the association's `inverse_of`, or by the parent resource's route key. It offers no `Attach` there, because attaching adds the record from the parent. <VersionReq package="avo" version="4.5.26" />
 
 If the join model has extra attributes, declare them with [`attach_fields`](./has_many-api.html#attach_fields):
 
