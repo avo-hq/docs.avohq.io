@@ -109,6 +109,8 @@ end
 
 Attaching a user stamps `level: "admin"` on the join record. Detaching removes that row without touching a `level: "member"` row linking the same records.
 
+Creating a user from the panel adds it the same way, so the new user gets `level: "admin"` and shows in the panel. <VersionReq package="avo" version="4.5.26" />
+
 If the join model has extra attributes, declare them with [`attach_fields`](./has_many-api.html#attach_fields):
 
 ```ruby
