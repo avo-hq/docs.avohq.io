@@ -32,25 +32,25 @@ force = false
 # 4.0 pages folded into other pages
 [[redirects]]
 from = "/4.0/views-performance.html"
-to = "/4.0/performance.html"
+to = "/4.0/performance.html#log-viewcomponent-loading-times-and-allocations"
 status = 301
 force = false
 
 [[redirects]]
 from = "/4.0/views-performance"
-to = "/4.0/performance.html"
+to = "/4.0/performance.html#log-viewcomponent-loading-times-and-allocations"
 status = 301
 force = false
 
 [[redirects]]
 from = "/4.0/cache.html"
-to = "/4.0/performance.html"
+to = "/4.0/performance.html#cache-store-selection"
 status = 301
 force = false
 
 [[redirects]]
 from = "/4.0/cache"
-to = "/4.0/performance.html"
+to = "/4.0/performance.html#cache-store-selection"
 status = 301
 force = false
 
@@ -786,32 +786,6 @@ force = false
 # -------------------------
 # Tutorials, blog posts and READMEs written against Avo 3 keep these paths and only
 # swap the version segment. avo-hq/avo#5035 fixed two of them in Avo's own README.
-
-# the actions directory became one guide; actions.html links its API page
-[[redirects]]
-from = "/4.0/actions/*"
-to = "/4.0/actions.html"
-status = 301
-force = false
-
-[[redirects]]
-from = "/4.0/custom-asset-pipeline.html"
-to = "/4.0/asset-handling.html"
-status = 301
-force = false
-
-# cache and views-performance merged into performance.html
-[[redirects]]
-from = "/4.0/cache.html"
-to = "/4.0/performance.html#cache-store-selection"
-status = 301
-force = false
-
-[[redirects]]
-from = "/4.0/views-performance.html"
-to = "/4.0/performance.html#log-viewcomponent-loading-times-and-allocations"
-status = 301
-force = false
 
 [[redirects]]
 from = "/4.0/cover-and-profile-photos.html"
