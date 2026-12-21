@@ -57,6 +57,43 @@ The items themselves:
 
 If you want to change an item's label, pass `label:` — `resource :posts, label: "News posts"` works the same on `dashboard`, `page`, `form`, and `action` items.
 
+## Show context in the sidebar
+
+<VersionReq package="avo-menu" version="4.5.3" />
+
+Use `render` in `config.main_menu` when people need more than a destination. Keep your usual `resource` links for navigation, especially when you need active highlighting, shortcuts or sub-items.
+
+1. Put a **switcher** above two or three related views, like personal and team queues. Each choice opens a URL. Your app handles filtering.
+2. Add a **summary** for one number people check frequently, like seats in use. Include a limit for a meter, or leave it out for a value like the next pickup time.
+3. Group **entries** by the task they support. For low stock, show the variant and remaining units. For an agenda, show the person and appointment time. Keep the list short.
+
+```ruby
+# config/initializers/avo.rb
+Avo.configure do |config|
+  config.main_menu = -> {
+    render Avo::Menu::SwitcherComponent.new(
+      title: "Directory", current: request.path,
+      links: {"Users" => "/admin/resources/users", "Teams" => "/admin/resources/teams"}
+    )
+    render Avo::Menu::SummaryComponent.new(
+      title: "Team seats", value: 28, max: 40, detail: "of 40 assigned"
+    )
+    group "Quick access" do
+      render Avo::Menu::EntryComponent.new(
+        title: "Reviews", path: "/admin/resources/reviews", icon: "tabler/outline/message",
+        subtitle: "Latest feedback", detail: 12
+      )
+    end
+  }
+end
+```
+
+Replace the sample paths and numbers with your routes and data. Custom links and counts don't check resource policies. Only query records the current user may see, and authorize the destination too. Use route helpers with `record.to_param` for individual records.
+
+The components inherit the sidebar palette in light and dark mode. To match a custom theme, set the [sidebar variables](./appearance-api.html) on `.avo-sidebar`, for example `--sidebar-content` for labels and `--sidebar-border` for the meter track. The fill uses `--color-accent`.
+
+See [sidebar component options](./menu-editor-api.html#sidebar-components) for all inputs. For interactive calendars, playback controls or live charts, render your own partial so your app controls their state.
+
 ## Add everything at once
 
 Instead of listing items one by one, the `all_*` helpers pull in a whole category: [`all_resources`](./menu-editor-api.html#all_resources), [`all_dashboards`](./menu-editor-api.html#all_dashboards), [`all_pages`](./menu-editor-api.html#all_pages), [`all_forms`](./menu-editor-api.html#all_forms), [`all_boards`](./menu-editor-api.html#all_boards), and [`all_tools`](./menu-editor-api.html#all_tools). Most accept an `except:` array to leave specific entries out.
