@@ -29,6 +29,44 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo-authorization` 4.5.4 <span class="tl-date">Unreleased</span> {#avo-authorization-4-5-4 data-gems="avo-authorization" data-version="4.5.4"}
+
+<Option headingSize="3" name="A withheld default sort column no longer orders the list">
+
+#### Breaking Change
+
+When a policy [withholds the field](./authorization.html#hide-fields-from-a-user) behind a resource's [`default_sort_column`](./resources-api.html#self.default_sort_column), the Index and the API's list now order by `created_at` for that user. Before, both still ordered by the withheld column, and `sort_direction` flipped it, so the order of the rows gave away the rank of a value the user couldn't read. The MCP server's `list_records` already fell back this way. A default column that no field declares, such as `position`, is unchanged.
+
+#### Action Required
+
+None. To keep the order for those users, stop withholding the field from them.
+
+</Option>
+
+<Option headingSize="3" name="A title block no longer runs for AI agents when the policy restricts a field">
+
+#### Breaking Change
+
+A resource whose title is a block (`self.title = -> { record.name }`) is now named by its id in the [AI assistant](./ai.html) when the record's policy restricts any field there for the acting user. A block is your code and can read any attribute, so it could name a record by a value the policy keeps from agents. The panel and the API still run the block, and the [MCP server](./mcp.html)'s own tools never ran one. See [Limits](./authorization.html#limits).
+
+From `avo-ai` 4.5.23 the assistant's record labels also ask the lists about a model method, such as a `name` no field declares. Under an allowlist that doesn't include the method, the label falls back to the model's name and the record's id.
+
+#### Action Required
+
+None, unless agents should keep getting a name for those records. Title the resource by an attribute or a model method, which follow the lists one name at a time:
+
+```ruby
+# app/avo/resources/project.rb
+class Avo::Resources::Project < Avo::BaseResource
+  self.title = -> { record.name } # [!code --]
+  self.title = :name # [!code ++]
+end
+```
+
+If you wrote your own authorization client and it implements `permitted_field_ids`, add [`field_lists_restrict?`](./authorization-api.html#field_lists_restrict) so the rule applies to it.
+
+</Option>
+
 ## `avo` 4.5.27 <span class="tl-date">Unreleased</span> {#avo-4-5-27 data-gems="avo" data-version="4.5.27"}
 
 <Option headingSize="3" name="A `has_one` panel's Create and Attach buttons follow `explicit_authorization`">

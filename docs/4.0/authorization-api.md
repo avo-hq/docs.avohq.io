@@ -529,6 +529,35 @@ end
 
 </Option>
 
+<Option name="Interface access methods" id="interface-access-methods" headingSize="3">
+
+Closes the whole resource on one interface. <VersionReq package="avo-authorization" version="4.5.4" />
+
+```ruby
+def agent_access?
+  false
+end
+```
+
+| Method | Asked when [`Avo::Current.interface`](#interface) is |
+| --- | --- |
+| `ui_access?` | `:ui` |
+| `api_access?` | `:api` |
+| `ai_access?` | `:ai` |
+| `mcp_access?` | `:mcp` |
+| `agent_access?` | `:ai` or `:mcp` |
+
+- **Type:** `Boolean`
+- **Default:** open when undeclared
+- **Combining:** every method that applies has to answer `true`. A missing one never falls back to another method.
+- **When closed:** every policy method is denied on that interface and the [policy scope](#policy-scope) returns no records. Association fields on other resources that point at this one are withheld there, a polymorphic field when any of its `types` is closed.
+- **`record`:** the record the rule is asked about, and the model class when Avo lists, scopes or checks an association.
+- **A policy that can't be built:** raises once its class declares an access method, as any [error in a policy](./authorization.html#an-error-raised-in-a-policy) does, and never reads as open. One that declares none isn't built for this check.
+- **CanCanCan:** not read under the [`:cancancan`](#authorization_client) client. The Ability branches on `Avo::Current.interface`.
+- **Custom clients:** implement `interface_open?(user, record, policy_class: nil)` to take part. A client without it leaves every resource open.
+
+</Option>
+
 <Option name="`Avo::Current.interface`" id="interface" headingSize="3">
 
 The surface the current request came through. Readable in field list methods and anywhere else `Avo::Current` is, including a field's `visible:` block.
@@ -687,6 +716,24 @@ end
 ```
 
 - **Arguments:** `user`, `record`, `field_id`, `declared_field_ids:` (empty when the resource hasn't detected its fields), `policy_class:`
+- **Returns:** `Boolean`
+
+</Option>
+
+<Option name="`field_lists_restrict?`" headingSize="3">
+
+Optional. Returns whether the policy's lists restrict any field for this user on the current interface, read as written. It decides whether a [title block](./authorization.html#limits) runs for the AI assistant. A client that doesn't implement it lets title blocks run, so implement it in a client that implements `permitted_field_ids`. <VersionReq package="avo-authorization" version="4.5.4" />
+
+```ruby
+def field_lists_restrict?(user, record, policy_class: nil)
+  resolved = policy_class ? policy_class.new(user, record) : policy(user, record)
+  return false if resolved.nil?
+
+  Avo::Authorization::FieldResolver.new(policy: resolved).restricts?
+end
+```
+
+- **Arguments:** `user`, `record`, `policy_class:`
 - **Returns:** `Boolean`
 
 </Option>

@@ -365,9 +365,7 @@ Over MCP the server reads the name, description and argument schema off the clas
 
 The reverse isn't offered — an `Avo::McpServer::Tool` can't be handed to the chat. Write a tool you want in both places the RubyLLM way.
 
-:::warning Withhold fields from a shared tool with `agent_`
-A tool written for the chat reads fields as the chat does, over MCP too. An `mcp_blacklisted_fields` or `mcp_whitelisted_fields` list doesn't apply to those reads, so name the fields in [`agent_blacklisted_fields`](./authorization.html#trust-each-interface-differently) when a tool is served both ways.
-:::
+<VersionReq package="avo-ai" version="4.5.23" /> Over MCP, a tool served both ways reads and writes a field only when the AI chat's [field lists](./authorization.html#trust-each-interface-differently) and the MCP server's both allow it, so `mcp_blacklisted_fields` covers it and `ai_blacklisted_fields` still applies.
 
 ## Pass through another MCP server's tools
 

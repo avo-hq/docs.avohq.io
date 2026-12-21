@@ -445,7 +445,7 @@ Fields are respected according to their view visibility, and typed values are se
 
 | Field type | Shape |
 | --- | --- |
-| Text, number, boolean, date/datetime | The raw value |
+| Text, number, boolean, date/datetime | The field's value, after its `format_using` when it has one |
 | `belongs_to` | `{ "id": "5", "label": "John Doe" }`. The `id` is the related record's `to_param`, always a string: the slug or prefixed id where the model has one |
 | `has_many`, `has_and_belongs_to_many` | `{ "count": 12 }`, counted through the related resource's `Scope` |
 | `has_one` | `{ "id": "5" }`, the related record's `to_param`, or `null` when the related resource's `Scope` hides it |
