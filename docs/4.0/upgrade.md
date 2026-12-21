@@ -56,6 +56,28 @@ end
 
 </Option>
 
+## `avo-authorization` NEXT <span class="tl-date">Unreleased</span> {#avo-authorization-NEXT data-gems="avo-authorization" data-version="NEXT"}
+
+<Option headingSize="3" name="A title block no longer runs for AI agents when the policy restricts a field">
+
+#### Breaking Change
+
+A resource whose title is a block (`self.title = -> { record.name }`) is now named by its id in the [AI assistant](./ai.html) and over the [MCP server](./mcp.html) when the record's policy restricts any field there for the acting user. A block is your code and can read any attribute, so it could name a record by a value the policy keeps from agents. The panel and the API still run the block. See [Limits](./authorization.html#limits).
+
+#### Action Required
+
+None, unless agents should keep getting a name for those records. Title the resource by an attribute or a model method, which follow the lists one name at a time:
+
+```ruby
+# app/avo/resources/project.rb
+class Avo::Resources::Project < Avo::BaseResource
+  self.title = -> { record.name } # [!code --]
+  self.title = :name # [!code ++]
+end
+```
+
+</Option>
+
 ## `avo-advanced_search` 4.5.3 <span class="tl-date">Unreleased</span> {#avo-advanced-search-4-5-3 data-gems="avo-advanced_search" data-version="4.5.3"}
 
 <Option headingSize="3" name="The search results page lists up to 100 matches per resource">

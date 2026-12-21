@@ -690,3 +690,21 @@ end
 - **Returns:** `Boolean`
 
 </Option>
+
+<Option name="`field_lists_restrict?`" headingSize="3">
+
+Optional. Returns whether the policy's lists restrict any field for this user on the current interface, read as written. It decides whether a [title block](./authorization.html#limits) runs for the AI assistant and the MCP server. A client that doesn't implement it lets title blocks run. <VersionReq package="avo-authorization" version="NEXT" />
+
+```ruby
+def field_lists_restrict?(user, record, policy_class: nil)
+  resolved = policy_class ? policy_class.new(user, record) : policy(user, record)
+  return false if resolved.nil?
+
+  Avo::Authorization::FieldResolver.new(policy: resolved).restricts?
+end
+```
+
+- **Arguments:** `user`, `record`, `policy_class:`
+- **Returns:** `Boolean`
+
+</Option>
