@@ -439,7 +439,7 @@ The methods take the same prefixes as the lists: `ui_access?`, `api_access?`, `a
 
 On an interface the resource is closed to, Avo acts as if it weren't there:
 
-- Every policy method is denied and the [policy scope](./authorization-api.html#policy-scope) returns no records, so the resource isn't listed, read or written. The API answers `403`.
+- Every policy method is denied and the [policy scope](./authorization-api.html#policy-scope) returns no records, so the resource isn't listed, read or written. The API answers `403` for a list or a create and `404` for a record.
 - Association fields that point at it are withheld from the other resources, as if a field list named them. A comment loses its `post` field, with its label and its `post_id`, and the field can't be set there.
 - A polymorphic field is withheld when any of its `types` is closed.
 
@@ -463,6 +463,9 @@ An access method has limits:
 
 - It doesn't reach a resource with no policy class. [`explicit_authorization`](./authorization-api.html#explicit_authorization) decides there, as for every other method.
 - It doesn't follow a polymorphic field that lists no `types`, or an association whose model has no Avo resource.
+- It doesn't stop another resource's [title block](#limits) from reading the closed record. Title that resource by an attribute, or give its policy a field list for agents, which stops the block in the AI chat.
+- It isn't applied to association fields your own job or script reads outside a request, the AI chat or the MCP server.
+- Under Action Policy, declare the method itself. An `alias_rule` isn't read.
 - Under [CanCanCan](#use-cancancan) there is no method to declare. Branch on `Avo::Current.interface` in the `Ability`, and withhold the association fields with [`:read` rules](#hide-fields-with-read-rules).
 
 See the [reference](./authorization-api.html#interface-access-methods).
