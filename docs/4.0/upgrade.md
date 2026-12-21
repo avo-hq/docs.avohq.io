@@ -47,7 +47,9 @@ None. To keep the order for those users, stop withholding the field from them.
 
 #### Breaking Change
 
-A resource whose title is a block (`self.title = -> { record.name }`) is now named by its id in the [AI assistant](./ai.html) and over the [MCP server](./mcp.html) when the record's policy restricts any field there for the acting user. A block is your code and can read any attribute, so it could name a record by a value the policy keeps from agents. The panel and the API still run the block. See [Limits](./authorization.html#limits).
+A resource whose title is a block (`self.title = -> { record.name }`) is now named by its id in the [AI assistant](./ai.html) when the record's policy restricts any field there for the acting user. A block is your code and can read any attribute, so it could name a record by a value the policy keeps from agents. The panel and the API still run the block, and the [MCP server](./mcp.html)'s own tools never ran one. See [Limits](./authorization.html#limits).
+
+From `avo-ai` 4.5.23 the assistant's record labels also ask the lists about a model method, such as a `name` no field declares. Under an allowlist that doesn't include the method, the label falls back to the model's name and the record's id.
 
 #### Action Required
 
@@ -60,6 +62,8 @@ class Avo::Resources::Project < Avo::BaseResource
   self.title = :name # [!code ++]
 end
 ```
+
+If you wrote your own authorization client and it implements `permitted_field_ids`, add [`field_lists_restrict?`](./authorization-api.html#field_lists_restrict) so the rule applies to it.
 
 </Option>
 

@@ -722,7 +722,7 @@ end
 
 <Option name="`field_lists_restrict?`" headingSize="3">
 
-Optional. Returns whether the policy's lists restrict any field for this user on the current interface, read as written. It decides whether a [title block](./authorization.html#limits) runs for the AI assistant and the MCP server. A client that doesn't implement it lets title blocks run. <VersionReq package="avo-authorization" version="4.5.4" />
+Optional. Returns whether the policy's lists restrict any field for this user on the current interface, read as written. It decides whether a [title block](./authorization.html#limits) runs for the AI assistant. A client that doesn't implement it lets title blocks run, so implement it in a client that implements `permitted_field_ids`. <VersionReq package="avo-authorization" version="4.5.4" />
 
 ```ruby
 def field_lists_restrict?(user, record, policy_class: nil)
