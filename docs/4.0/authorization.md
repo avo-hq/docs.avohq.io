@@ -368,7 +368,7 @@ Declare a list, a prefixed one such as `agent_blacklisted_fields` included, and 
 Denied means invisible and unsettable, from one list. A withheld field is:
 
 - Not rendered on the <Index />, <Show /> and <Edit /> views, including inside a `panel`, `tabs` or `sidebar` block, and not offered as a dynamic filter.
-- Not a sort key or a filter. A `sort_by` or a dynamic filter that names it in the URL is ignored. <VersionReq package="avo-authorization" version="NEXT" /> A [`default_sort_column`](./resources-api.html#self.default_sort_column) whose field is withheld orders the list by `created_at` for that user, on the panel and the API.
+- Not a sort key or a filter. A `sort_by` or a dynamic filter that names it in the URL is ignored. <VersionReq package="avo-authorization" version="4.5.4" /> A [`default_sort_column`](./resources-api.html#self.default_sort_column) whose field is withheld orders the list by `created_at` for that user, on the panel and the API.
 - Not in the permitted params, so a form post naming it doesn't set it. Nested forms inherit this.
 - Not used as a record's title. Global search results, breadcrumbs, `record_link` fields and association pickers name the record by its id when its title attribute is withheld.
 - Not in the [API](./api.html)'s responses, and not settable through it.
@@ -421,6 +421,52 @@ class UserPolicy < ApplicationPolicy
 end
 ```
 
+### Close a whole resource to an interface
+
+To keep a resource away from an interface altogether, declare an access method on its policy. <VersionReq package="avo-authorization" version="4.5.4" />
+
+```ruby
+# app/policies/payslip_policy.rb
+class PayslipPolicy < ApplicationPolicy
+  # The AI chat and MCP clients never see payslips. The panel and the API are unchanged.
+  def agent_access?
+    false
+  end
+end
+```
+
+The methods take the same prefixes as the lists: `ui_access?`, `api_access?`, `ai_access?`, `mcp_access?` and `agent_access?`. One you don't declare closes nothing. When two apply, as `agent_access?` and `mcp_access?` do over MCP, both have to answer `true`.
+
+On an interface the resource is closed to, Avo acts as if it weren't there:
+
+- Every policy method is denied and the [policy scope](./authorization-api.html#policy-scope) returns no records, so the resource isn't listed, read or written. The API answers `403`.
+- Association fields that point at it are withheld from the other resources, as if a field list named them. A comment loses its `post` field, with its label and its `post_id`, and the field can't be set there.
+- A polymorphic field is withheld when any of its `types` is closed.
+
+To open only a few resources, close them all on `ApplicationPolicy` and answer `true` on the ones you trust:
+
+```ruby
+class ApplicationPolicy
+  def agent_access? = false
+end
+
+class ProductPolicy < ApplicationPolicy
+  def agent_access? = true
+end
+```
+
+:::warning Answer from the user, not the record
+Avo asks these methods about the model class when it lists records or checks an association, so `record` is often `Payslip` itself.
+:::
+
+An access method has limits:
+
+- It doesn't reach a resource with no policy class. [`explicit_authorization`](./authorization-api.html#explicit_authorization) decides there, as for every other method.
+- It doesn't follow a polymorphic field that lists no `types`, or an association whose model has no Avo resource.
+- Under [CanCanCan](#use-cancancan) there is no method to declare. Branch on `Avo::Current.interface` in the `Ability`, and withhold the association fields with [`:read` rules](#hide-fields-with-read-rules).
+
+See the [reference](./authorization-api.html#interface-access-methods).
+
 ### Combine with `visible:`
 
 The policy removes fields first, then any `visible:` block narrows what's left. Nothing on the resource can bring back a field the policy withholds. Use `visible:` for rules about the record, such as a field that only makes sense in one state, and the policy for rules about who's asking.
@@ -441,7 +487,7 @@ The policy removes fields first, then any `visible:` block narrows what's left. 
   ```
 
 - **`format_using` isn't a permission.** The panel, the API and MCP return a field's value after `format_using`. The AI chat's queries return the stored value, so a field you mask with a formatter isn't masked there. To keep a stored value from a model, withhold the field with `agent_blacklisted_fields`.
-- **A title can still name the record.** A title that names a field (`self.title = :name`) falls back to the record's id where the field is withheld. A title that names a model method no field declares, such as `self.title = :full_name` or the model's own `name` when the resource sets no title, is withheld only when a denylist names the method too, as in `def agent_blacklisted_fields = [:first_name, :last_name, :full_name]`. A title block (`self.title = -> { record.name }`) is your code and always runs in the panel and over the API. For the [AI assistant](./ai.html) and the [MCP server](./mcp.html) it doesn't run once the policy restricts any field there, and the record is named by its id. <VersionReq package="avo-authorization" version="NEXT" /> The lists are read as written, so a denylist that names a field or an allowlist other than `:all` counts, including one shared on `ApplicationPolicy` for a field this resource doesn't have. Use a title that names an attribute where agents should still get a name.
+- **A title can still name the record.** A title that names a field (`self.title = :name`) falls back to the record's id where the field is withheld. A title that names a model method no field declares, such as `self.title = :full_name` or the model's own `name` when the resource sets no title, is withheld only when a denylist names the method too, as in `def agent_blacklisted_fields = [:first_name, :last_name, :full_name]`. A title block (`self.title = -> { record.name }`) is your code and always runs in the panel and over the API. For the [AI assistant](./ai.html) and the [MCP server](./mcp.html) it doesn't run once the policy restricts any field there, and the record is named by its id. <VersionReq package="avo-authorization" version="4.5.4" /> The lists are read as written, so a denylist that names a field or an allowlist other than `:all` counts, including one shared on `ApplicationPolicy` for a field this resource doesn't have. Use a title that names an attribute where agents should still get a name.
 - **Earlier chats keep what they read.** A list applies from the next read. An AI chat that read a field before the policy withheld it holds that answer in its messages and sends it again with every later turn, so delete those chats if the value must not reach the model again.
 - **A column no field declares can't be governed.** To govern a column, declare a field for it.
 - **"May see but may not write"** isn't expressible in one list. See [Let a user see a field but not change it](#let-a-user-see-a-field-but-not-change-it).
