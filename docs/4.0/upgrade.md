@@ -29,7 +29,7 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
-## `avo-authorization` NEXT <span class="tl-date">Unreleased</span> {#avo-authorization-NEXT data-gems="avo-authorization" data-version="NEXT"}
+## `avo-authorization` 4.5.4 <span class="tl-date">Unreleased</span> {#avo-authorization-4-5-4 data-gems="avo-authorization" data-version="4.5.4"}
 
 <Option headingSize="3" name="A withheld default sort column no longer orders the list">
 
@@ -40,6 +40,26 @@ When a policy [withholds the field](./authorization.html#hide-fields-from-a-user
 #### Action Required
 
 None. To keep the order for those users, stop withholding the field from them.
+
+</Option>
+
+<Option headingSize="3" name="A title block no longer runs for AI agents when the policy restricts a field">
+
+#### Breaking Change
+
+A resource whose title is a block (`self.title = -> { record.name }`) is now named by its id in the [AI assistant](./ai.html) and over the [MCP server](./mcp.html) when the record's policy restricts any field there for the acting user. A block is your code and can read any attribute, so it could name a record by a value the policy keeps from agents. The panel and the API still run the block. See [Limits](./authorization.html#limits).
+
+#### Action Required
+
+None, unless agents should keep getting a name for those records. Title the resource by an attribute or a model method, which follow the lists one name at a time:
+
+```ruby
+# app/avo/resources/project.rb
+class Avo::Resources::Project < Avo::BaseResource
+  self.title = -> { record.name } # [!code --]
+  self.title = :name # [!code ++]
+end
+```
 
 </Option>
 
@@ -65,28 +85,6 @@ class UserPolicy < ApplicationPolicy
   def attach_profile? # [!code ++]
     true # [!code ++]
   end # [!code ++]
-end
-```
-
-</Option>
-
-## `avo-authorization` NEXT <span class="tl-date">Unreleased</span> {#avo-authorization-NEXT data-gems="avo-authorization" data-version="NEXT"}
-
-<Option headingSize="3" name="A title block no longer runs for AI agents when the policy restricts a field">
-
-#### Breaking Change
-
-A resource whose title is a block (`self.title = -> { record.name }`) is now named by its id in the [AI assistant](./ai.html) and over the [MCP server](./mcp.html) when the record's policy restricts any field there for the acting user. A block is your code and can read any attribute, so it could name a record by a value the policy keeps from agents. The panel and the API still run the block. See [Limits](./authorization.html#limits).
-
-#### Action Required
-
-None, unless agents should keep getting a name for those records. Title the resource by an attribute or a model method, which follow the lists one name at a time:
-
-```ruby
-# app/avo/resources/project.rb
-class Avo::Resources::Project < Avo::BaseResource
-  self.title = -> { record.name } # [!code --]
-  self.title = :name # [!code ++]
 end
 ```
 
