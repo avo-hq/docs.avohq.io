@@ -523,7 +523,8 @@ end
 - **Type:** `:all`, `:none`, or `Array` of field id `Symbol`s
 - **Default:** no restriction when undeclared
 - **Combining:** the permitted fields are those every applicable allowlist names, minus those any applicable denylist names. A prefixed list never permits a field the general lists withhold.
-- **Validation:** raises the same [errors](#field-list-errors) as the general lists, on its own interface only.
+- **Validation:** raises the same [errors](#field-list-errors) as the general lists. A list is read, and so checked, on its own interface only.
+- **Other interfaces:** a value your own code gives `Avo::Current.interface` reads the general lists only.
 - **CanCanCan:** not read under the [`:cancancan`](#authorization_client) client. The Ability branches on `Avo::Current.interface`. See [Hide fields with `:read` rules](./authorization.html#hide-fields-with-read-rules).
 
 </Option>

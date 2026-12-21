@@ -360,7 +360,7 @@ A policy that declares neither list restricts nothing, whatever `explicit_author
 :::info A policy that refuses a nil user
 Some policies raise in their constructor when there is no current user (`raise Pundit::NotAuthorizedError, "must be logged in" if user.nil?`), and a resource built in a job, a mailer, a rake task or a model spec has no user. When the policy declares neither list there is nothing to read from it, so `avo-authorization` swallows that error and the answer is "no restriction". <VersionReq package="avo-authorization" version="4.2.2" />
 
-Declare a list and the error propagates, because resolution never falls open. Hand those call sites a user, or let the constructor accept a nil user and have the list answer restrictively for it. The list's own body never runs when the constructor raises first.
+Declare a list, a prefixed one such as `agent_blacklisted_fields` included, and the error propagates on every interface, because resolution never falls open. Hand those call sites a user, or let the constructor accept a nil user and have the list answer restrictively for it. The list's own body never runs when the constructor raises first.
 :::
 
 ### What a withheld field is withheld from
@@ -382,7 +382,7 @@ If a user should see more in the admin panel than through the API or an AI clien
 ```ruby
 # app/policies/patient_policy.rb
 class PatientPolicy < ApplicationPolicy
-  # The AI chat and MCP clients never read these, whoever is signed in.
+  # Withheld from the AI chat and MCP clients, whoever is signed in.
   def agent_blacklisted_fields
     [:name, :admission_reason]
   end
@@ -428,7 +428,8 @@ The policy removes fields first, then any `visible:` block narrows what's left. 
 
 - **Without a client, it's inert.** While [`authorization_client`](./authorization-api.html#authorization_client) is `nil`, or left unset on a license without the `avo-authorization` add-on, every policy check is skipped, these lists included, so they aren't a security boundary. A client your initializer sets on a license without the add-on refuses every resource instead; see [When the license lapses](#when-the-license-lapses).
 - **Only Avo's surfaces.** `record.ssn` in a custom partial, a `self.search[:item]` block, a background job or raw SQL reads the attribute regardless.
-- **A title block is your code.** `self.title = -> { record.name }` reads the attribute itself, so the record is still named by it everywhere, the AI chat included. Name the attribute (`self.title = :name`) and Avo falls back to the record's id where the field is withheld.
+- **A title can still name the record.** A title that names a field (`self.title = :name`) falls back to the record's id where the field is withheld. A title that names a model method no field declares, such as `self.title = :full_name` or the model's own `name` when the resource sets no title, is withheld only when a denylist names the method too, as in `def agent_blacklisted_fields = [:first_name, :last_name, :full_name]`. A title block (`self.title = -> { record.name }`) is your code and always runs, the AI chat included.
+- **Earlier chats keep what they read.** A list applies from the next read. An AI chat that read a field before the policy withheld it holds that answer in its messages and sends it again with every later turn, so delete those chats if the value must not reach the model again.
 - **A column no field declares can't be governed.** To govern a column, declare a field for it.
 - **"May see but may not write"** isn't expressible in one list. See [Let a user see a field but not change it](#let-a-user-see-a-field-but-not-change-it).
 - **Kanban's read side.** The column a card sits in discloses the value of the board's grouping property. A drag that would write a withheld field is refused, but the board still renders.

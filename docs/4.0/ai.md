@@ -964,6 +964,8 @@ Rows of an [array resource](./array-resource.html) can't be attached — they ha
 
 Every Avo page contributes its own title and path. That is what makes "what is this page?" or "where am I?" answerable on a dashboard, a settings page, or a filtered index — pages that are nobody's record.
 
+On a record's page the title is that record's name, so the assistant gets it as the chat reads the record, under [the field lists that apply to the chat](./authorization.html#trust-each-interface-differently), not as the panel showed it. A record page whose record the chat can't read isn't carried at all.
+
 The assistant's own pages are the exception. A chat you start from the new-chat page, the chat list, or a conversation carries no page origin — the compose box is where you write a chat, never what it is about. A conversation's page still offers the conversation itself, as [the record it is](#starting-from-a-conversation).
 
 It is a label, not a description: the page origin says *where* the conversation started and never what was on screen. The assistant still queries before stating anything about your data, and page titles are passed to the model as untrusted values, so a record whose name reads like an instruction is text rather than a command.
