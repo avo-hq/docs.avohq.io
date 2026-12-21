@@ -29,6 +29,20 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo-authorization` NEXT <span class="tl-date">Unreleased</span> {#avo-authorization-NEXT data-gems="avo-authorization" data-version="NEXT"}
+
+<Option headingSize="3" name="A withheld default sort column no longer orders the list">
+
+#### Breaking Change
+
+When a policy [withholds the field](./authorization.html#hide-fields-from-a-user) behind a resource's [`default_sort_column`](./resources-api.html#self.default_sort_column), the Index and the API's list now order by `created_at` for that user. Before, both still ordered by the withheld column, and `sort_direction` flipped it, so the order of the rows gave away the rank of a value the user couldn't read. The MCP server's `list_records` already fell back this way. A default column that no field declares, such as `position`, is unchanged.
+
+#### Action Required
+
+None. To keep the order for those users, stop withholding the field from them.
+
+</Option>
+
 ## `avo` 4.5.27 <span class="tl-date">Unreleased</span> {#avo-4-5-27 data-gems="avo" data-version="4.5.27"}
 
 <Option headingSize="3" name="A `has_one` panel's Create and Attach buttons follow `explicit_authorization`">

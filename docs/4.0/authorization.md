@@ -368,6 +368,7 @@ Declare a list, a prefixed one such as `agent_blacklisted_fields` included, and 
 Denied means invisible and unsettable, from one list. A withheld field is:
 
 - Not rendered on the <Index />, <Show /> and <Edit /> views, including inside a `panel`, `tabs` or `sidebar` block, and not offered as a dynamic filter.
+- Not a sort key or a filter. A `sort_by` or a dynamic filter that names it in the URL is ignored. <VersionReq package="avo-authorization" version="NEXT" /> A [`default_sort_column`](./resources-api.html#self.default_sort_column) whose field is withheld orders the list by `created_at` for that user, on the panel and the API.
 - Not in the permitted params, so a form post naming it doesn't set it. Nested forms inherit this.
 - Not used as a record's title. Global search results, breadcrumbs, `record_link` fields and association pickers name the record by its id when its title attribute is withheld.
 - Not in the [API](./api.html)'s responses, and not settable through it.
@@ -428,6 +429,18 @@ The policy removes fields first, then any `visible:` block narrows what's left. 
 
 - **Without a client, it's inert.** While [`authorization_client`](./authorization-api.html#authorization_client) is `nil`, or left unset on a license without the `avo-authorization` add-on, every policy check is skipped, these lists included, so they aren't a security boundary. A client your initializer sets on a license without the add-on refuses every resource instead; see [When the license lapses](#when-the-license-lapses).
 - **Only Avo's surfaces.** `record.ssn` in a custom partial, a `self.search[:item]` block, a background job or raw SQL reads the attribute regardless.
+- **A search block is your code.** `self.search[:query]` still matches a withheld column, so a hit confirms a value the user can't read, on the panel, in the AI chat and over MCP. The block can read `Avo::Current.interface`, so match fewer columns where that matters:
+
+  ```ruby
+  self.search = {
+    query: -> {
+      columns = Avo::Current.interface.in?([:ai, :mcp]) ? {title_cont: q} : {title_cont: q, notes_cont: q, m: "or"}
+      query.ransack(columns).result(distinct: false)
+    }
+  }
+  ```
+
+- **`format_using` isn't a permission.** The panel, the API and MCP return a field's value after `format_using`. The AI chat's queries return the stored value, so a field you mask with a formatter isn't masked there. To keep a stored value from a model, withhold the field with `agent_blacklisted_fields`.
 - **A title can still name the record.** A title that names a field (`self.title = :name`) falls back to the record's id where the field is withheld. A title that names a model method no field declares, such as `self.title = :full_name` or the model's own `name` when the resource sets no title, is withheld only when a denylist names the method too, as in `def agent_blacklisted_fields = [:first_name, :last_name, :full_name]`. A title block (`self.title = -> { record.name }`) is your code and always runs in the panel and over the API. For the [AI assistant](./ai.html) and the [MCP server](./mcp.html) it doesn't run once the policy restricts any field there, and the record is named by its id. <VersionReq package="avo-authorization" version="NEXT" /> The lists are read as written, so a denylist that names a field or an allowlist other than `:all` counts, including one shared on `ApplicationPolicy` for a field this resource doesn't have. Use a title that names an attribute where agents should still get a name.
 - **Earlier chats keep what they read.** A list applies from the next read. An AI chat that read a field before the policy withheld it holds that answer in its messages and sends it again with every later turn, so delete those chats if the value must not reach the model again.
 - **A column no field declares can't be governed.** To govern a column, declare a field for it.
