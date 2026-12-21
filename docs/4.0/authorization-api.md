@@ -498,6 +498,37 @@ end
 
 </Option>
 
+<Option name="Interface field lists" id="interface-field-lists" headingSize="3">
+
+Either list, prefixed with the interface it applies to. Read on that interface only, in addition to the general list of its kind. <VersionReq package="avo-authorization" version="4.5.4" />
+
+```ruby
+def agent_blacklisted_fields
+  [:name, :admission_reason]
+end
+
+def api_whitelisted_fields
+  [:id, :status]
+end
+```
+
+| Method prefix | Read when [`Avo::Current.interface`](#interface) is |
+| --- | --- |
+| `ui_` | `:ui` |
+| `api_` | `:api` |
+| `ai_` | `:ai` |
+| `mcp_` | `:mcp` |
+| `agent_` | `:ai` or `:mcp` |
+
+- **Type:** `:all`, `:none`, or `Array` of field id `Symbol`s
+- **Default:** no restriction when undeclared
+- **Combining:** the permitted fields are those every applicable allowlist names, minus those any applicable denylist names. A prefixed list never permits a field the general lists withhold.
+- **Validation:** raises the same [errors](#field-list-errors) as the general lists. A list is read, and so checked, on its own interface only.
+- **Other interfaces:** a value your own code gives `Avo::Current.interface` reads the general lists only.
+- **CanCanCan:** not read under the [`:cancancan`](#authorization_client) client. The Ability branches on `Avo::Current.interface`. See [Hide fields with `:read` rules](./authorization.html#hide-fields-with-read-rules).
+
+</Option>
+
 <Option name="`Avo::Current.interface`" id="interface" headingSize="3">
 
 The surface the current request came through. Readable in field list methods and anywhere else `Avo::Current` is, including a field's `visible:` block.
@@ -505,7 +536,7 @@ The surface the current request came through. Readable in field list methods and
 | Value | Set by |
 | --- | --- |
 | `:ui` | The admin panel |
-| `:api` | [`avo-api`](./api.html) |
+| `:api` | [`avo-api`](./api.html), and the [CLI](./cli.html) that calls it |
 | `:ai` | [`avo-ai`](./ai.html) |
 | `:mcp` | [`avo-mcp_server`](./mcp.html) |
 

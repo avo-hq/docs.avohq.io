@@ -230,7 +230,7 @@ A write that is allowed is saved through your fields, the way the edit form save
 
 The converse is the rule too: a field the panel **does** render this admin is returned, credentials included. There is no MCP-only redaction list — to keep something out of an AI client's reach, hide it with `visible:`, the same block that hides it from a person.
 
-When the rule is about *who* rather than *when*, the resource's policy can name the fields directly with `whitelisted_fields` / `blacklisted_fields`. A field it withholds is kept from every Avo surface at once, this one included, and cannot be widened back by a `visible:` block. `Avo::Current.interface` is `:mcp` for every call this add-on serves, so a policy that trusts the panel more than a connected client can say so in one place. See [Field authorization](./authorization.html#hide-fields-from-a-user).
+When the rule is about *who* rather than *when*, the resource's policy can name the fields directly with `whitelisted_fields` / `blacklisted_fields`. A field it withholds is kept from every Avo surface at once, this one included, and cannot be widened back by a `visible:` block. A policy that trusts the panel more than a connected client says so with `mcp_blacklisted_fields`, or `agent_blacklisted_fields` to cover the AI chat too. See [Trust each interface differently](./authorization.html#trust-each-interface-differently).
 
 A column no field declares, and a field the user may not reach, are the same thing to a client: not serialized, not accepted as a sort key, never named in `sortableColumns`, `writableFields` or a validation error, and refused on write exactly as a nonexistent field is. Two things the panel shows without a field count as declared: `created_at` stays a sort key whenever the column exists, and the timestamps or id a resource lists in `discreet_information` are read (never written) alongside its fields. A tool of your own gets the same treatment by building its payloads with `FieldSupport.record_payload` and its errors with `FieldSupport.validation_failed`; raising `ValidationFailed.new(record)` by hand still works but sends every error, not only the ones the admin may see.
 
@@ -364,6 +364,10 @@ config.mcp_server.extra_tools = ["IssueInvoiceTool"]
 Over MCP the server reads the name, description and argument schema off the class, builds an instance per call with the connecting admin as `user:` (and the entry's other keys as settings, as the chat does), and translates the answer: a Hash is served as structured content, a String as text, and an `{error: "..."}` Hash — the shape the chat's tools use for "not allowed" — as a tool error. The capability gate runs first, `resources` included, exactly as for every other tool. The chat ignores both lines. An entry's `user:` key is ignored, and `chat` and `inspection_tracker` are never set: the admin is always the one the connection was authorized by, and there is no conversation.
 
 The reverse isn't offered — an `Avo::McpServer::Tool` can't be handed to the chat. Write a tool you want in both places the RubyLLM way.
+
+:::warning Withhold fields from a shared tool with `agent_`
+A tool written for the chat reads fields as the chat does, over MCP too. An `mcp_blacklisted_fields` or `mcp_whitelisted_fields` list doesn't apply to those reads, so name the fields in [`agent_blacklisted_fields`](./authorization.html#trust-each-interface-differently) when a tool is served both ways.
+:::
 
 ## Pass through another MCP server's tools
 

@@ -360,7 +360,7 @@ A policy that declares neither list restricts nothing, whatever `explicit_author
 :::info A policy that refuses a nil user
 Some policies raise in their constructor when there is no current user (`raise Pundit::NotAuthorizedError, "must be logged in" if user.nil?`), and a resource built in a job, a mailer, a rake task or a model spec has no user. When the policy declares neither list there is nothing to read from it, so `avo-authorization` swallows that error and the answer is "no restriction". <VersionReq package="avo-authorization" version="4.2.2" />
 
-Declare a list and the error propagates, because resolution never falls open. Hand those call sites a user, or let the constructor accept a nil user and have the list answer restrictively for it. The list's own body never runs when the constructor raises first.
+Declare a list, a prefixed one such as `agent_blacklisted_fields` included, and the error propagates on every interface, because resolution never falls open. Hand those call sites a user, or let the constructor accept a nil user and have the list answer restrictively for it. The list's own body never runs when the constructor raises first.
 :::
 
 ### What a withheld field is withheld from
@@ -377,7 +377,35 @@ Denied means invisible and unsettable, from one list. A withheld field is:
 
 ### Trust each interface differently
 
-If a user should see more in the admin panel than through the API or an AI client, branch on [`Avo::Current.interface`](./authorization-api.html#interface):
+If a user should see more in the admin panel than through the API or an AI client, name the interface in the method. <VersionReq package="avo-authorization" version="4.5.4" />
+
+```ruby
+# app/policies/patient_policy.rb
+class PatientPolicy < ApplicationPolicy
+  # Withheld from the AI chat and MCP clients, whoever is signed in.
+  def agent_blacklisted_fields
+    [:name, :admission_reason]
+  end
+end
+```
+
+Each prefix takes both lists, so `mcp_whitelisted_fields` and `api_blacklisted_fields` work the same way:
+
+| Prefix   | Applies to                                                             |
+| -------- | ---------------------------------------------------------------------- |
+| `ui_`    | The admin panel                                                        |
+| `api_`   | The [REST API](./api.html), and the [CLI](./cli.html) that calls it    |
+| `ai_`    | The [AI chat](./ai.html)                                               |
+| `mcp_`   | The [MCP server](./mcp.html)                                           |
+| `agent_` | The AI chat and the MCP server                                         |
+
+A prefixed list only narrows what the general lists permit. Allowlists intersect and denylists add up, so a field `blacklisted_fields` names stays withheld whatever a prefixed allowlist says. A prefix you don't declare restricts nothing. See the [reference](./authorization-api.html#interface-field-lists).
+
+:::warning `agent_` doesn't cover an agent that uses the REST API
+A request that arrives with an API token looks the same from a script, a person at a terminal and a coding agent, so Avo treats all three as the API. If an agent can run the CLI or call the API in your setup, declare `api_blacklisted_fields` with the same fields.
+:::
+
+For a rule the prefixes can't express, branch on [`Avo::Current.interface`](./authorization-api.html#interface) inside the method:
 
 ```ruby
 # app/policies/user_policy.rb
@@ -400,6 +428,8 @@ The policy removes fields first, then any `visible:` block narrows what's left. 
 
 - **Without a client, it's inert.** While [`authorization_client`](./authorization-api.html#authorization_client) is `nil`, or left unset on a license without the `avo-authorization` add-on, every policy check is skipped, these lists included, so they aren't a security boundary. A client your initializer sets on a license without the add-on refuses every resource instead; see [When the license lapses](#when-the-license-lapses).
 - **Only Avo's surfaces.** `record.ssn` in a custom partial, a `self.search[:item]` block, a background job or raw SQL reads the attribute regardless.
+- **A title can still name the record.** A title that names a field (`self.title = :name`) falls back to the record's id where the field is withheld. A title that names a model method no field declares, such as `self.title = :full_name` or the model's own `name` when the resource sets no title, is withheld only when a denylist names the method too, as in `def agent_blacklisted_fields = [:first_name, :last_name, :full_name]`. A title block (`self.title = -> { record.name }`) is your code and always runs, the AI chat included.
+- **Earlier chats keep what they read.** A list applies from the next read. An AI chat that read a field before the policy withheld it holds that answer in its messages and sends it again with every later turn, so delete those chats if the value must not reach the model again.
 - **A column no field declares can't be governed.** To govern a column, declare a field for it.
 - **"May see but may not write"** isn't expressible in one list. See [Let a user see a field but not change it](#let-a-user-see-a-field-but-not-change-it).
 - **Kanban's read side.** The column a card sits in discloses the value of the board's grouping property. A drag that would write a withheld field is refused, but the board still renders.
@@ -843,6 +873,7 @@ can :read, User, [:id, :name, :email]
 - Name field ids, not columns, as in the lists: `:author` covers `author_id` for a `belongs_to`.
 - A rule with conditions counts only for the records that meet them. Each row of an index is checked against its own record.
 - Where Avo has no record to check, such as an audit trail preview, or conditions Ruby can't check, such as raw SQL, it reads rules strictly. A `cannot` withholds its fields, and a `can` allows none unless it has no conditions and names the model itself, not a subclass. Give the fields every user may see a rule without conditions, such as `can :read, User, [:id, :name]` beside `can :read, User, [:email], id: user.id`.
+- An Ability has no methods to prefix, so to [trust each interface differently](#trust-each-interface-differently), branch on `Avo::Current.interface` around the rule: `cannot :read, Patient, [:name] if Avo::Current.interface.in?(%i[ai mcp])`.
 - Attribute rules on other actions aren't read. A list decides both whether a user sees a field and whether they can set it, so `cannot :update, User, [:role]` doesn't stop an edit. To show a field a user can't change, see [Let a user see a field but not change it](#let-a-user-see-a-field-but-not-change-it).
 
 ### Use a different Ability for a resource
