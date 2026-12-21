@@ -29,6 +29,33 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.27 <span class="tl-date">Unreleased</span> {#avo-4-5-27 data-gems="avo" data-version="4.5.27"}
+
+<Option headingSize="3" name="A `has_one` panel's Create and Attach buttons follow `explicit_authorization`">
+
+#### Breaking Change
+
+With [`explicit_authorization`](./authorization-api.html#explicit_authorization) on, which is the default, a `has_one` panel now hides Create when the parent's policy has no `create_{association}?` method, and hides Attach when it has no `attach_{association}?`. A create request sent through the panel no longer links the new record to the parent without that method either. Before, both buttons showed unless the method was defined and denied, unlike every other association control, and Attach then failed on the attach request. See [Handle missing policies](./authorization.html#handle-missing-policies).
+
+#### Action Required
+
+None, unless a `has_one` panel should keep its Create or Attach button. Add the methods to the parent's policy:
+
+```ruby
+# app/policies/user_policy.rb
+class UserPolicy < ApplicationPolicy
+  def create_profile? # [!code ++]
+    true # [!code ++]
+  end # [!code ++]
+
+  def attach_profile? # [!code ++]
+    true # [!code ++]
+  end # [!code ++]
+end
+```
+
+</Option>
+
 ## `avo-advanced_search` 4.5.3 <span class="tl-date">Unreleased</span> {#avo-advanced-search-4-5-3 data-gems="avo-advanced_search" data-version="4.5.3"}
 
 <Option headingSize="3" name="The search results page lists up to 100 matches per resource">
