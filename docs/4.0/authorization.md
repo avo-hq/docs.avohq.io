@@ -470,7 +470,7 @@ Avo.configure do |config|
 end
 ```
 
-A `has_one` field's Create and Attach buttons are the exception, whatever the setting says. They show unless `create_{association}?` or `attach_{association}?` denies.
+A `has_one` field's Create button is the exception, whatever the setting says. It shows unless `create_{association}?` denies. Its Attach button follows the setting like the other association controls. <VersionReq package="avo" version="4.5.27" />
 
 It also takes a lambda, if strictness should depend on who's asking:
 
@@ -649,7 +649,7 @@ The inherited rules go through Action Policy, so `CommentPolicy`'s aliases and p
 
 A rule you name in `alias_rule` counts as defined for `explicit_authorization`, the same as a method.
 
-Avo checks an association rule (`view_comments?`, `attach_comments?`, `detach_comments?`, `create_comments?`, `act_on_comments?` and the rest) only when the policy defines it as a method or names it in `alias_rule`. Action Policy's `default_rule` (`manage?`) and `pre_check` never make a missing association rule exist. With `explicit_authorization = true`, a control whose rule is missing is hidden. With `false`, it's allowed, whatever `manage?` says. A `has_one` field's Create and Attach buttons are the exception, with either library: they show unless `create_{association}?` or `attach_{association}?` denies.
+Avo checks an association rule (`view_comments?`, `attach_comments?`, `detach_comments?`, `create_comments?`, `act_on_comments?` and the rest) only when the policy defines it as a method or names it in `alias_rule`. Action Policy's `default_rule` (`manage?`) and `pre_check` never make a missing association rule exist. With `explicit_authorization = true`, a control whose rule is missing is hidden. With `false`, it's allowed, whatever `manage?` says. A `has_one` field's Create button is the exception, with either library: it shows unless `create_{association}?` denies.
 
 Resource and file rules are different. Avo asks the policy for them directly, so Action Policy resolves them as it does anywhere else in your app, `default_rule` and pre-checks included.
 
@@ -823,7 +823,7 @@ alias_action :edit_comments, to: :update
 alias_action :destroy_comments, to: :destroy
 ```
 
-An association rule counts as defined for [`explicit_authorization`](./authorization-api.html#explicit_authorization) when a `can` or `cannot` rule covers it on the model Avo asks about: the parent for the panel's controls, the associated model for row controls. `:manage` and `:all` count, so `can :manage, Comment` covers `edit_comments`, but `can :manage, Post` doesn't. When no rule covers it, `explicit_authorization` decides as it does with Pundit: `false` shows the control and `true`, the default, hides it. A `has_one` field's Create and Attach buttons are the exception, as with the other clients: they show unless their rule denies.
+An association rule counts as defined for [`explicit_authorization`](./authorization-api.html#explicit_authorization) when a `can` or `cannot` rule covers it on the model Avo asks about: the parent for the panel's controls, the associated model for row controls. `:manage` and `:all` count, so `can :manage, Comment` covers `edit_comments`, but `can :manage, Post` doesn't. When no rule covers it, `explicit_authorization` decides as it does with Pundit: `false` shows the control and `true`, the default, hides it. A `has_one` field's Create button is the exception, as with the other clients: it shows unless its rule denies.
 
 ### Hide fields with `:read` rules
 

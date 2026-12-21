@@ -73,7 +73,7 @@ config.explicit_authorization = -> {
 - **Default:** `true`
 - **Context:** the `Proc` runs in an [`Avo::ExecutionContext`](./execution-context.html)
 - **Not covered:** a missing [resource method](#resource-policy-methods) or [file rule](#attachment-policy-methods). A Pundit policy without one refuses, whatever this option says. See [Define every resource method](./authorization.html#define-every-resource-method).
-- **Exception:** a `has_one` field's Create and Attach buttons show unless `create_{association}?` or `attach_{association}?` denies, whatever this option says.
+- **Exception:** a `has_one` field's Create button shows unless `create_{association}?` denies, whatever this option says. Its Attach button follows this option like the other association controls. <VersionReq package="avo" version="4.5.27" />
 
 :::info
 Doesn't affect [field lists](#field-lists). A policy that declares neither `whitelisted_fields` nor `blacklisted_fields` restricts no fields, whatever this option says.
