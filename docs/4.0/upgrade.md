@@ -29,7 +29,7 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
-## `avo-authorization` 4.5.4 <span class="tl-date">Unreleased</span> {#avo-authorization-4-5-4 data-gems="avo-authorization" data-version="4.5.4"}
+## `avo-authorization` 4.5.4 <span class="tl-date">Dec 21, 2026</span> {#avo-authorization-4-5-4 data-gems="avo-authorization" data-date="2026-12-21" data-version="4.5.4"}
 
 <Option headingSize="3" name="A withheld default sort column no longer orders the list">
 
@@ -67,7 +67,7 @@ If you wrote your own authorization client and it implements `permitted_field_id
 
 </Option>
 
-## `avo` 4.5.27 <span class="tl-date">Unreleased</span> {#avo-4-5-27 data-gems="avo" data-version="4.5.27"}
+## `avo` 4.5.27 <span class="tl-date">Dec 21, 2026</span> {#avo-4-5-27 data-gems="avo" data-date="2026-12-21" data-version="4.5.27"}
 
 <Option headingSize="3" name="A `has_one` panel's Create and Attach buttons follow `explicit_authorization`">
 
@@ -94,7 +94,32 @@ end
 
 </Option>
 
-## `avo-advanced_search` 4.5.3 <span class="tl-date">Unreleased</span> {#avo-advanced-search-4-5-3 data-gems="avo-advanced_search" data-version="4.5.3"}
+## `avo` 4.5.25 <span class="tl-date">Dec 16, 2026</span> {#avo-4-5-25 data-gems="avo" data-date="2026-12-16" data-version="4.5.25"}
+
+<Option headingSize="3" name="Errors raised in an action's `handle` always show">
+
+#### Breaking Change
+
+In production, an error raised in an action's `handle` no longer reaches Rails' error pages. Avo logs it, reports it with `Rails.error.report` and shows the user a "Something went wrong while running the action." notification. Before, most errors replaced the page with your 500 page, and `ActiveRecord::RecordInvalid` and `ActiveRecord::RecordNotFound` reloaded the page with no sign of the error.
+
+In development and test, `ActiveRecord::RecordInvalid`, `ActiveRecord::RecordNotFound` and any other error Rails answers with a 4xx are now raised as `Avo::ActionError`, so they reach the error page and your specs. See [When `handle` raises](./actions.html#when-handle-raises).
+
+#### Action Required
+
+Check that your error tracker receives errors reported to `Rails.error`. Errors raised in actions no longer pass through your Rack middleware. Sentry, for example, needs `register_error_subscriber`.
+
+```ruby
+# config/initializers/sentry.rb
+Sentry.init do |config|
+  config.rails.register_error_subscriber = true # [!code ++]
+end
+```
+
+A spec that expected `ActiveRecord::RecordInvalid`, `ActiveRecord::RecordNotFound` or their 422 and 404 responses from running an action now gets `Avo::ActionError`. Its message starts with the original error's class.
+
+</Option>
+
+## `avo-advanced_search` 4.5.3 <span class="tl-date">Dec 15, 2026</span> {#avo-advanced-search-4-5-3 data-gems="avo-advanced_search" data-date="2026-12-15" data-version="4.5.3"}
 
 <Option headingSize="3" name="The search results page lists up to 100 matches per resource">
 
@@ -449,31 +474,6 @@ So a resource that archives in `destroy_record` now archives on a delete from th
 #### Action Required
 
 None, unless a resource defines `new_record`, `save_record` or `destroy_record`. Check that each one does what you want for these writes too. Code meant only for the panel's own requests belongs in the controller's [`save_record_action`](./controllers-api.html#save_record_action) or [`destroy_record_action`](./controllers-api.html#destroy_record_action).
-
-</Option>
-
-## `avo` 4.5.25 <span class="tl-date">Unreleased</span> {#avo-4-5-25 data-gems="avo" data-version="4.5.25"}
-
-<Option headingSize="3" name="Errors raised in an action's `handle` always show">
-
-#### Breaking Change
-
-In production, an error raised in an action's `handle` no longer reaches Rails' error pages. Avo logs it, reports it with `Rails.error.report` and shows the user a "Something went wrong while running the action." notification. Before, most errors replaced the page with your 500 page, and `ActiveRecord::RecordInvalid` and `ActiveRecord::RecordNotFound` reloaded the page with no sign of the error.
-
-In development and test, `ActiveRecord::RecordInvalid`, `ActiveRecord::RecordNotFound` and any other error Rails answers with a 4xx are now raised as `Avo::ActionError`, so they reach the error page and your specs. See [When `handle` raises](./actions.html#when-handle-raises).
-
-#### Action Required
-
-Check that your error tracker receives errors reported to `Rails.error`. Errors raised in actions no longer pass through your Rack middleware. Sentry, for example, needs `register_error_subscriber`.
-
-```ruby
-# config/initializers/sentry.rb
-Sentry.init do |config|
-  config.rails.register_error_subscriber = true # [!code ++]
-end
-```
-
-A spec that expected `ActiveRecord::RecordInvalid`, `ActiveRecord::RecordNotFound` or their 422 and 404 responses from running an action now gets `Avo::ActionError`. Its message starts with the original error's class.
 
 </Option>
 
