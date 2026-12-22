@@ -534,6 +534,25 @@ Each reload is a request, so it keeps the user's session active while the list i
 
 </Option>
 
+<Option name="`self.inline_edit`" headingSize="3">
+
+<VersionReq package="avo" version="unreleased" />
+
+Whether people can change a record's values right in the table. See [Edit values inline on the Index](./resources.html#edit-values-inline-on-the-index).
+
+```ruby
+class Avo::Resources::Order < Avo::BaseResource
+  self.inline_edit = true
+end
+```
+
+- **Type:** Boolean
+- **Default:** the value of [`config.inline_edit`](./customization-api.html#inline_edit), which is `false`
+
+Each row builds the resource's <Edit /> fields to find the ones the user can change, so the page takes longer to render.
+
+</Option>
+
 ## Forms and saving
 
 <Option name="`self.confirm_on_save`" headingSize="3">
