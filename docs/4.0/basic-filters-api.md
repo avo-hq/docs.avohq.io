@@ -104,6 +104,26 @@ self.empty_message = "Please select a country to view options."
 The select filter's blank option is always rendered — `empty_message` only labels it. A falsy value doesn't remove the option; its label falls back to `"—"`.
 :::
 
+On a [searchable](#self.searchable) select or multiple select filter, it is the field's placeholder, and the default is the translated "Type to search." (`avo.type_to_search`).
+
+</Option>
+
+<Option name="`self.searchable`" headingSize="3">
+
+<VersionReq package="avo" version="4.5.28" />
+
+Turns a select or multiple select filter into a field the user types into to narrow the options.
+
+```ruby
+self.searchable = true
+```
+
+- **Type:** Boolean
+- **Default:** `false`
+- **Available on:** `Avo::Filters::SelectFilter` and `Avo::Filters::MultipleSelectFilter`
+
+See [Search a long list of options](./basic-filters.html#search-a-long-list-of-options).
+
 </Option>
 
 ## Instance methods
@@ -151,6 +171,44 @@ end
 ```
 
 The method body can run any Ruby — database queries, API calls. Inside it you have access to the [runtime objects](#runtime-objects) below, including [`applied_filters`](#applied_filters) for building filters that depend on each other.
+
+</Option>
+
+<Option name="`search_options`" headingSize="3">
+
+<VersionReq package="avo" version="4.5.28" />
+
+Looks up the options of a [searchable](#self.searchable) filter on the server, as the user types. When it is defined, `options` is not called.
+
+```ruby
+def search_options(query)
+  Author.where("name ILIKE ?", "%#{Author.sanitize_sql_like(query)}%").limit(20).pluck(:id, :name).to_h
+end
+```
+
+- **`query`**: the text the user typed, cut at 200 characters. It is an empty string when the user opens the field.
+- **Returns:** the same `Hash` as [`options`](#options), groups included
+- **Default:** not defined, so typing narrows `options` in the browser
+
+The same [runtime objects](#runtime-objects) are available as in `options`.
+
+</Option>
+
+<Option name="`selected_options`" headingSize="3">
+
+<VersionReq package="avo" version="4.5.28" />
+
+Gives the applied values of a filter with [`search_options`](#search_options) their labels when the page loads.
+
+```ruby
+def selected_options(values)
+  Author.where(id: values).pluck(:id, :name).to_h
+end
+```
+
+- **`values`**: an array of the applied values, as strings. A select filter passes an array of one.
+- **Returns:** a `Hash` of option id to label
+- **Default:** not defined, so the field shows the raw values
 
 </Option>
 
