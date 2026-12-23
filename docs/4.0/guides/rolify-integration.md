@@ -40,6 +40,7 @@ bin/rails generate avo:resource role
 After this step the `roles` should now accessible via the avo interface. The final modification should be done in the corresponding `Account` resource file.
 
 ```ruby
+# app/avo/resources/account.rb
 class Avo::Resources::Account < Avo::BaseResource
   # ...
 
@@ -59,6 +60,7 @@ end
 Example of the `Role` resource file:
 
 ```ruby
+# app/avo/resources/role.rb
 class Avo::Resources::Role < Avo::BaseResource
   self.title = :name
   self.includes = []
