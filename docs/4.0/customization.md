@@ -379,6 +379,21 @@ Avo.configure do |config|
 end
 ```
 
+## Keep the column names in view
+
+Column names stay visible below the breadcrumbs while the page scrolls through a table, so a reader far down a long list still knows what each value is. It works on index pages, association tables, and the table beside a [map view](./map-view.html). The title, search, and filters scroll away as usual.
+
+<VersionReq package="avo" version="4.5.28" />
+
+It's on by default. To let the column names scroll away with the page, turn off [`sticky_table_headers`](./customization-api.html#sticky_table_headers):
+
+```ruby
+# config/initializers/avo.rb
+Avo.configure do |config|
+  config.sticky_table_headers = false
+end
+```
+
 ## Send the user back to the top
 
 Long index tables and record pages leave the user far from the navbar. Avo renders a "Back to top" pill centered under the navbar that scrolls the page back up when clicked.

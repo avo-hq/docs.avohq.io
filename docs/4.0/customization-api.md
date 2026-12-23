@@ -549,6 +549,21 @@ config.hide_layout_when_printing = true
 
 </Option>
 
+<Option name="`sticky_table_headers`" headingSize="3">
+
+<VersionReq package="avo" version="4.5.28" />
+
+Keeps a table's column names visible below the breadcrumbs while the page scrolls. It applies to every resource table: index pages, association tables, and the table beside a map view.
+
+```ruby
+config.sticky_table_headers = false
+```
+
+- **Type:** Boolean
+- **Default:** `true`
+
+</Option>
+
 <Option name="`back_to_top`" headingSize="3">
 
 A floating "Back to top" pill that appears centered below the navbar. It shows once the page is scrolled `threshold` pixels down and hides again near the top of the page — the scroll direction doesn't matter. Clicking it smooth-scrolls to the top.
