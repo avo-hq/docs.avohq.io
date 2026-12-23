@@ -2451,7 +2451,7 @@ A typed "do it" used to confirm the last card when one reply had put several on 
 
 #### Action Required
 
-Nothing. Click **Confirm** on the card you want.
+Nothing. Click the button on the card you want.
 
 </Option>
 

@@ -2,7 +2,7 @@
 
 With Avo, your Rails app is your company's command center. You describe your data in small Ruby files, and your team gets what they need to run the business from it: screens to browse and edit records, actions that run your business logic, dashboards, search, and an AI assistant they can ask in plain words. Support asks the app and gets an answer instead of waiting on a developer, ops fixes the order themselves, and you get back to the product.
 
-The AI follows the same rules as everything else in Avo. Your team asks from the chat bar in the Avo app, or from Claude, ChatGPT or Cursor over MCP, and it sees only what that person's policies allow. In the chat, updates and deletes wait until someone clicks **Confirm**, and with Audit Logging every change leaves a trail. [AI in your Avo app](./ai-overview.html) walks through both.
+The AI follows the same rules as everything else in Avo. Your team asks from the chat bar in the Avo app, or from Claude, ChatGPT or Cursor over MCP, and it sees only what that person's policies allow. In the chat, updates and deletes wait until someone confirms them, and with Audit Logging every change leaves a trail. [AI in your Avo app](./ai-overview.html) walks through both.
 
 Use it as an admin panel, an internal tool, or the app itself; it runs inside your Rails app either way.
 
@@ -72,7 +72,7 @@ The core covers managing records. Add-ons extend it toward whatever job your app
 
 **Let your team ask the app**
 
-- [AI chat](./ai.html): a chat bar on every Avo page that answers from your data and waits for **Confirm** before it updates or deletes anything.
+- [AI chat](./ai.html): a chat bar on every Avo page that answers from your data and waits for your confirmation before it updates or deletes anything.
 - [MCP Server](./mcp.html): your team asks from Claude, ChatGPT or Cursor, as themselves, with their own permissions.
 - [AI in your Avo app](./ai-overview.html): how the two compare, and the rules they share.
 
