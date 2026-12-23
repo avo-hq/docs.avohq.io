@@ -597,6 +597,21 @@ The copied value is the **displayed** value — if the field uses [`format_using
 
 </Option>
 
+<Option name="`inline_edit`" headingSize="3">
+
+<VersionReq package="avo" version="unreleased" />
+
+Keeps the field's <Index /> cells out of [inline editing](./resources.html#edit-values-inline-on-the-index) on a resource that has it on. It does not turn inline editing on by itself.
+
+```ruby
+field :total, as: :number, inline_edit: false
+```
+
+- **Type:** Boolean
+- **Default:** `true`
+
+</Option>
+
 ## Advanced
 
 <Option name="`for_attribute`" headingSize="3">

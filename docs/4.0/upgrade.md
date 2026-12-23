@@ -29,7 +29,7 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
-## `avo-dynamic_filters` 4.5.3 <span class="tl-date">Dec 23, 2026</span> {#avo-dynamic-filters-4-5-3 data-gems="avo-dynamic_filters" data-date="2026-12-23" data-version="4.5.3"}
+## `avo-dynamic_filters` 4.5.3 <span class="tl-date">Unreleased</span> {#avo-dynamic-filters-4-5-3 data-gems="avo-dynamic_filters" data-version="4.5.3"}
 
 <Option headingSize="3" name="A filterable `belongs_to` field searches records">
 
@@ -47,6 +47,16 @@ None for most apps. If a model has `ransack_alias :user, ...` or `ransacker :use
 field :user, as: :belongs_to, filterable: true # [!code --]
 field :user, as: :belongs_to, filterable: {type: :text} # [!code ++]
 ```
+
+</Option>
+
+## `avo-ai` 4.5.23 <span class="tl-date">Dec 21, 2026</span> {#avo-ai-4-5-23 data-gems="avo-ai" data-date="2026-12-21" data-version="4.5.23"}
+
+<Option headingSize="3" name="The full-page chat list is paginated">
+
+The [full-page chat list](./ai.html#full-page-chats) at `/chats` shows `config.per_page` chats per page (24 by default), newest first, with page links under the list, instead of every chat on one page. The header still counts all of them.
+
+**Action required:** None.
 
 </Option>
 
@@ -2462,7 +2472,7 @@ A typed "do it" used to confirm the last card when one reply had put several on 
 
 #### Action Required
 
-Nothing. Click **Confirm** on the card you want.
+Nothing. Click the button on the card you want.
 
 </Option>
 

@@ -115,8 +115,6 @@ Set [`display_value`](./select-api.html#display_value) to show the values from a
 
 For an enum, it displays the mapped value (`small` in the enum example) instead of the enum key (`tiny`). Array choices ignore this setting. See the reference for grouped-choice behavior.
 
-<span id="include_blank"></span>
-
 ## Search a long list of choices {#searchable}
 
 <VersionReq package="avo" version="4.5.28" />
@@ -132,6 +130,8 @@ field :container_size,
 ```
 
 The choices load with the form, so this suits lists of hundreds. To pick from a table of any size, use a `belongs_to` field with a [searchable association](../associations/searchable.html).
+
+<span id="include_blank"></span>
 
 ## Let users clear a selection {#include-blank}
 
