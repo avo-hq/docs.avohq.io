@@ -29,6 +29,27 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo-dynamic_filters` 4.5.3 <span class="tl-date">Unreleased</span> {#avo-dynamic-filters-4-5-3 data-gems="avo-dynamic_filters" data-version="4.5.3"}
+
+<Option headingSize="3" name="A filterable `belongs_to` field searches records">
+
+#### Breaking Change
+
+`filterable: true` on a `belongs_to` field now gives [a filter that searches the related records](./dynamic-filters-api.html#belongs-to), with the conditions Is, Is not, Is null and Is not null. Before, it was a text filter that had no effect, unless the model gave Ransack an alias or a ransacker with the association's name.
+
+A field that sets `query`, `query_attributes`, `suggestions` or `conditions` is unchanged, and so is a polymorphic one.
+
+#### Action Required
+
+None for most apps. If a model has `ransack_alias :user, ...` or `ransacker :user`, keep the text filter, and links saved with it, by naming its type:
+
+```ruby
+field :user, as: :belongs_to, filterable: true # [!code --]
+field :user, as: :belongs_to, filterable: {type: :text} # [!code ++]
+```
+
+</Option>
+
 ## `avo-ai` 4.5.23 <span class="tl-date">Dec 21, 2026</span> {#avo-ai-4-5-23 data-gems="avo-ai" data-date="2026-12-21" data-version="4.5.23"}
 
 <Option headingSize="3" name="The full-page chat list is paginated">

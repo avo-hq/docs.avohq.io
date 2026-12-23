@@ -115,6 +115,24 @@ Set [`display_value`](./select-api.html#display_value) to show the values from a
 
 For an enum, it displays the mapped value (`small` in the enum example) instead of the enum key (`tiny`). Array choices ignore this setting. See the reference for grouped-choice behavior.
 
+## Search a long list of choices {#searchable}
+
+<VersionReq package="avo" version="4.5.28" />
+
+If the list is too long to scan, set [`searchable`](./select-api.html#searchable) and people can type to narrow it. It works with every choice source and with [`multiple`](#multiple), where each pick becomes a removable tag.
+
+```ruby
+# app/avo/resources/project.rb
+field :container_size,
+  as: :select,
+  options: { "Large container" => "large", "Medium container" => "medium", "Tiny container" => "tiny" },
+  searchable: true
+```
+
+The choices load with the form, so this suits lists of hundreds. To pick from a table of any size, use a `belongs_to` field with a [searchable association](../associations/searchable.html).
+
+The field is still a select underneath, so your own JavaScript can replace its options or disable it, and the search box follows. Setting `select.value` alone is the exception: the box keeps showing the previous choice.
+
 <span id="include_blank"></span>
 
 ## Let users clear a selection {#include-blank}

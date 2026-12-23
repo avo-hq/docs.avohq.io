@@ -24,6 +24,8 @@ end
 
 With no further configuration, each filterable field gets a [filter type inferred from its field type](./dynamic-filters-api#field-to-filter-mapping), a humanized label, a default icon, and that type's [default conditions](./dynamic-filters-api#filter-types-and-their-conditions). The filters bar is always visible on the resources where at least one field is filterable.
 
+With more than two filters to pick from, the "Add filter" menu opens on a search box. Type part of a name and press Enter to add the first match. Letters can be skipped, so "cratd" still finds "Created at". <VersionReq package="avo-dynamic_filters" version="4.5.3" />
+
 ## Authorize the attributes for Ransack
 
 Since Ransack builds the queries, every filterable attribute must be present in the model's `ransackable_attributes` list:
@@ -64,7 +66,7 @@ Negative conditions read the other way: several `Is not` or `Does not contain` v
 
 The filter type determines the input the user sees and the conditions they can choose from. A [text](./dynamic-filters-api#text) filter renders a text input with conditions like `Contains` or `Starts with`; a [number](./dynamic-filters-api#number) filter renders a number input with `=`, `>`, `<=`, and so on.
 
-There are eight types: [`:boolean`](./dynamic-filters-api#boolean), [`:date`](./dynamic-filters-api#date), [`:date_time`](./dynamic-filters-api#date), [`:time`](./dynamic-filters-api#date), [`:number`](./dynamic-filters-api#number), [`:select`](./dynamic-filters-api#select), [`:text`](./dynamic-filters-api#text), and [`:tags`](./dynamic-filters-api#tags). Each type's conditions, icons, and quirks are cataloged in the [API reference](./dynamic-filters-api.html#filter-types-and-their-conditions).
+There are nine types: [`:boolean`](./dynamic-filters-api#boolean), [`:date`](./dynamic-filters-api#date), [`:date_time`](./dynamic-filters-api#date), [`:time`](./dynamic-filters-api#date), [`:number`](./dynamic-filters-api#number), [`:select`](./dynamic-filters-api#select), [`:text`](./dynamic-filters-api#text), [`:tags`](./dynamic-filters-api#tags), and [`:belongs_to`](./dynamic-filters-api#belongs-to). Each type's conditions, icons, and quirks are cataloged in the [API reference](./dynamic-filters-api.html#filter-types-and-their-conditions).
 
 Avo picks the type automatically from the field type — a `boolean` field gets a boolean filter, a `badge` field gets a select filter, and so on, falling back to text. The full mapping is in the [API reference](./dynamic-filters-api#field-to-filter-mapping), and you can always override it with the [`type`](./dynamic-filters-api#type) option.
 
@@ -165,6 +167,29 @@ Prefix an attribute with the association name to filter through a `belongs_to` (
 dynamic_filter label: "User (email & first_name)",
   icon: "heroicons/solid/users",
   query_attributes: [:user_email, :user_first_name]
+```
+
+### Pick related records {#pick-related-records}
+
+<VersionReq package="avo-dynamic_filters" version="4.5.3" />
+
+`filterable: true` on a `belongs_to` field gives a filter that searches the related records by name, so nobody has to know an id:
+
+```ruby
+# app/avo/resources/ticket.rb
+field :user, as: :belongs_to, filterable: true
+```
+
+It uses the related resource's own search and policy scope. See [the belongs to filter](./dynamic-filters-api.html#belongs-to).
+
+### Search a long list of options {#search-options}
+
+<VersionReq package="avo-dynamic_filters" version="4.5.3" />
+
+[`searchable: true`](./dynamic-filters-api.html#searchable) on a select filter lets the user type to narrow the options and pick several:
+
+```ruby
+field :country, as: :country, filterable: {searchable: true}
 ```
 
 ### Offer suggestions or fetch values from an API
@@ -372,7 +397,7 @@ Learn how to effectively filter records based on their associations in Avo. This
 
 <div style="position: relative; padding-bottom: 56.25%; height: 0;"><iframe src="https://www.loom.com/embed/d8bd49086d014d77a3013796c8480339?sid=aaaec555-b19f-429b-b0a7-e998a2d2128e" frameborder="0" webkitallowfullscreen mozallowfullscreen allowfullscreen style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></iframe></div>
 
-#### `belongs_to` example
+#### `belongs_to` example, searching its attributes
 
 ```ruby{5-11,16-18}
 # app/avo/resources/post.rb

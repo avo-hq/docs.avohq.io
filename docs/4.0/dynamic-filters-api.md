@@ -51,6 +51,7 @@ Each type opens on its most common condition, and the menu holds the rest:
 | Type    | Opens on      | Value control                                                                 |
 | ------- | ------------- | ----------------------------------------------------------------------------- |
 | Select  | Is            | A checklist of every option. Ticked options match any of them; under Is not, none of them. On a `badge` field, each option shows its badge colour. |
+| Belongs to | Is         | A box that searches the related records and takes several of them.            |
 | Text    | Contains      | A text box.                                                                    |
 | Boolean | (no menu)     | Yes / No as one row of buttons, with nothing picked until the filter is applied. Picking one applies it straight away, and the x clears it. Rename them with `options:`, and add Empty with `nullable: true`, see below. |
 | Number  | =             | One number. Is within takes a min and a max (fill either or both).            |
@@ -126,7 +127,7 @@ dynamic_filter :version, type: :select
 
 - **Type:** Symbol
 - **Default:** computed from the field type via the [field-to-filter mapping](#field-to-filter-mapping)
-- **Values:** [`:boolean`](#boolean), [`:date`](#date), `:date_time` and `:time` (variants of [date](#date)), [`:number`](#number), [`:select`](#select), [`:text`](#text), [`:tags`](#tags)
+- **Values:** [`:boolean`](#boolean), [`:date`](#date), `:date_time` and `:time` (variants of [date](#date)), [`:number`](#number), [`:select`](#select), [`:text`](#text), [`:tags`](#tags), [`:belongs_to`](#belongs-to)
 
 :::warning
 A `dynamic_filter` whose ID doesn't match a field can't infer its type and raises with a message asking you to set it explicitly (`dynamic_filter :my_filter, type: :text`).
@@ -251,6 +252,23 @@ dynamic_filter :version,
     value_2: "Label 2"
   }.invert
 ```
+
+</Option>
+
+<Option name="`searchable`" headingSize="3">
+
+<VersionReq package="avo-dynamic_filters" version="4.5.3" />
+
+Replaces a [select](#select) filter's dropdown or checklist with a box the user types into to narrow the options. **Available only for select type filters.**
+
+```ruby
+field :country, as: :country, filterable: {searchable: true}
+```
+
+- **Type:** Boolean
+- **Default:** `false`
+
+Several options can be picked, and they gather in one pill. A filter with its own [`query`](#query) takes one at a time, because that block runs once per value. Is matches records with any of them, Is not records with none of them. It works in both filter dropdowns. In the [new one](#simple_filters), an [`inline`](#inline) filter that is searchable keeps its pill.
 
 </Option>
 
@@ -712,6 +730,34 @@ Test it on [avodemo](https://main.avodemo.com/avo/resources/teams?filters[id][gt
 
 Test it on [avodemo](https://main.avodemo.com/avo/resources/courses?filters[country][is][]=USA), check the [source code](https://github.com/avo-hq/main.avodemo.com/blob/main/app/avo/resources/course.rb#L55)
 
+Set [`searchable`](#searchable) when the list of options is long.
+
+### Belongs to
+
+<VersionReq package="avo-dynamic_filters" version="4.5.3" />
+
+Searches the related resource's records as the user types, and takes several of them.
+
+| Key | Label | i18n key, under `avo.dynamic_filters.conditions` |
+| --- | --- | --- |
+| `is` | Is | `defaults.is` |
+| `is_not` | Is not | `defaults.is_not` |
+| `is_null` | Is null | `defaults.is_null` |
+| `is_not_null` | Is not null | `defaults.is_not_null` |
+
+```ruby
+field :user, as: :belongs_to, filterable: true
+```
+
+- **Search:** the related resource's own [`self.search`](./search.html) query, with [`search_type`](./search-api.html#search_type) set to `:association`. A resource without one is searched by title, and only over its first [`associations_lookup_list_limit`](./customization.html) records, so set a search on a large table.
+- **Access:** only records inside the related resource's `index_query` and policy scope are listed, named or matched. When the related resource has a `self.search` and its policy refuses `search?`, the picker lists nothing. Hiding the field with `visible` doesn't hide its filter, as with every other type.
+- **URL:** a record is stored as its `to_param`, so a slug or a prefixed id shows instead of the primary key.
+- **Ransack:** the filter doesn't go through it, so the column needs no entry in `ransackable_attributes`.
+
+Is not leaves out the records with no related record, as it does on a select filter.
+
+It needs a `belongs_to` field with the filter's id. A polymorphic field stays a [text](#text) filter. So does a field that sets `query`, `query_attributes`, `suggestions` or `conditions`, unless you also set `type: :belongs_to`.
+
 ### Text
 
 | Key | Label | i18n key, under `avo.dynamic_filters.conditions` |
@@ -759,5 +805,6 @@ When a filter's [`type`](#type) isn't set explicitly, Avo derives it from the fi
 | `id`, `number`, `progress_bar` | [`:number`](#number) |
 | `select`, `badge`, `country`, `status` | [`:select`](#select) |
 | `tags` | [`:tags`](#tags) |
+| `belongs_to` | [`:belongs_to`](#belongs-to), or [`:text`](#text) when it is polymorphic or sets its own query |
 | `text`, `textarea`, `code`, `markdown`, `password`, `trix` | [`:text`](#text) |
 | anything else | [`:text`](#text) |
