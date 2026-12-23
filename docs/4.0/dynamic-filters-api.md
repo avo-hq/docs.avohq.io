@@ -268,7 +268,7 @@ field :country, as: :country, filterable: {searchable: true}
 - **Type:** Boolean
 - **Default:** `false`
 
-Several options can be picked, and they gather in one pill. Is matches records with any of them, Is not records with none of them. It works in both filter dropdowns. In the [new one](#simple_filters), an [`inline`](#inline) filter that is searchable keeps its pill.
+Several options can be picked, and they gather in one pill. A filter with its own [`query`](#query) takes one at a time, because that block runs once per value. Is matches records with any of them, Is not records with none of them. It works in both filter dropdowns. In the [new one](#simple_filters), an [`inline`](#inline) filter that is searchable keeps its pill.
 
 </Option>
 
@@ -749,7 +749,7 @@ Searches the related resource's records as the user types, and takes several of 
 field :user, as: :belongs_to, filterable: true
 ```
 
-- **Search:** the related resource's own [`self.search`](./search.html) query, with [`search_type`](./search-api.html#search_type) set to `:association`. A resource without one is searched by title, over its first [`associations_lookup_list_limit`](./customization.html) records.
+- **Search:** the related resource's own [`self.search`](./search.html) query, with [`search_type`](./search-api.html#search_type) set to `:association`. A resource without one is searched by title, and only over its first [`associations_lookup_list_limit`](./customization.html) records, so set a search on a large table.
 - **Access:** only records inside the related resource's `index_query` and policy scope are listed, named or matched.
 - **URL:** a record is stored as its `to_param`, so a slug or a prefixed id shows instead of the primary key.
 - **Ransack:** the filter doesn't go through it, so the column needs no entry in `ransackable_attributes`.
