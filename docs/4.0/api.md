@@ -574,12 +574,12 @@ Different field types accept the formats you'd expect:
 
 ```json
 {
-  "errors": { "nickname": ["is not a field of this resource"], "tags": ["must be a list of values"] },
+  "errors": { "nickname": ["is not a field of this resource"], "regions": ["must be a list of values"] },
   "message": "Failed to update Team"
 }
 ```
 
-You can still read a record, change a field and send the whole record back. Keys that are only readable, such as `id` or a count, are ignored. So is a value that reads in one shape and is written in another, such as a `tags` list or a file, as long as you leave it unchanged. To change one, write it in the shape the table above gives.
+You can still read a record, change a field and send the whole record back. Keys that are only readable, such as `id` or a count, are ignored. So is a value that reads in one shape and is written in another, such as a file or a `tags` field (read as a list, written as one string), as long as you leave it unchanged. To change one, write it in the shape [Field value formats](#field-value-formats) gives.
 
 A `select` or `radio` value outside the field's options is not refused when the column can hold it. Add a validation to the model to refuse it.
 
