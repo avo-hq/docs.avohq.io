@@ -750,7 +750,7 @@ field :user, as: :belongs_to, filterable: true
 ```
 
 - **Search:** the related resource's own [`self.search`](./search.html) query, with [`search_type`](./search-api.html#search_type) set to `:association`. A resource without one is searched by title, and only over its first [`associations_lookup_list_limit`](./customization.html) records, so set a search on a large table.
-- **Access:** only records inside the related resource's `index_query` and policy scope are listed, named or matched.
+- **Access:** only records inside the related resource's `index_query` and policy scope are listed, named or matched. When the related resource has a `self.search` and its policy refuses `search?`, the picker lists nothing. Hiding the field with `visible` doesn't hide its filter, as with every other type.
 - **URL:** a record is stored as its `to_param`, so a slug or a prefixed id shows instead of the primary key.
 - **Ransack:** the filter doesn't go through it, so the column needs no entry in `ransackable_attributes`.
 

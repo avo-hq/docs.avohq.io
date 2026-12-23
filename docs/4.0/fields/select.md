@@ -131,6 +131,8 @@ field :container_size,
 
 The choices load with the form, so this suits lists of hundreds. To pick from a table of any size, use a `belongs_to` field with a [searchable association](../associations/searchable.html).
 
+The field is still a select underneath, so your own JavaScript can replace its options or disable it, and the search box follows. Setting `select.value` alone is the exception: the box keeps showing the previous choice.
+
 <span id="include_blank"></span>
 
 ## Let users clear a selection {#include-blank}
