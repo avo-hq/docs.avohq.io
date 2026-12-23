@@ -243,9 +243,9 @@ cat user.json | avo update users 5 --data -
 ```
 
 :::warning A successful write can still skip a field
-The CLI sends `--data` as you wrote it. Apart from refusing `file` fields, it does not check your keys or values against the view. The app decides what to keep, and its strong params silently drop anything they do not permit, such as a misspelled field name or an array sent to a scalar field. The command still exits `0`.
+The CLI sends `--data` as you wrote it. Apart from refusing `file` fields, it does not check your keys or values against the view. The app does, and [answers with the field it refuses](./api.html#what-a-write-refuses), such as a misspelled name or an array sent to a scalar field. That needs `avo-api` `4.5.7` in the app: an older version drops those silently and the command exits `0`.
 
-To confirm a write took, read the record back:
+A field the resource has but its form doesn't let you write, such as a disabled one, is still ignored. To confirm a write took, read the record back:
 
 ```bash
 avo get users 5 --fields name,email

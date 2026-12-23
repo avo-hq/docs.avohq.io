@@ -205,8 +205,9 @@ raise Avo::Api::AuthenticationError if @api_user.nil?
 | --- | --- |
 | `200` | Success |
 | `201` | Created |
+| `400` | An invalid `page` or `per_page`, an unknown `view` on a resource's `_schema`, or a write whose body sets nothing. The body names the parameter |
 | `401` | Authentication failed or missing — an absent, malformed, unknown, expired, revoked, or orphaned token all look the same ([why](./api.html#token-lifecycle)) |
 | `403` | Refused on permission. `reason` says which: `token_entitlement` (outside the token's [grants](./api.html#entitle-a-token)) or `policy` (a policy method denied it) — see [the three refusals](./api.html#tell-the-three-refusals-apart) |
 | `404` | Record not found, out of policy scope, or the `avo-api` feature isn't enabled on your license |
-| `422` | Validation errors, a `belongs_to` id that matches no record it may attach (named in `errors` under that field), a write to an [array resource](./api.html#array-resources) that defines no `save_record` or `destroy_record`, or a write the remote API of an [HTTP resource](./api.html#http-resources) did not accept |
+| `422` | Validation errors, [a name or value the resource can't save](./api.html#what-a-write-refuses), a `belongs_to` id that matches no record it may attach (named in `errors` under that field), a write to an [array resource](./api.html#array-resources) that defines no `save_record` or `destroy_record`, or a write the remote API of an [HTTP resource](./api.html#http-resources) did not accept |
 | `502` | The remote API of an [HTTP resource](./api.html#http-resources) failed on a read. `message` carries the error |
