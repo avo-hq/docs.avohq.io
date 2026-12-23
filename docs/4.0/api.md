@@ -559,7 +559,7 @@ Different field types accept the formats you'd expect:
 | `key_value` | an object, or the same JSON as a string: `"settings": { "theme": "dark" }`, `"settings": "{\"theme\":\"dark\"}"`. Older Avo versions wrote `{}` for an object, so send the string to stay compatible |
 | `code` | one string, stored as it is unless the field is declared with `pretty_generated: true`, which parses it as JSON |
 
-`null` clears any field, a list and a `location` on two columns included. The one exception is a `location` on one column, which splits the string it is given: clear it with `""`, since `null` is answered with a `500`. A `has_many` or `has_one` key is not a field a body can set; the API ignores it, `null` included.
+`null` clears any field, a list and a `location` on one or two columns included. Before `avo` <Version version="4.5.28" />, `null` on a `location` on one column is answered with a `500`, so clear it with `""` there. A `has_many` or `has_one` key is not a field a body can set; the API ignores it, `null` included.
 
 :::info CSRF and JSON clients
 API controllers use Rails' `:null_session` CSRF strategy, so a stateless client that carries no CSRF token is not rejected — no `InvalidAuthenticityToken` is raised. [`self.setup_csrf_protection`](./api-api.html#self.setup_csrf_protection) is the hook if you need a different strategy.
