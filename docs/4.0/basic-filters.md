@@ -266,6 +266,61 @@ def options
 end
 ```
 
+## Search a long list of options
+
+<VersionReq package="avo" version="4.5.28" />
+
+Set `self.searchable = true` on a select or multiple select filter to turn it into a field the user types into. Typing narrows the options, and the picks of a multiple select filter show as removable tags.
+
+```ruby{4}
+# app/avo/filters/country.rb
+class Avo::Filters::Country < Avo::Filters::MultipleSelectFilter
+  self.name = "Country"
+  self.searchable = true
+
+  def apply(request, query, value)
+    query.where(country: value)
+  end
+
+  def options
+    {fr: "France", de: "Germany", jp: "Japan"}
+  end
+end
+```
+
+A select filter applies as soon as the user picks an option. A multiple select filter waits for its button, as it does without search. [Grouped options](#group-the-options) keep their group labels.
+
+### Search the options on the server
+
+When there are too many options to load with the page, define `search_options` in place of `options`. Avo calls it as the user types, so you don't need a route or a controller.
+
+```ruby{10-16}
+# app/avo/filters/author.rb
+class Avo::Filters::Author < Avo::Filters::SelectFilter
+  self.name = "Author"
+  self.searchable = true
+
+  def apply(request, query, value)
+    query.where(author_id: value)
+  end
+
+  def search_options(query)
+    Author.where("name ILIKE ?", "%#{Author.sanitize_sql_like(query)}%").limit(20).pluck(:id, :name).to_h
+  end
+
+  def selected_options(values)
+    Author.where(id: values).pluck(:id, :name).to_h
+  end
+end
+```
+
+- `search_options` also runs with an empty query when the user opens the field, so return the options you want to suggest first. Keep a `limit` on it.
+- `selected_options` gives the applied values their labels. Without it, the field shows the raw value, like `42`.
+
+:::warning
+Anyone who may open the index and see the filter can search its options. If some of them are private, scope both methods to what `current_user` may see.
+:::
+
 ## Set a default value
 
 To pre-apply a filter on load, return the desired state from the `default` method. The shape matches what `apply` receives: a hash for boolean filters, a string or symbol for select filters, an array for multiple select filters.
