@@ -599,7 +599,7 @@ The copied value is the **displayed** value — if the field uses [`format_using
 
 <Option name="`inline_edit`" headingSize="3">
 
-<VersionReq package="avo" version="unreleased" />
+<VersionReq package="avo" version="4.5.28" />
 
 Keeps the field out of [inline editing](./resources.html#edit-values-inline), on <Index /> and <Show />, on a resource that has it on. It does not turn inline editing on by itself.
 

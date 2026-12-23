@@ -322,7 +322,7 @@ Clicking a `tr` element to behave as a link is not natively supported in HTML. A
 
 <Option name="`inline_edit`" headingSize="3">
 
-<VersionReq package="avo" version="unreleased" />
+<VersionReq package="avo" version="4.5.28" />
 
 Lets people change a record's values right in the <Index /> table and on the <Show /> page, on every resource. A resource overrides it with [`self.inline_edit`](./resources-api.html#self.inline_edit).
 
