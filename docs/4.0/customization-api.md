@@ -320,6 +320,21 @@ Clicking a `tr` element to behave as a link is not natively supported in HTML. A
 
 </Option>
 
+<Option name="`inline_edit`" headingSize="3">
+
+<VersionReq package="avo" version="unreleased" />
+
+Lets people change a record's values right in the <Index /> table, on every resource. A resource overrides it with [`self.inline_edit`](./resources-api.html#self.inline_edit).
+
+```ruby
+config.inline_edit = true
+```
+
+- **Type:** Boolean
+- **Default:** `false`
+
+</Option>
+
 <Option name="`id_links_to_resource`" headingSize="3">
 
 Renders every `id` field on the <Index /> view as a link to that record's <Show /> view.
