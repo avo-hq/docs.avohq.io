@@ -24,6 +24,8 @@ end
 
 With no further configuration, each filterable field gets a [filter type inferred from its field type](./dynamic-filters-api#field-to-filter-mapping), a humanized label, a default icon, and that type's [default conditions](./dynamic-filters-api#filter-types-and-their-conditions). The filters bar is always visible on the resources where at least one field is filterable.
 
+With more than two filters to pick from, the "Add filter" menu opens on a search box. Type part of a name and press Enter to add the first match. Letters can be skipped, so "cratd" still finds "Created at". <VersionReq package="avo-dynamic_filters" version="4.5.3" />
+
 ## Authorize the attributes for Ransack
 
 Since Ransack builds the queries, every filterable attribute must be present in the model's `ransackable_attributes` list:
