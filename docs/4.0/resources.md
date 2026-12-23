@@ -559,7 +559,7 @@ A value gets the pencil when the current user could change that field on that re
 - It runs the same policies, validations, `update_using` blocks, [`confirm_on_save`](./resources-api.html#self.confirm_on_save) and [`save_record`](./resources-api.html#save_record) as the <Edit /> view.
 - When the record is invalid, the input stays open and shows every error, including one about another field.
 - On the <Index />, the row refreshes in place. It stays there until the next page load, even when it no longer matches the filters or the sorting.
-- On the <Show /> page, the page loads again at the same scroll position, so its title, tabs and computed fields show the new value too.
+- On the <Show /> page, the input takes the place of the field's row, and a save puts the row back with the new value and updates the page's title. Other fields that are computed from it update on the next page load. When the save changes the record's slug, the page moves to its new address.
 - It never leaves the page, so `after_update_path` and the `update_success_action` and `update_fail_action` controller methods don't run.
 
 :::info
