@@ -40,31 +40,35 @@ bin/rails generate avo:resource role
 After this step the `roles` should now accessible via the avo interface. The final modification should be done in the corresponding `Account` resource file.
 
 ```ruby
-class AccountResource < Avo::BaseResource
+class Avo::Resources::Account < Avo::BaseResource
   # ...
 
-  field :assigned_roles, as: :tags, hide_on: :forms do
-    record.roles.map {|role|role.name}
+  def fields
+    # ...
+
+    field :assigned_roles, as: :tags, hide_on: :forms do
+      record.roles.map {|role|role.name}
+    end
+
+    # Only show roles that have not already been assigned to the object, because Avo does not use the add_role method, so it is possible to assign a role twice
+    field :roles, as: :has_many, attach_scope: -> { query.where.not(id: parent.roles.pluck(:id)) }
   end
-
-  # Only show roles that have not already been assigned to the object, because Avo does not use the add_role method, so it is possible to assign a role twice
-  field :roles, as: :has_many, attach_scope: -> { query.where.not(id: parent.roles.pluck(:id)) }
-
-  # ...
 end
 ```
 
-Example of RoleResource file:
+Example of the `Role` resource file:
 
 ```ruby
-class RoleResource < Avo::BaseResource
+class Avo::Resources::Role < Avo::BaseResource
   self.title = :name
   self.includes = []
 
-  field :name, as: :text
-  field :accounts, as: :has_and_belongs_to_many
+  def fields
+    field :name, as: :text
+    field :accounts, as: :has_and_belongs_to_many
+  end
 end
 
 ```
 
-The roles of an account can now be easily assigned and removed using avo. The currently assigned roles are displayed in the index and show view using the virtual `assigned_roles' field.
+The roles of an account can now be easily assigned and removed using avo. The currently assigned roles are displayed in the index and show view using the virtual `assigned_roles` field.
