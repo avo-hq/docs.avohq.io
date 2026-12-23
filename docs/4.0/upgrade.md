@@ -29,6 +29,32 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo` 4.5.28 <span class="tl-date">Unreleased</span> {#avo-4-5-28 data-gems="avo" data-version="4.5.28"}
+
+<Option headingSize="3" name="Table column names stay visible while the page scrolls">
+
+#### Breaking Change
+
+Every resource table now [keeps its column names](./customization.html#keep-the-column-names-in-view) below the breadcrumbs while the page scrolls. Before, they scrolled away with the page. The table's markup changed with it: a new `.sticky-table` element wraps the `.card__wrapper` around the table, and the "Select all matching" message moved from inside `.card__wrapper` to right before it.
+
+#### Action Required
+
+None, unless one of these applies to your app:
+
+- **You ejected the table component, or subclassed it with your own template.** Your tables keep scrolling as before. To get the new header, eject the component again and reapply your changes.
+- **You style the table's header cells or `.card__wrapper` with custom CSS.** Scroll down a long table and check the header. It needs an opaque background, and an `overflow` rule on `.card__wrapper` stops it from sticking.
+
+#### Maintaining Previous Behavior
+
+```ruby
+# config/initializers/avo.rb
+Avo.configure do |config|
+  config.sticky_table_headers = false # [!code ++]
+end
+```
+
+</Option>
+
 ## `avo-authorization` 4.5.4 <span class="tl-date">Dec 21, 2026</span> {#avo-authorization-4-5-4 data-gems="avo-authorization" data-date="2026-12-21" data-version="4.5.4"}
 
 <Option headingSize="3" name="A withheld default sort column no longer orders the list">
