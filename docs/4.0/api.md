@@ -569,12 +569,12 @@ Different field types accept the formats you'd expect:
 | --- | --- |
 | A name the resource doesn't have, such as a misspelled one | `is not a field of this resource` |
 | A value in a shape the field doesn't take, such as `"ops,eu"` for a list | `must be a list of values`, `must be a single value`, or `must be an object` |
-| A value an enum doesn't have | `'activ' is not a valid status` |
+| A value an enum doesn't have | `'paused' is not a valid status` |
 | A date and time, or a time, that can't be read | `is not a valid date or time` |
 
 ```json
 {
-  "errors": { "nmae": ["is not a field of this resource"], "tags": ["must be a list of values"] },
+  "errors": { "nickname": ["is not a field of this resource"], "tags": ["must be a list of values"] },
   "message": "Failed to update Team"
 }
 ```
