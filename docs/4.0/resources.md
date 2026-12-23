@@ -535,7 +535,7 @@ To add a summary or notice around the existing index UI, declare [`index_slot`](
 
 ## Edit values inline {#edit-values-inline}
 
-<VersionReq package="avo" version="unreleased" />
+<VersionReq package="avo" version="4.5.28" />
 
 When people change one value at a time, such as a status or a price, let them do it right where they read it, in the <Index /> table or on the <Show /> page. Turn on [`self.inline_edit`](./resources-api.html#self.inline_edit):
 

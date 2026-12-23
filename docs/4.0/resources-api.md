@@ -536,7 +536,7 @@ Each reload is a request, so it keeps the user's session active while the list i
 
 <Option name="`self.inline_edit`" headingSize="3">
 
-<VersionReq package="avo" version="unreleased" />
+<VersionReq package="avo" version="4.5.28" />
 
 Whether people can change a record's values right in the <Index /> table and on the <Show /> page. See [Edit values inline](./resources.html#edit-values-inline).
 
