@@ -468,7 +468,7 @@ class Avo::Resources::Team < Avo::BaseResource
 end
 ```
 
-Writes follow the same settings. <VersionReq package="avo" version="4.5.14" /> A create or an update takes a field only when the resource's New or Edit form shows it, so a field hidden from the forms, or placed in a panel or tab that the form leaves out, is dropped from the request.
+Writes follow the same settings. <VersionReq package="avo" version="4.5.14" /> A create or an update takes a field only when the resource's New or Edit form shows it, so a field hidden from the forms, or placed in a panel or tab that the form leaves out, is ignored.
 
 <VersionReq package="avo-api" version="4.5.4" /> Reads follow the containers too. A field inside a [panel, card, tab or tab group](./fields-layout.html) that the page hides, through the container's own `visible:` block or through the views it is declared for, is left out of the index and show responses and of what a create or an update sends back. The question is asked per record, as the <Show /> page asks it. Before, only the field's own visibility was consulted, so a field in a panel the page hid was returned anyway.
 
@@ -499,7 +499,7 @@ On success the response is `201 Created` with the record serialized on its `:sho
 }
 ```
 
-On validation failure it's `422 Unprocessable Entity`:
+On validation failure, or when the body holds [something the resource can't save](#what-a-write-refuses), it's `422 Unprocessable Entity`:
 
 ```json
 {
@@ -560,6 +560,34 @@ Different field types accept the formats you'd expect:
 | `code` | one string, stored as it is unless the field is declared with `pretty_generated: true`, which parses it as JSON |
 
 `null` clears any field, a list and a `location` on one or two columns included. Before `avo` <Version version="4.5.28" />, `null` on a `location` on one column is answered with a `500`, so clear it with `""` there. A `has_many` or `has_one` key is not a field a body can set; the API ignores it, `null` included.
+
+### What a write refuses
+
+<VersionReq package="avo-api" version="4.5.7" /> A create or an update that can't be saved as sent answers `422`, names each field at fault in `errors`, and saves nothing:
+
+| The body holds | `errors` says |
+| --- | --- |
+| A name the resource doesn't have, such as a misspelled one | `is not a field of this resource` |
+| A value in a shape the field doesn't take, such as `"ops,eu"` for a list | `must be a list of values`, `must be a single value`, or `must be an object` |
+| A value an enum doesn't have | `'activ' is not a valid status` |
+| A date and time, or a time, that can't be read | `is not a valid date or time` |
+
+```json
+{
+  "errors": { "nmae": ["is not a field of this resource"], "tags": ["must be a list of values"] },
+  "message": "Failed to update Team"
+}
+```
+
+You can still read a record, change a field and send the whole record back. Keys that are only readable, such as `id` or a count, are ignored. So is a value that reads in one shape and is written in another, such as a `tags` list or a file, as long as you leave it unchanged. To change one, write it in the shape the table above gives.
+
+A `select` or `radio` value outside the field's options is not refused when the column can hold it. Add a validation to the model to refuse it.
+
+A body with no fields under the resource's `param_key` answers `400`:
+
+```json
+{ "error": "Missing parameter", "parameter": "team", "message": "\"team\" is missing or empty." }
+```
 
 :::info CSRF and JSON clients
 API controllers use Rails' `:null_session` CSRF strategy, so a stateless client that carries no CSRF token is not rejected — no `InvalidAuthenticityToken` is raised. [`self.setup_csrf_protection`](./api-api.html#self.setup_csrf_protection) is the hook if you need a different strategy.

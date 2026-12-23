@@ -29,6 +29,26 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 <UpgradeFilter />
 
+## `avo-api` 4.5.7 <span class="tl-date">Unreleased</span> {#avo-api-4-5-7 data-gems="avo-api" data-version="4.5.7"}
+
+<Option headingSize="3" name="A write with an unknown field or a value of the wrong shape is refused">
+
+#### Breaking Change
+
+A create or an update that names a field the resource doesn't have, or sends a value in a shape its field doesn't take (`"ops,eu"` for a list, an object for a `code` field), now answers `422` with the field in `errors`, and saves nothing. Before, the API dropped that value, saved the rest and answered `200`, so the client never learned it was lost. See [What a write refuses](./api.html#what-a-write-refuses).
+
+A value an enum doesn't have, an unreadable `date_time`, and a string sent to a two-column `location` answer the same `422` instead of a `500`. A body that sets nothing answers a JSON `400` naming the missing key.
+
+#### Action Required
+
+Check the clients that write to your API. One that sends extra keys got a `200` until now and gets a `422` after the upgrade. Sending back a whole record as the API returned it keeps working.
+
+#### Steps to Update
+
+Remove the keys the `422` names, or correct their values. The [schema](./api.html#discovery) lists the fields each request takes.
+
+</Option>
+
 ## `avo-ai` 4.5.23 <span class="tl-date">Dec 21, 2026</span> {#avo-ai-4-5-23 data-gems="avo-ai" data-date="2026-12-21" data-version="4.5.23"}
 
 <Option headingSize="3" name="The full-page chat list is paginated">
