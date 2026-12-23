@@ -324,7 +324,7 @@ Clicking a `tr` element to behave as a link is not natively supported in HTML. A
 
 <VersionReq package="avo" version="unreleased" />
 
-Lets people change a record's values right in the <Index /> table, on every resource. A resource overrides it with [`self.inline_edit`](./resources-api.html#self.inline_edit).
+Lets people change a record's values right in the <Index /> table and on the <Show /> page, on every resource. A resource overrides it with [`self.inline_edit`](./resources-api.html#self.inline_edit).
 
 ```ruby
 config.inline_edit = true

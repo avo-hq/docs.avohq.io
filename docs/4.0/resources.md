@@ -533,11 +533,11 @@ Search, filters, sorting, pagination, and view switches then stay asynchronous i
 
 To add a summary or notice around the existing index UI, declare [`index_slot`](./resources-api.html#index_slot) on the resource. See [Slots](./slots.html) for partial rendering, loaded-record summaries, and custom component support.
 
-## Edit values inline on the Index
+## Edit values inline {#edit-values-inline}
 
 <VersionReq package="avo" version="unreleased" />
 
-When people change one value at a time, such as a status or a price, let them do it in the table instead of opening the record. Turn on [`self.inline_edit`](./resources-api.html#self.inline_edit):
+When people change one value at a time, such as a status or a price, let them do it right where they read it, in the <Index /> table or on the <Show /> page. Turn on [`self.inline_edit`](./resources-api.html#self.inline_edit):
 
 ```ruby
 # app/avo/resources/order.rb
@@ -546,23 +546,24 @@ class Avo::Resources::Order < Avo::BaseResource
 end
 ```
 
-Hovering a cell shows a pencil. It opens the input the field has on the <Edit /> view. The check or <kbd>Enter</kbd> saves and the x or <kbd>Esc</kbd> cancels. In an input where <kbd>Enter</kbd> adds a line or a tag, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Enter</kbd> saves.
+Hovering a value shows a pencil. It opens the input the field has on the <Edit /> view. The check or <kbd>Enter</kbd> saves and the x or <kbd>Esc</kbd> cancels. In an input where <kbd>Enter</kbd> adds a line or a tag, <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Enter</kbd> saves.
 
-To turn it on for every resource, set [`config.inline_edit`](./customization-api.html#inline_edit). To keep one column out, set [`inline_edit: false`](./field-options-api.html#inline_edit) on its field.
+To turn it on for every resource, set [`config.inline_edit`](./customization-api.html#inline_edit). To keep one field out, set [`inline_edit: false`](./field-options-api.html#inline_edit) on its field.
 
-**Which cells get the pencil**
+**Which values get the pencil**
 
-A cell gets the pencil when the current user could change that field on that record's <Edit /> view. Computed, `readonly` and `disabled` fields don't get one. With authorization on, the record needs both `edit?` and `update?`.
+A value gets the pencil when the current user could change that field on that record's <Edit /> view. Computed, `readonly` and `disabled` fields don't get one. With authorization on, the record needs both `edit?` and `update?`.
 
 **How a save behaves**
 
 - It runs the same policies, validations, `update_using` blocks, [`confirm_on_save`](./resources-api.html#self.confirm_on_save) and [`save_record`](./resources-api.html#save_record) as the <Edit /> view.
 - When the record is invalid, the input stays open and shows every error, including one about another field.
-- The row refreshes in place. It stays there until the next page load, even when it no longer matches the filters or the sorting.
-- It never leaves the list, so `after_update_path` and the `update_success_action` and `update_fail_action` controller methods don't run.
+- On the <Index />, the row refreshes in place. It stays there until the next page load, even when it no longer matches the filters or the sorting.
+- On the <Show /> page, the input takes the place of the field's row, and a save puts the row back with the new value and updates the page's heading and breadcrumb. Other fields that are computed from it update on the next page load. When the save changes the record's slug, the page moves to its new address.
+- It never leaves the page, so `after_update_path` and the `update_success_action` and `update_fail_action` controller methods don't run.
 
 :::info
-Inline editing works on the table of a resource's own <Index /> view. Association tables and the grid and map views don't have it. A field's `react_on` does not run, because the other fields are not on the form.
+Inline editing works on the table of a resource's own <Index /> view and on its <Show /> page, sidebars and tabs included. Association tables, `has_one` panels and the grid and map views don't have it. A field's `react_on` does not run, because the other fields are not on the form.
 :::
 
 ## Keep the Index up to date
