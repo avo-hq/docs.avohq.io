@@ -125,11 +125,11 @@ Each created record gets its own card with a link. The one create that waits for
 
 Deletes work one record at a time. Updates work on one record or on many, and either way it ends in a card you confirm.
 
-- **"Set the Orbit project's status to active"** — a card shows the record and each field's before → after value, with **Confirm** and **Cancel**.
+- **"Set the Orbit project's status to active"** — a card shows the record and each field's before → after value, with **Save** and **Cancel**.
 - **"Rename the post 'Hello' to 'Hello world'"** — same card.
 - **"Give each of these five posts a title that fits its body"**: <VersionReq package="avo-ai" version="4.5.21" /> one card per post, since each title is different. Confirm one and the assistant proposes the next, so you never type "continue" between them.
 - **"Rewrite this post's body as a heading and three tips"** — <VersionReq package="avo-ai" version="4.5.18" /> a rich text field is written in its own format, HTML for an HTML field and Markdown for a Markdown one. See [Rich text and other formatted fields](./ai.html#rich-text-and-other-formatted-fields).
-- **"Update the last three users and make them active"** — one card for the whole batch: the change once, then every record it will touch, with the same **Confirm** and **Cancel**.
+- **"Update the last three users and make them active"** — one card for the whole batch: the change once, then every record it will touch, with **Update** and **Cancel**.
 - **"Show me this week's signups. Mark them approved"** — the assistant looks them up first, then proposes the batch. If your app registers an approve [action](./actions.html), it runs that instead, because an action carries business logic a field edit doesn't.
 - **"Delete the test project"** — a card names the record and asks you to confirm.
 
@@ -185,7 +185,7 @@ Required inputs you didn't mention arrive as empty fields on the card for you to
 | "Take the cover off this post"          | The file unlinked — the blob stays in the Media Library   |
 | "Read this contract and tell me if the subscription is active" | The file read, the subscription looked up, and an answer grounded in both |
 | "Which of the emails in this CSV are signed-up users?" | The rows read in windows and matched against your records — matches and misses reported |
-| "Create users from this CSV"            | A card with the file, the mapping, and a preview of the first rows — nothing is created until you click **Confirm** |
+| "Create users from this CSV"            | A card with the file, the mapping, and a preview of the first rows — nothing is created until you click **Import** |
 
 Files are referenced by blob id, and the Media Library URL carries one: `/avo/media-library/260/edit` is blob 260. The assistant never uploads bytes itself — a file gets in either by riding along on your message or through a URL you confirm. Purging a file stays a manual action. See [Files and attachments](./ai.html#files-and-attachments) and [Getting new files in](./ai.html#getting-new-files-in).
 
