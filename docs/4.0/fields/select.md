@@ -117,6 +117,22 @@ For an enum, it displays the mapped value (`small` in the enum example) instead 
 
 <span id="include_blank"></span>
 
+## Search a long list of choices {#searchable}
+
+<VersionReq package="avo" version="4.5.28" />
+
+If the list is too long to scan, set [`searchable`](./select-api.html#searchable) and people can type to narrow it. It works with every choice source and with [`multiple`](#multiple), where each pick becomes a removable tag.
+
+```ruby
+# app/avo/resources/project.rb
+field :container_size,
+  as: :select,
+  options: { "Large container" => "large", "Medium container" => "medium", "Tiny container" => "tiny" },
+  searchable: true
+```
+
+The choices load with the form, so this suits lists of hundreds. To pick from a table of any size, use a `belongs_to` field with a [searchable association](../associations/searchable.html).
+
 ## Let users clear a selection {#include-blank}
 
 Set [`include_blank`](./select-api.html#include_blank) to `true` to add an empty-valued choice labeled with the field's [`placeholder`](../field-options-api.html#placeholder). Without a custom placeholder or translation, the label is "Choose an option". Supply a string instead to give the blank choice its own label.

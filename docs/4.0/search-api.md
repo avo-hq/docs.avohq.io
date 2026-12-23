@@ -124,11 +124,11 @@ A local injected into the [`query`](#query) proc identifying which surface trigg
 |---|---|
 | `:resource` | resource-index search bar |
 | `:global` | navbar ⌘K palette and its dedicated results page |
-| `:association` | [searchable association picker](./associations/searchable) on edit forms and the attach modal |
+| `:association` | [searchable association picker](./associations/searchable) on edit forms and the attach modal, and the [belongs to filter](./dynamic-filters-api.html#belongs-to) |
 | `:kanban` | [kanban board](./kanban-boards) card picker |
 
 :::info
-`search_type` is injected by add-ons: the [global search add-on](./search.html#global-search) sets it for the index, global, and association surfaces, and the kanban board sets `:kanban`. Other callers run the proc without it: Avo's own search without the global search add-on, the [AI assistant](./ai.html), and the [MCP server](./mcp.html). Referencing it there raises an error, so guard with `defined?(search_type)`.
+`search_type` is injected by add-ons: the [global search add-on](./search.html#global-search) sets it for the index, global, and association surfaces, the belongs to [dynamic filter](./dynamic-filters.html) sets `:association`, and the kanban board sets `:kanban`. Other callers run the proc without it: Avo's own search without the global search add-on, the [AI assistant](./ai.html), and the [MCP server](./mcp.html). Referencing it there raises an error, so guard with `defined?(search_type)`.
 :::
 
 ## Global search configuration
