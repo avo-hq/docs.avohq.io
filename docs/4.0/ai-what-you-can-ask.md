@@ -224,6 +224,8 @@ Moved to another record with the chat bar still open? Press the button next to s
 
 See [Attach another page to a reply](./ai.html#attach-another-page-to-a-reply).
 
+To skip that button on every record, press the pin on the ribbon. The page you're on then comes with each message until you press it again. <VersionReq package="avo-ai" version="4.5.25" /> See [Keep the page attached](./ai.html#keep-the-page-attached).
+
 ## Ask about the rows you checked
 
 Check rows on an index — or in a has-many panel on a record's page — and "these" means exactly those records, by id, with no second search.

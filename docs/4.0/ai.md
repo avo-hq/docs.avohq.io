@@ -908,11 +908,11 @@ The last two are not subjects of their own — they ride along with whichever su
 
 A ribbon above the composer shows exactly what a new chat will carry, so it's never a guess: the subject, the page's path, and how many rows are checked. A record shows its avatar or its initials — the same pair the breadcrumbs show — and a file shows its own thumbnail when it has one.
 
-<Image src="/assets/img/4_0/ai/context-ribbon.webp" dark-src="/assets/img/4_0/ai/context-ribbon-dark.webp" width="1110" height="140" alt="The chat composer on a course's page. A ribbon above the empty message box reads: Course, Computer Science 382, #1, then the page's path, with a ✕ at its end." prompt="the chat composer's context ribbon on a record page" />
+<Image src="/assets/img/4_0/ai/context-ribbon.webp" dark-src="/assets/img/4_0/ai/context-ribbon-dark.webp" width="1110" height="136" alt="The chat composer on a course's page. A ribbon above the empty message box reads: Course, Engineering 174, the course's id, then the page's path, with a pin and a ✕ at its end." prompt="the chat composer's context ribbon on a record page" />
 
 It is one ribbon with one ✕: "what is this about" and "where was I" are not two decisions worth making separately. An index, a dashboard or a new-record form has no subject of its own, but it still has a page and it may have rows checked, so the ribbon is there too.
 
-**What is attached stays attached until you attach another page.** It's what the chat was *started from*, so every later message still resolves "this record", "this file", "it", or a question with no subject at all against the same thing. Ask "what is this?" as the fifth message and it works exactly as it does as the first. Moving to another page while the chat bar is open doesn't change it. To point the conversation at the page you're on now, [attach it to a reply](#attach-another-page-to-a-reply).
+**What is attached stays attached until you attach another page.** It's what the chat was *started from*, so every later message still resolves "this record", "this file", "it", or a question with no subject at all against the same thing. Ask "what is this?" as the fifth message and it works exactly as it does as the first. Moving to another page while the chat bar is open doesn't change it. To point the conversation at the page you're on now, [attach it to a reply](#attach-another-page-to-a-reply). To have it always follow you, [keep the page attached](#keep-the-page-attached).
 
 Dismiss the ribbon with the ✕ at its end, or press <kbd>Backspace</kbd> in an empty composer, and the chat starts without it. Press <kbd>Backspace</kbd> again and the subject is attached back. Holding the key down to clear a message never reaches the ribbon — only a fresh press in an already-empty composer counts. The button next to send is the same switch, and lights up whenever the subject is attached, so the ribbon and the button always agree about what the chat will carry. Every fresh compose view offers the subject again: the ✕ applies to the chat you're writing, not to the feature.
 
@@ -931,6 +931,17 @@ A message you send while the assistant is still answering waits in the queue wit
 Every message that carried a page says so under it, as "Post: Hello world added to context", with a link to that page. The first message of a conversation shows what the chat started from the same way, including conversations started before this version. The line is read fresh each time the conversation renders: a renamed record shows its new name, and a record or file you can no longer open is left out.
 
 A page attached to a reply goes through the same checks as the one a chat starts from. The full chat page has no Avo page behind it, so its reply box has no attach button.
+
+### Keep the page attached
+
+<VersionReq package="avo-ai" version="4.5.25" />
+
+If you work across several records in one conversation, press the pin on the ribbon. The chat bar then attaches the page you're on to every message, and the ribbon follows you from page to page. It's off until you press it, and your browser remembers the choice for every conversation.
+
+- To leave the page off one message, close the ribbon with its ✕. The page comes back once you send that message or open another page.
+- To stop, press the pin again. The message you're writing keeps its page, and the ones after it start without one.
+
+The "added to context" line shows only under a message that brought a new page, so it doesn't repeat while you stay on one record. Typing "do it" still [confirms a waiting card](#how-the-assistant-works) with the pin on.
 
 ### Starting from a Media Library file
 
