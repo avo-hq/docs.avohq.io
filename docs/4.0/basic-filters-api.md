@@ -126,6 +126,27 @@ See [Search a long list of options](./basic-filters.html#search-a-long-list-of-o
 
 </Option>
 
+<Option name="`self.to_param`" headingSize="3">
+
+Names the filter in the URL of a [searchable](#self.searchable) filter's options request. A class method, overridden with `def self.to_param`.
+
+```ruby
+# app/avo/filters/author.rb
+class Avo::Filters::Author < Avo::Filters::SelectFilter
+  def self.to_param
+    "author"
+  end
+end
+```
+
+- **Type:** String
+- **Default:** the class name, underscored, without the `avo/filters/` prefix and with `/` as `-` — `Avo::Filters::Shop::Author` gives `"shop-author"`
+- **Validation:** the <Index /> raises and names both filters when two [searchable](#self.searchable) filters with [`search_options`](#search_options) on the same resource share one, since the first would answer the other's searches. Filters hidden by [`self.visible`](#self.visible) count, so the error doesn't wait for the user who sees both. <VersionReq package="avo" version="4.5.28" />
+
+Class names are unique, so the default never collides. A filter that narrows its options in the browser doesn't use this name, and neither does a filter on another resource.
+
+</Option>
+
 ## Instance methods
 
 <Option name="`apply`" headingSize="3">
