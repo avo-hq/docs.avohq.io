@@ -54,7 +54,7 @@ Another common scenario is to use a value from your database and create a new UR
 
 ```ruby
 field :logo, as: :external_image do |model|
-  "//logo.clearbit.com/#{URI.parse(model.url).host}?size=180"
+  "//img.replynodes.com/#{URI.parse(model.url).host}?size=180"
 rescue
   nil
 end
@@ -66,7 +66,7 @@ Another common place you could use it is in the grid `:cover` position.
 
 ```ruby
 cover :logo, as: :external_image, link_to_resource: true do |model|
-  "//logo.clearbit.com/#{URI.parse(model.url).host}?size=180"
+  "//img.replynodes.com/#{URI.parse(model.url).host}?size=180"
 rescue
   nil
 end
