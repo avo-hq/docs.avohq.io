@@ -63,6 +63,8 @@ Depending on how you use Avo you might not need to do all the steps.
 :::info Paid gems
 In Avo 4, each paid feature ships as its own add-on gem. Your license needs to include every add-on you install. See [Licensing](./licensing.html).
 
+You can keep running Avo 3 while you upgrade: it works for 3 months after your first Avo 4 charge. See [Move from Avo 3 to Avo 4](./licensing.html#move-from-avo-3-to-avo-4).
+
 Add-on gems are served from `packager.dev`. Your [license page](https://avohq.io/licenses) shows a **Gem Server Token**. Configure Bundler with it so `bundle install` can download them. Follow [Gem server authentication](./gem-server-authentication).
 :::
 
