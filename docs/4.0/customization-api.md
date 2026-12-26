@@ -144,6 +144,7 @@ config.field_defaults = {
 
 - **Type:** Hash of field types to hashes of [field options](./field-options-api.html)
 - **Default:** `{}`
+- **Validation:** raises `ArgumentError` unless the value is a hash whose every field type holds a hash of options, naming the types that don't. `nil` resets it to `{}`
 
 </Option>
 
