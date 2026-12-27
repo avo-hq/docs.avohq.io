@@ -268,7 +268,7 @@ field :country, as: :country, filterable: {searchable: true}
 - **Type:** Boolean
 - **Default:** `false`
 
-Several options can be picked, and they gather in one pill. A filter with its own [`query`](#query) takes one at a time, because that block runs once per value. Is matches records with any of them, Is not records with none of them. It works in both filter dropdowns. In the [new one](#simple_filters), an [`inline`](#inline) filter that is searchable keeps its pill.
+Several options can be picked, and they gather in one pill. A filter with its own [`query`](#query) takes one at a time, because that block runs once per value. Is matches records with any of them, Is not records with none of them. It works in both filter dropdowns. In the [new one](#simple_filters), an [`inline`](#inline) filter that is searchable keeps its pill. Past 500 options the list shows the first 500, and typing finds the rest.
 
 </Option>
 
@@ -749,8 +749,8 @@ Searches the related resource's records as the user types, and takes several of 
 field :user, as: :belongs_to, filterable: true
 ```
 
-- **Search:** the related resource's own [`self.search`](./search.html) query, with [`search_type`](./search-api.html#search_type) set to `:association`. A resource without one is searched by title, and only over its first [`associations_lookup_list_limit`](./customization.html) records, so set a search on a large table.
-- **Access:** only records inside the related resource's `index_query` and policy scope are listed, named or matched. When the related resource has a `self.search` and its policy refuses `search?`, the picker lists nothing. Hiding the field with `visible` doesn't hide its filter, as with every other type.
+- **Search:** the related resource's own [`self.search`](./search.html) query, with [`search_type`](./search-api.html#search_type) set to `:association`. `parent_record` and `parent_resource` are `nil` there, as on a create form. A resource without one is searched by title, and only over its first [`config.associations[:lookup_list_limit]`](./customization.html#lookup-list-limit) records (1,000 by default), so set a search on a large table.
+- **Access:** the picker lists and names records only for a user whose policy allows `index?` on the related resource, and `search?` too when that resource has a `self.search`. Anyone else gets an empty list, and a value from the URL shows as it is written there. It lists only records inside the related resource's `index_query` and policy scope. A value in the URL is named and matched only when its record is inside the policy scope. Hiding the field with `visible` doesn't hide its filter, as with every other type.
 - **URL:** a record is stored as its `to_param`, so a slug or a prefixed id shows instead of the primary key.
 - **Ransack:** the filter doesn't go through it, so the column needs no entry in `ransackable_attributes`.
 
@@ -805,6 +805,6 @@ When a filter's [`type`](#type) isn't set explicitly, Avo derives it from the fi
 | `id`, `number`, `progress_bar` | [`:number`](#number) |
 | `select`, `badge`, `country`, `status` | [`:select`](#select) |
 | `tags` | [`:tags`](#tags) |
-| `belongs_to` | [`:belongs_to`](#belongs-to), or [`:text`](#text) when it is polymorphic or sets its own query |
+| `belongs_to` | [`:belongs_to`](#belongs-to), or [`:text`](#text) when it is polymorphic or sets `query`, `query_attributes`, `suggestions` or `conditions` |
 | `text`, `textarea`, `code`, `markdown`, `password`, `trix` | [`:text`](#text) |
 | anything else | [`:text`](#text) |

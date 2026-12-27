@@ -28,7 +28,7 @@ With more than two filters to pick from, the "Add filter" menu opens on a search
 
 ## Authorize the attributes for Ransack
 
-Since Ransack builds the queries, every filterable attribute must be present in the model's `ransackable_attributes` list:
+Since Ransack builds the queries, every filterable attribute must be present in the model's `ransackable_attributes` list. A [belongs to filter](./dynamic-filters-api.html#belongs-to) is the exception, because it builds its own query.
 
 ```ruby{3,11}
 # app/models/project.rb

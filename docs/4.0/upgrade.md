@@ -39,6 +39,8 @@ To open this page at your release, add `?since=` with a date or a gem version: `
 
 A field that sets `query`, `query_attributes`, `suggestions` or `conditions` is unchanged, and so is a polymorphic one.
 
+The filter lists and names the related records only for a user whose policy allows `index?` on the related resource.
+
 #### Action Required
 
 None for most apps. If a model has `ransack_alias :user, ...` or `ransacker :user`, keep the text filter, and links saved with it, by naming its type:
@@ -47,6 +49,8 @@ None for most apps. If a model has `ransack_alias :user, ...` or `ransacker :use
 field :user, as: :belongs_to, filterable: true # [!code --]
 field :user, as: :belongs_to, filterable: {type: :text} # [!code ++]
 ```
+
+A `dynamic_filter :user` on a resource with that field changes the same way. Add `type: :text` to it.
 
 </Option>
 

@@ -209,12 +209,13 @@ The delay before a keystroke fires the search request is controlled by [`config.
 
 ## Custom search providers
 
-Only [global search](#global-search-configuration) and [searchable associations](./associations/searchable) accept an Array. Both render the hashes directly as a result list. The resource index search bar and the [kanban board](./kanban-boards) card picker do not — they build a table from database records, sorting, filtering, scoping, and paginating the result, so they require an `ActiveRecord::Relation`.
+Only [global search](#global-search-configuration), [searchable associations](./associations/searchable) and the [belongs to filter](./dynamic-filters-api.html#belongs-to) accept an Array. The first two render the hashes directly as a result list, and the filter reads `_id` and `_label` from them. The resource index search bar and the [kanban board](./kanban-boards) card picker do not — they build a table from database records, sorting, filtering, scoping, and paginating the result, so they require an `ActiveRecord::Relation`.
 
 | Surface | Array | Relation |
 |---|---|---|
 | Global search (⌘K palette and its results page) | Yes | Yes |
 | [Searchable associations](./associations/searchable) | Yes | Yes |
+| [Belongs to filter](./dynamic-filters-api.html#belongs-to) | Yes | Yes |
 | Resource index search bar | No | Yes |
 | [Kanban board](./kanban-boards) card picker | No | Yes |
 
