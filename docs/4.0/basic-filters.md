@@ -288,7 +288,7 @@ class Avo::Filters::Country < Avo::Filters::MultipleSelectFilter
 end
 ```
 
-A select filter applies as soon as the user picks an option. A multiple select filter waits for its button, as it does without search. [Grouped options](#group-the-options) keep their group labels.
+A select filter applies as soon as the user picks an option. A multiple select filter waits for its button, as it does without search. [Grouped options](#group-the-options) keep their group labels. Past 500 options the list shows the first 500, and typing finds the rest.
 
 ### Search the options on the server
 

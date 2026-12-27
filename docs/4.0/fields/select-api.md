@@ -150,3 +150,20 @@ field :categories, as: :select, options: ["news", "tutorials"], multiple: true
 - **Validation:** Avo does not configure array persistence; the model attribute must accept the submitted array.
 
 </Option>
+
+<Option name="`searchable`">
+
+<VersionReq package="avo" version="4.5.28" />
+
+Lets the user type to narrow the choices by their label. The field submits the same values as the plain dropdown.
+
+```ruby
+field :categories, as: :select, options: ["news", "tutorials"], multiple: true, searchable: true
+```
+
+- **Type:** `Boolean`.
+- **Default:** `false`.
+
+A single selection can be cleared only when the field has a blank choice, see [`include_blank`](#include_blank).
+
+</Option>
