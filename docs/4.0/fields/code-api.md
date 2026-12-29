@@ -127,11 +127,7 @@ field :custom_css, as: :code, line_wrapping: true
 | Value | Behavior |
 | --- | --- |
 | `true` | Wraps long lines |
-| `false` | Currently falls back to `true` and also wraps long lines |
-
-:::warning False does not disable wrapping
-The current field initialization treats `false` as blank and replaces it with the default `true`.
-:::
+| `false` | Does not wrap long lines <VersionReq package="avo" version="4.5.28" /> |
 
 </Option>
 

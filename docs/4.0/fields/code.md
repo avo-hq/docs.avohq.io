@@ -52,11 +52,16 @@ For tab-indented code, enable [`indent_with_tabs`](./code-api.html#indent_with_t
 field :custom_css, as: :code, language: "css", indent_with_tabs: true, tab_size: 4
 ```
 
-<span id="line_wrapping"></span>
+## Turn off line wrapping {#line_wrapping}
 
-:::warning Line wrapping
-Lines wrap by default. Although the field accepts [`line_wrapping`](./code-api.html#line_wrapping), passing `false` currently still enables wrapping.
-:::
+<VersionReq package="avo" version="4.5.28" />
+
+Lines wrap by default. If you want each line kept on one row, pass [`line_wrapping: false`](./code-api.html#line_wrapping).
+
+```ruby
+# app/avo/resources/user.rb
+field :custom_css, as: :code, language: "css", line_wrapping: false
+```
 
 ## Edit a JSON column {#pretty_generated}
 
