@@ -72,6 +72,62 @@ If you don't want the Avo counterpart, pass `--skip-avo-resource`:
 bin/rails generate model car make:string kms:integer --skip-avo-resource
 ```
 
+#### Which field each attribute gets
+
+The migration hasn't run yet, so Avo reads the attributes you typed instead of the schema. An attribute whose name Avo knows gets the field for that name:
+
+| Attribute name                      | Field      |
+| ----------------------------------- | ---------- |
+| `id`                                | `id`       |
+| `description`                       | `textarea` |
+| `email`                             | `text`     |
+| `password`, `password_confirmation` | `password` |
+| `country`                           | `country`  |
+| `gravatar`                          | `gravatar` |
+| `stage`                             | `select`   |
+
+Every other attribute gets the field for its type:
+
+| Attribute type                          | Field        |
+| --------------------------------------- | ------------ |
+| `string`                                | `text`       |
+| `text`                                  | `textarea`   |
+| `integer`, `float`, `decimal`, `binary` | `number`     |
+| `boolean`                               | `boolean`    |
+| `date`                                  | `date`       |
+| `datetime`, `timestamp`, `time`         | `date_time`  |
+| `json`, `jsonb`                         | `code`       |
+| `references`, `belongs_to`              | `belongs_to` |
+| `attachment`                            | `file`       |
+| `attachments`                           | `files`      |
+| `rich_text`                             | `trix`       |
+| anything else                           | `text`       |
+
+`attachment`, `attachments` and `rich_text` add no column of their own, so they get the field that edits what Rails attaches instead. A size or precision in braces is read without it: <VersionReq package="avo" version="4.5.28" />
+
+```bash
+bin/rails generate model post title:string body:rich_text cover:attachment scans:attachments price:decimal{10,2}
+```
+
+```ruby
+# app/avo/resources/post.rb
+def fields
+  field :id, as: :id
+  # field :avatar, as: :avatar
+  field :title, as: :text
+  field :body, as: :trix
+  field :cover, as: :file
+  field :scans, as: :files
+  field :price, as: :number
+end
+```
+
+Those three types win over the name table, so `description:rich_text` is a `trix` field. On older versions `body`, `cover`, `scans` and `price` each generated an `as: :text` field.
+
+:::info
+This applies only when the resource comes from `rails generate model`. Running the [resource generator](#with-the-resource-generator) on an existing model reads the real schema instead, so it also picks up enums, associations, attachments, rich texts and tags.
+:::
+
 ### With the resource generator
 
 For an existing model, generate the resource directly:
