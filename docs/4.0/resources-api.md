@@ -851,6 +851,8 @@ We know, the array notation looks weird, but it works.
 
 It also applies to the tables `has_many` and `has_and_belongs_to_many` fields render on another resource's page, since those tables are this resource's `Index` view.
 
+A `tags` field's association is preloaded on the `Index` table without this option <VersionReq package="avo" version="4.5.27" />, for the records on the page. See [What Avo eager loads on its own](./resources.html#what-avo-eager-loads-on-its-own).
+
 - **Type:** Array — anything ActiveRecord's `includes` accepts
 - **Default:** `[]`
 
@@ -882,6 +884,8 @@ end
 <Option name="`self.attachments`" headingSize="3">
 
 Attachments to eager load on the `Index` view, similar to how [`self.includes`](#self.includes) works for associations.
+
+The attachments a visible `file` or `files` field shows are preloaded on the `Index` table without this option <VersionReq package="avo" version="4.5.28" />, for the records on the page. Use it for the other view types, and for attachments something else reads — `self.avatar`, a computed field, a custom component. See [What Avo eager loads on its own](./resources.html#what-avo-eager-loads-on-its-own).
 
 :::code-group
 

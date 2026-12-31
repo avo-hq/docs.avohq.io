@@ -282,6 +282,17 @@ class Avo::Resources::Post < Avo::BaseResource
 end
 ```
 
+### What Avo eager loads on its own
+
+On the <Index /> table Avo preloads what its own cells read, for the records on that page: the tags a [`tags`](./fields/tags.html) field lists <VersionReq package="avo" version="4.5.27" />, and the attachments a [`file`](./fields/file.html) or [`files`](./fields/files.html) field shows <VersionReq package="avo" version="4.5.28" />. You get that without configuring anything, and listing the same names in the options above is still harmless.
+
+Declare the rest, because Avo can't see what your code reads:
+
+- the [grid view](./grid-view.html), the [map view](./map-view.html) and any other view type — the automatic preload is the table's;
+- a [computed field](./field-options.html#compute-the-value-with-a-block), whose block Avo can't look into, and a tag association ordered on the join table (`acts_as_ordered_taggable_on`), which a preload would reorder;
+- an association or attachment read by something other than its own cell, such as [`self.avatar`](./resources-api.html#self.avatar), [`row_options`](./table-view.html#performance) or a custom component;
+- associations the <Show /> and <Edit /> views need, through the options below.
+
 ### Eager load on the Show and Edit views
 
 Use [`self.single_includes`](./resources-api.html#self.single_includes) and [`self.single_attachments`](./resources-api.html#self.single_attachments) when you need the same eager loading on the <Show /> and <Edit /> views. They apply when Avo loads the one record those views display, so list the associations your fields read from that record.
