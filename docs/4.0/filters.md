@@ -42,7 +42,7 @@ Basic filters are included in the Community version.
 
 ## Dynamic filters
 
-Dynamic filters take the opposite approach: you declare which fields are filterable, and Avo builds the filtering UI for you. The user picks the attribute, a condition (`Contains`, `Is`, `>=`, `Is null`, …), and a value — and can stack multiple conditions at once. Queries are built with [Ransack](https://github.com/activerecord-hackery/ransack) behind the scenes.
+Dynamic filters take the opposite approach: you declare which fields are filterable, and Avo builds the filtering UI for you. The user picks the attribute, a condition (`Contains`, `Is`, `>=`, `Is null`, …), and a value — and can stack multiple conditions at once. Queries are built with [Ransack](https://github.com/activerecord-hackery/ransack) behind the scenes, except the [belongs to filter](./dynamic-filters-api.html#belongs-to), which builds its own.
 
 ```ruby
 # app/avo/resources/project.rb
@@ -75,7 +75,7 @@ Dynamic filters are a paid [add-on](https://avohq.io/addons/dynamic-filters).
 | **Setup** | One class per filter, registered per resource | One `filterable: true` option per field |
 | **Who decides the condition** | You, in the `apply` method | The user, from a conditions dropdown |
 | **Composability** | One value (or set of values) per filter | Multiple conditions per attribute, stacked freely |
-| **Query engine** | Your own Active Record code | Ransack (customizable per filter) |
+| **Query engine** | Your own Active Record code | Ransack (customizable per filter); the [belongs to](./dynamic-filters-api.html#belongs-to) filter builds its own query |
 | **Data sources** | Anything — database, external APIs, computed options | Model attributes and associations |
 | **Inter-filter logic** | Filters can react to each other | Conditions combine automatically (AND/OR) |
 

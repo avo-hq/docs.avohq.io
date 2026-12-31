@@ -8,7 +8,7 @@ api_docs: ./dynamic-filters-api.html
 
 # Dynamic filters
 
-Dynamic filters let users compose their own filtering on the <Index /> view. You declare which fields are filterable; Avo renders a filters bar where the user picks an attribute, a condition (`Contains`, `Is`, `>=`, `Is null`, …), and a value — and can stack as many conditions as they need. Queries are built with [Ransack](https://github.com/activerecord-hackery/ransack) behind the scenes.
+Dynamic filters let users compose their own filtering on the <Index /> view. You declare which fields are filterable; Avo renders a filters bar where the user picks an attribute, a condition (`Contains`, `Is`, `>=`, `Is null`, …), and a value — and can stack as many conditions as they need. Queries are built with [Ransack](https://github.com/activerecord-hackery/ransack) behind the scenes, except the [belongs to filter](./dynamic-filters-api.html#belongs-to), which builds its own.
 
 ```ruby{4-6}
 # app/avo/resources/project.rb
