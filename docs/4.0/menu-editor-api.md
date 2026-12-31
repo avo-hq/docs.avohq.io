@@ -235,6 +235,51 @@ render Super::Dooper::Component.new(something: :here)
 
 </Option>
 
+## Sidebar components
+
+<VersionReq package="avo-menu" version="4.5.3" />
+
+Pass each instance to `render` in `config.main_menu`, directly or inside a section or group. The header and profile menus only render links. See the [directory example](./menu-editor.html#show-context-in-the-sidebar).
+
+<Option name="`Avo::Menu::SwitcherComponent`" headingSize="3">
+
+```ruby
+render Avo::Menu::SwitcherComponent.new(title: "Period", links: {"Day" => "/day", "Week" => "/week"}, current: request.path)
+```
+
+- `title:` accessible label for the group.
+- `links:` ordered hash of short labels to distinct paths.
+- `current:` path that exactly matches the selected link. An unmatched path leaves all choices unselected. For query filters, pass the URL for the selected filter including its query string.
+
+</Option>
+
+<Option name="`Avo::Menu::SummaryComponent`" headingSize="3">
+
+```ruby
+render Avo::Menu::SummaryComponent.new(title: "Next pickup", value: "16:30", detail: "Today")
+```
+
+- `title:` label for the value and meter.
+- `value:` display text or number. Use a nonnegative number with a meter.
+- `detail:` optional text beside the value, such as `"of 40 seats"`.
+- `max:` optional numeric limit. A positive limit shows a meter. Values above the limit stay visible in text while the meter stays full.
+
+</Option>
+
+<Option name="`Avo::Menu::EntryComponent`" headingSize="3">
+
+```ruby
+render Avo::Menu::EntryComponent.new(title: "Low stock", path: "/stock", detail: 3)
+```
+
+- `title:` link text.
+- `path:` trusted destination, such as a Rails route helper's result.
+- `icon:` optional icon name, such as `"tabler/outline/package"`.
+- `subtitle:` optional second line.
+- `detail:` optional trailing text or number. Zero is visible.
+
+</Option>
+
 ## Bulk helpers
 
 <Option name="`all_resources`" headingSize="3">
