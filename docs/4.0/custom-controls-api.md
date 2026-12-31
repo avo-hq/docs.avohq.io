@@ -327,10 +327,22 @@ The text displayed on the button. Pass an empty string (`""`) to render an icon-
 
 <Option name="`title`">
 
-The tooltip for that control.
+The tooltip for that control, shown on hover. It renders as text unless the value is a safe string, like every
+other [tooltip](./tooltips.html).
+
+```ruby
+detach_button label: "", title: "Detach this fish"
+```
+
+Avo hides the native browser tooltip when it builds its own, so the row controls and the [`save_button`](#save_button),
+[`create_button`](#create_button), [`attach_button`](#attach_button) and [`detach_button`](#detach_button) also set the
+title as the button's `aria-label`. On an icon-only button (`label: ""`) that is the name a screen reader announces.
 
 - **Type:** String
 - **Default:** `nil`
+
+Earlier releases dropped the title on `save_button`, `create_button`, `attach_button` and `detach_button`, so an
+icon-only one of them rendered with no tooltip and no accessible name. <VersionReq package="avo" version="4.5.27" />
 
 </Option>
 
