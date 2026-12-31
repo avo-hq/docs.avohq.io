@@ -36,6 +36,10 @@ field :body, as: :tiptap, always_show: true
 
 With `always_show` omitted or set to `false`, readers can use the More content and Less content links on the show view to expand and collapse long content.
 
+## Undo and redo an edit
+
+The editor keeps the history of the current page. `Cmd + Z` on a Mac, or `Ctrl + Z` elsewhere, undoes the last change, and adding `Shift` redoes it. The toolbar follows along, so the bold button turns off again when you undo the bold you just applied. <VersionReq package="avo" version="4.5.28" />
+
 ## Common field options
 
 See the [Tip Tap API](./tip_tap-api.html) for the field-specific option and its default. For options shared with other fields, see [Common field options](../field-options.html).
