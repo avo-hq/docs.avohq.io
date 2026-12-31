@@ -133,13 +133,38 @@ The **Avo Status** badge on the profile widget in the sidebar footer is green wh
 
 - **No payment method on file.** Access stops on the trial's end date. Add a payment method on the [Avo HQ Licenses](https://avohq.io/licenses) page.
 - **The subscription behind the trial was cancelled.** Access stops on the cancellation date, which the status page reports as the trial's end date. Adding a payment method does not change that — resume the subscription, or resubscribe, on the same page.
-- **An Avo 4 trial running beside your Avo 3 subscription.** A payment method does not keep Avo 4 here. Press **Migrate to Avo 4** on the same page before the trial's end date to keep it. If you don't, Avo 4 stops working in your app when the trial ends. Your Avo 3 license stays active, so you can move the app back to Avo 3. Older versions of `avo-licensing` show the add-a-payment-method steps for this trial instead; they link to the same page.
+- **An Avo 4 trial running beside your Avo 3 subscription.** A payment method does not keep Avo 4 here. Press **Keep Avo 4** on the same page before the trial's end date to keep it. If you don't, Avo 4 stops working in your app when the trial ends. Your Avo 3 license stays active, so you can move the app back to Avo 3. Older versions of `avo-licensing` call that button **Migrate to Avo 4**, or show the add-a-payment-method steps for this trial instead; they link to the same page.
 
 While the indicator is amber, the status page shows an **Action needed before** tag with the date access stops, below the license name. It also spells out which of these you're in, and lists the steps for it. Once you've done them, press **Refresh license** on that page: Avo caches the license response between checks, so the app can show older billing state than avohq.io until it refreshes.
 
 :::info
 Trial state requires `avo-licensing` `4.0.10` or newer. The amber indicator requires Avo `4.0.20` or newer — an older Avo renders the dot without color rather than breaking.
 :::
+
+## Move from Avo 3 to Avo 4
+
+You don't have to upgrade your app before you pay for Avo 4, and you don't pay for both at once.
+
+1. **Try it.** Open your license on the [dashboard](https://avohq.io/licenses) and press **Try Avo 4 free**. The 14-day trial starts with the add-ons that match your Avo 3 plan. Your Avo 3 subscription and app don't change. If the trial ends and you did nothing, Avo 4 stops, nothing is charged, and Avo 3 carries on.
+2. **Keep it.** Press **Keep Avo 4** on the same page during the trial. You see the price before you confirm. The first Avo 4 charge comes when the trial ends, your Avo 3 subscription stops renewing, and its unused time becomes credit on your Avo 4 invoices.
+3. **Upgrade your apps.** Avo 3 keeps working for 3 months after that first charge, at no extra cost. License checks pass and `bundle install` still finds the Avo 3 gems of the plan you had. Follow the [upgrade guide](./avo-3-avo-4-upgrade.html) when it suits you.
+
+If your trial already ended, press **Move to Avo 4**. The charge happens at checkout, and the 3 months start that day.
+
+### When the 3 months end
+
+Your license page shows the date. We also email you 30, 7 and 1 days before it, unless none of your apps ran Avo 3 in the last 14 days.
+
+| What you had on Avo 3                     | After the date                                                   |
+| ----------------------------------------- | ---------------------------------------------------------------- |
+| Pro                                       | Avo 3 stays on the last version released before the date         |
+| Advanced, bought before December 25, 2024 | Avo 3 stays on the last version released before the date         |
+| Advanced, bought from December 25, 2024   | Avo 3 stops, so move your apps before the date                   |
+| A lifetime license                        | No date. You keep every Avo 3 version, even if you cancel Avo 4 |
+
+If you cancel Avo 4 before the date, Avo 3 ends when Avo 4 does, with the same rules.
+
+Need longer than 3 months? Write to [hi@avohq.io](mailto:hi@avohq.io) and we'll move the date.
 
 ## License validation
 
