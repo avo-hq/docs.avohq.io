@@ -55,7 +55,7 @@ Another common scenario is to use a value from your database and create a new UR
 ```ruby
 # app/avo/resources/company.rb
 field :logo, as: :external_image do
-  "//logo.clearbit.com/#{URI.parse(record.url).host}?size=180"
+  "//img.replynodes.com/#{URI.parse(record.url).host}?size=180"
 rescue
   nil
 end
@@ -70,7 +70,7 @@ For a [grid view](../grid-view.html), set the card's `cover_url` to the image UR
 self.grid_view = {
   card: -> do
     {
-      cover_url: "//logo.clearbit.com/#{URI.parse(record.url).host}?size=180",
+      cover_url: "//img.replynodes.com/#{URI.parse(record.url).host}?size=180",
       title: record.name
     }
   rescue

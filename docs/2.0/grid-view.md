@@ -64,7 +64,7 @@ For example, in the **Grid view**, you might want to truncate the `:body` to a c
 grid do
   cover :logo, as: :external_image, link_to_resource: true do |model|
     if model.url.present?
-      "//logo.clearbit.com/#{URI.parse(model.url).host}?size=180"
+      "//img.replynodes.com/#{URI.parse(model.url).host}?size=180"
     end
   end
   title :name, as: :text, link_to_resource: true
