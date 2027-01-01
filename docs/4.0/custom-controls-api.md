@@ -379,11 +379,12 @@ Sets the `size` attribute for the [`Avo::ButtonComponent`](https://github.com/av
 
 <Option name="`confirmation_message`">
 
-The message shown in the confirmation dialog before running `delete_button` or `detach_button`.
+The message shown in the confirmation dialog before running `delete_button` or `detach_button`. It applies wherever the button is rendered: the row controls, and the <Show /> and <Edit /> control bars.
 
 On `delete_button`, when the record has `dependent:` associations, Avo adds a line below this message naming the records the delete also removes. See [Warn before deleting dependent records](./resources.html#warn-before-deleting-dependent-records).
 
 - **Type:** String
-- **Default:** `nil` ("Are you sure?" for the default row controls)
+- **Default:** `nil`. Each button falls back to its own translated message.
+- **i18n key:** `avo.are_you_sure` ("Are you sure?") for `delete_button`, `avo.are_you_sure_detach_item` ("Are you sure you want to detach this %{item}.") for `detach_button`
 
 </Option>
