@@ -28,7 +28,7 @@ Without extra configuration, times use the browser's timezone, the display forma
 
 ## Change how times look
 
-Set [`format`](./time-api.html#format) for Index and Show using [Luxon formatting tokens](https://moment.github.io/luxon/#/formatting?id=table-of-tokens). Set [`picker_format`](./time-api.html#picker_format) separately for New and Edit using [flatpickr tokens](https://flatpickr.js.org/formatting), as in the example above. To change it for every field at once, set [`config.time_format`](../customization.html#date-and-time-formats) in the initializer.
+Set [`format`](./time-api.html#format) for Index and Show using [Luxon formatting tokens](https://moment.github.io/luxon/#/formatting?id=table-of-tokens). Set [`picker_format`](./time-api.html#picker_format) separately for New and Edit using [flatpickr tokens](https://flatpickr.js.org/formatting), as in the example above. To change the display format for every field at once, set [`config.time_format`](../customization.html#date-and-time-formats) in the initializer. The picker has no `config` option of its own, so give every time field the same one with [field defaults](../customization.html#field-defaults) keyed by `time`. <VersionReq package="avo" version="4.5.19" />
 
 Enable [`time_24hr`](./time-api.html#time_24hr) for 24-hour picker controls. This does not change the Index or Show format.
 

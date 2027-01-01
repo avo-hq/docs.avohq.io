@@ -84,7 +84,7 @@ field :created_at, as: :date_time # shows 10.02.2026 16:22
 field :published_at, as: :date_time, format: "LLL d, yyyy" # shows Feb 10, 2026
 ```
 
-The options change Index and Show only. The picker on New and Edit uses [flatpickr tokens](https://flatpickr.js.org/formatting) instead, so set its [`picker_format`](./fields/date-api.html#picker_format) on each field.
+The options change Index and Show only. The picker on New and Edit uses [flatpickr tokens](https://flatpickr.js.org/formatting) instead, and no `config` option of its own sets it. Give every field of a type the same picker with [field defaults](#field-defaults).
 
 ## Field defaults
 
